@@ -383,7 +383,7 @@ export const AnkiDeckHub: React.FC<AnkiDeckHubProps> = ({
           >
             <Flame className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
             <span>高考必背 72 篇专项牌组</span>
-            <span className="font-mono text-[10px] px-1.5 py-0.2 rounded bg-amber-200/60 dark:bg-amber-800 text-amber-900 dark:text-amber-100 font-bold">
+            <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-amber-200/60 dark:bg-amber-800 text-amber-900 dark:text-amber-100 font-bold">
               {gaokaoStats.totalCards} 句
             </span>
           </button>
@@ -444,10 +444,10 @@ export const AnkiDeckHub: React.FC<AnkiDeckHubProps> = ({
                         <span className="font-semibold text-xs sm:text-sm text-zinc-900 dark:text-zinc-100">
                           {volume.name}
                         </span>
-                        <span className="text-[10px] px-1.5 py-0.2 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 font-mono">
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 font-mono">
                           {articles.length} 篇
                         </span>
-                        <span className="text-[10px] px-1.5 py-0.2 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500 font-mono hidden md:inline">
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500 font-mono hidden md:inline">
                           熟记 {maturePercent}%
                         </span>
                       </div>

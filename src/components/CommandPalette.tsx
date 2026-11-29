@@ -575,7 +575,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                             </span>
                             {item.badge && (
                               <span
-                                className={`text-[10px] px-1.5 py-0.2 rounded font-mono shrink-0 ${
+                                className={`text-[10px] px-1.5 py-0.5 rounded font-mono shrink-0 ${
                                   isHighlighted
                                     ? "bg-white/20 text-white dark:bg-zinc-900/15 dark:text-zinc-900"
                                     : "bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400"

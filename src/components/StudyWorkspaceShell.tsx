@@ -150,6 +150,7 @@ export const StudyWorkspaceShell: React.FC<StudyWorkspaceShellProps> = ({
         progressPercent={toolbarConfig.progressPercent}
         onShowPhonetics={onShowPhonetics}
         onShowUnderstanding={onShowUnderstanding}
+        hideSidebarDuplicatesOnXl={hasSidebar}
         actions={toolbarConfig.actions}
       />
     ) : null);

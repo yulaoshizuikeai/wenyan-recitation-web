@@ -207,8 +207,8 @@ export const FlipCardBody: React.FC<FlipCardBodyProps> = ({
         </div>
       </div>
 
-      {/* Progress Bar */}
-      <div className="w-full h-1 bg-zinc-100 dark:bg-zinc-800 rounded-full overflow-hidden mb-4">
+      {/* Progress Bar (hidden on xl where StudySidebar renders progress) */}
+      <div className="xl:hidden w-full h-1 bg-zinc-100 dark:bg-zinc-800 rounded-full overflow-hidden mb-4">
         <div
           className="h-full bg-zinc-900 dark:bg-zinc-100 transition-all duration-300 ease-out"
           style={{ width: `${Math.round(((currentIndex + 1) / Math.max(1, totalCards)) * 100)}%` }}
@@ -297,7 +297,7 @@ export const FlipCardBody: React.FC<FlipCardBodyProps> = ({
           {/* Back Face */}
           <div
             aria-hidden={!isFlipped}
-            className={`col-start-1 row-start-1 backface-hidden rotate-y-180 w-full h-full rounded-2xl p-6 sm:p-8 border border-zinc-200 dark:border-zinc-800 group-hover:border-zinc-300 dark:group-hover:border-zinc-700 bg-white dark:bg-zinc-900 shadow-sm group-hover:shadow-md transition-colors flex flex-col justify-between space-y-4 ${
+            className={`col-start-1 row-start-1 backface-hidden rotate-y-180 w-full h-full max-h-[60vh] sm:max-h-none overflow-y-auto rounded-2xl p-6 sm:p-8 border border-zinc-200 dark:border-zinc-800 group-hover:border-zinc-300 dark:group-hover:border-zinc-700 bg-white dark:bg-zinc-900 shadow-sm group-hover:shadow-md transition-colors flex flex-col justify-between space-y-4 ${
               !isFlipped ? "pointer-events-none" : ""
             }`}
           >
@@ -335,7 +335,7 @@ export const FlipCardBody: React.FC<FlipCardBodyProps> = ({
                       <span className="font-mono text-[10px] opacity-80">[{p.pinyin}]</span>
                       <span className="opacity-85">· {p.meaning}</span>
                       {p.isTongjia && (
-                        <span className="px-1 py-0.2 rounded bg-amber-200/70 dark:bg-amber-900/60 text-[9px] font-semibold">
+                        <span className="px-1 py-0.5 rounded bg-amber-200/70 dark:bg-amber-900/60 text-[9px] font-semibold">
                           通假/破读
                         </span>
                       )}

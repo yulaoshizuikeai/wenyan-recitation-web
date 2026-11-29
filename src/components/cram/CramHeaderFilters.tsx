@@ -128,7 +128,7 @@ export const CramHeaderFilters: React.FC<CramHeaderFiltersProps> = ({
               >
                 <span>{mod.name}</span>
                 <span
-                  className={`font-mono text-[10px] px-1.5 py-0.2 rounded-full ${
+                  className={`font-mono text-[10px] px-1.5 py-0.5 rounded-full ${
                     isActive
                       ? "bg-white/20 text-white dark:bg-zinc-900/20 dark:text-zinc-900 font-bold"
                       : "bg-zinc-200 dark:bg-zinc-700 text-zinc-500 dark:text-zinc-400"

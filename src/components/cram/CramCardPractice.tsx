@@ -53,11 +53,11 @@ export const CramCardPractice: React.FC<CramCardPracticeProps> = ({
           </span>
           <span>·</span>
           <span>{currentVerse.author}</span>
-          <span className="text-[11px] px-1.5 py-0.2 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500">
+          <span className="text-[11px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500">
             {currentVerse.moduleName}
           </span>
           {currentVerse.isGaoKao72 && (
-            <span className="text-[10px] px-1.5 py-0.2 rounded bg-red-100 dark:bg-red-950/60 text-red-600 dark:text-red-400 font-bold">
+            <span className="text-[10px] px-1.5 py-0.5 rounded bg-red-100 dark:bg-red-950/60 text-red-600 dark:text-red-400 font-bold">
               72篇
             </span>
           )}

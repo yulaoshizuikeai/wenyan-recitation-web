@@ -844,7 +844,7 @@ export const SnowballView: React.FC<SnowballViewProps> = ({
                     : `当前攻坚（第 ${currentStageIndex + 1} 联）`}
                 </span>
                 {bottleneckIndices.has(currentStage.newlyAddedUnit.index) && (
-                  <span className="text-[10px] px-1.5 py-0.2 rounded bg-red-100 dark:bg-red-950 text-red-600 dark:text-red-400 font-medium">
+                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-red-100 dark:bg-red-950 text-red-600 dark:text-red-400 font-medium">
                     转折卡壳标记
                   </span>
                 )}

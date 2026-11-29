@@ -260,7 +260,7 @@ export const FlipCardView: React.FC<FlipCardViewProps> = ({
       {viewMode === "study" && (
         <div>
             {/* Quick Queue Mode Switching Pill */}
-            <div className="grid grid-cols-5 gap-1 p-1 bg-zinc-100 dark:bg-zinc-800/80 rounded-xl mb-4 text-xs font-medium">
+            <div className="flex overflow-x-auto sm:grid sm:grid-cols-5 gap-1 p-1 bg-zinc-100 dark:bg-zinc-800/80 rounded-xl mb-4 text-xs font-medium">
               {([
                 { id: "due" as const, label: "待复习", icon: <Clock className="w-3.5 h-3.5" />, count: dueCardsAll.length, highlight: dueCardsAll.length > 0 },
                 { id: "new" as const, label: "新卡", icon: <Zap className="w-3.5 h-3.5" />, count: newCardsAll.length, highlight: false },
@@ -271,7 +271,7 @@ export const FlipCardView: React.FC<FlipCardViewProps> = ({
                 <button
                   key={tab.id}
                   onClick={() => handleSwitchMode(tab.id)}
-                  className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg transition-colors ${
+                  className={`flex shrink-0 whitespace-nowrap items-center justify-center gap-1.5 px-2.5 sm:px-1 py-1.5 rounded-lg transition-colors ${
                     queueMode === tab.id
                       ? "bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 shadow-2xs font-semibold"
                       : "text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
