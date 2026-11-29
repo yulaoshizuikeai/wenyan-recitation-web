@@ -74,7 +74,23 @@ export const ClozeView: React.FC<ClozeViewProps> = ({
     }
   }, [resumeExtra]);
 
-  const [fontSizeIndex, setFontSizeIndex] = useState<number>(1); // 0: 16px, 1: 18px, 2: 20px, 3: 22px
+  const [fontSizeIndex, setFontSizeIndex] = useState<number>(() => {
+    try {
+      const saved = Number.parseInt(localStorage.getItem("wenyan_reading_font_size") ?? "", 10);
+      if (Number.isInteger(saved) && saved >= 0 && saved <= 3) return saved;
+    } catch {
+      // ignore storage errors
+    }
+    return 1;
+  }); // 0: 16px, 1: 18px, 2: 20px, 3: 22px
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("wenyan_reading_font_size", String(fontSizeIndex));
+    } catch {
+      // ignore storage errors
+    }
+  }, [fontSizeIndex]);
   const [revealAll, setRevealAll] = useState<boolean>(false);
   const [revealedTokenIds, setRevealedTokenIds] = useState<Set<number>>(new Set());
   const [showArticlePicker, setShowArticlePicker] = useState<boolean>(false);
@@ -530,7 +546,7 @@ export const ClozeView: React.FC<ClozeViewProps> = ({
                     <button
                       key={token.id}
                       onClick={() => handleToggleToken(token.id)}
-                      className={`inline-block mx-0.5 px-1 py-0 rounded border-b border-dashed text-transparent select-none cursor-pointer transition-colors ${
+                      className={`inline box-decoration-clone mx-0.5 px-1 py-0 rounded border-b border-dashed text-transparent select-none cursor-pointer transition-colors ${
                         isActiveTarget
                           ? "border-sky-500 bg-sky-100/90 dark:bg-sky-900/50 ring-2 ring-sky-400/70"
                           : "border-zinc-400 dark:border-zinc-600 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 hover:border-zinc-500"
@@ -546,7 +562,7 @@ export const ClozeView: React.FC<ClozeViewProps> = ({
                   <button
                     key={token.id}
                     onClick={() => handleToggleToken(token.id)}
-                    className="inline-block mx-0.5 px-1 py-0 rounded bg-zinc-100 dark:bg-zinc-800/60 text-zinc-900 dark:text-zinc-100 font-semibold border-b border-zinc-300 dark:border-zinc-700 cursor-pointer transition-colors"
+                    className="inline box-decoration-clone mx-0.5 px-1 py-0 rounded bg-zinc-100 dark:bg-zinc-800/60 text-zinc-900 dark:text-zinc-100 font-semibold border-b border-zinc-300 dark:border-zinc-700 cursor-pointer transition-colors"
                     title="点击重新遮挡"
                   >
                     {token.originalText}

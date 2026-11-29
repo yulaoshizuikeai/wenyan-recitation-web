@@ -16,11 +16,13 @@
 
 ### 变更
 
+- **极简去重与热力图/字体回退精简**：保留原有黑白灰极简视觉基调，移除 `.font-classical` 中易发虚的 `SimSun` 回退（无思源宋体/苹方宋体时平滑回退至现代无衬线并启用 `text-autospace: normal`）；`StudyToolbar.tsx` 与 `FlipCardBody.tsx` 在 `xl` 宽屏自动隐藏与 `StudySidebar` 重复的进度条及注音/大意入口；`Heatmap.tsx` 去除与首页 KPI 重复的统计胶囊并扩展为按星期对齐的 26 周自适应网格。
 - **重写刻漏字 L2 挖空与 L1 语境限定匹配**：重写 `src/domain/cloze/clozeEngine.ts` 的 `tokenizeHalfClause`，由原来按字数中点腰斩单个词组改为真正的「出句明文提示、对句整句遮挡」（无逗号的独立连续短句按句交替遮挡）；在 `learningContentTypes.ts`、`keywordExtractor.ts` 与 `part1~3.ts` 中为单字通假/破读字（如《静女》「女」、《齐桓晋文之事》「王」、《烛之武退秦师》「知」、《五石之瓠》「瓠」、《兼爱》「贼」）新增可选 `context` 语境限定，避免 L1 全局子串匹配误伤普通字义。
 - **优化闪卡分句质量**：在 `src/data/flashcardGenerator.ts`（并同步 `scripts/generate-curriculum-index.mjs`）中，过滤 `子曰：`、`君子曰：`、`客曰：`、`苏子曰：` 等纯说话人引语不再作为挖空答案；为 83 张无逗号的独立单句闪卡自动在正面附上上一句语境，消除零语境盲猜；为《芣苢》《无衣》等同篇重复题干自动追加章次与承接提示完成消歧。
 
 ### 修复
 
+- **修复失效的 `animate-in` 动效、`py-0.2` 徽章间距、刻漏字长句折行与中屏导航无字缺陷**：在 `src/index.css` 内置极轻量的 `.animate-in` 关键帧（支持 `prefers-reduced-motion`）并将焦点环改为高对比度单色边框；批量修正 26 处 `py-0.2` 为 `py-0.5`；将 `ClozeView.tsx` 遮挡词块由 `inline-block` 改为 `inline box-decoration-clone` 解决 L2/L4 长句无法跨行折行问题并持久化字号；`Navbar.tsx` 导航文字显示断点提前至 `lg` 且范围选项改为 `<button>`；`FlipCardView.tsx` 队列切换条窄屏改为横向滚动，`FlipCardBody.tsx` 约束移动端背面高度避免正面撑空。
 - **修复双句闪卡默认优先排「倒背」的 `isPrimary` 缺陷**：`flashcardGenerator.ts` 原先将两句对联的正反两张卡同时标为 `isPrimary: true`，导致 `ankiScheduler.burySiblingCards` 首日总是选中索引 0 的「对句测出句（倒背）」。现修正为双句对联仅 `UPPER_PROMPT_LOWER`（出句测对句）为 `isPrimary: true`，确保新学首日顺背、次日再练倒背。
 - **修复日内学习步长无法在单次会话毕业与切页绕过兄弟卡避让的问题**：`useFlipCardSession.ts` 现在会将评分后仍处于 `LEARNING` / `RELEARNING` 状态的卡片在会话内自动重排回队列，使新卡可在单次学习内顺利毕业为 `REVIEW`；切换「待复习 / 新卡 / 选篇 / 随机」标签时统一应用 `burySiblingCards`；当选册今日排程清零时不再静默回退塞入前 20 张旧卡，而是展示明确的完成状态。
 - **修复语料与真题/金句不一致及《登岳阳楼》重复收录问题**：替换 `scenarioData.ts` 中混入的初中《论语》真题（`gk_lunyu_02`）并对齐《离骚(节选)》真题与正文；修正 `goldenVersesData.ts` 中 8 处与当前正文不一致的异文/节选条目（如《桂枝香》「归帆去棹」、《陈情表》「五尺之僮」等）；在 `ankiDecks.ts` 中对 `DECK_GAOKAO72` 与 `DECK_ALL` 按篇名+作者去重，避免重复收录的《登岳阳楼》产生双份卡片。

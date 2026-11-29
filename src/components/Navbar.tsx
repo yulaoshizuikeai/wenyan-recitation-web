@@ -219,7 +219,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         onClick={() => handleNavClick(item.id)}
         title={shortcut ? `${item.label}（Alt + ${shortcut}）` : item.label}
         aria-current={active ? "page" : undefined}
-        className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-all whitespace-nowrap ${
+        className={`flex items-center gap-1.5 px-2 xl:px-2.5 py-1 rounded-md text-xs font-medium transition-all whitespace-nowrap ${
           active
             ? "bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 shadow-2xs ring-1 ring-zinc-200/80 dark:ring-zinc-700/80"
             : inPill
@@ -228,7 +228,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         }`}
       >
         {item.icon}
-        <span className="hidden xl:inline">{item.label}</span>
+        <span className="hidden lg:inline">{item.label}</span>
       </button>
     );
   };
@@ -297,7 +297,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 >
                   <Search className="w-3.5 h-3.5 shrink-0" />
                   <span className="hidden md:inline text-[11px]">搜索</span>
-                  <kbd className="hidden sm:inline-block text-[10px] font-mono px-1 py-0.2 rounded bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-400 dark:text-zinc-500">
+                  <kbd className="hidden sm:inline-block text-[10px] font-mono px-1 py-0.5 rounded bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-400 dark:text-zinc-500">
                     {cmdShortcutLabel}
                   </kbd>
                 </button>
@@ -589,7 +589,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                           <div className="flex items-center gap-2">
                             <span className="text-xs font-semibold">{opt.name}</span>
                             <span
-                              className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
+                              className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full ${
                                 isSelected
                                   ? "bg-white/20 text-white dark:bg-zinc-900/20 dark:text-zinc-900"
                                   : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400"
@@ -599,7 +599,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                             </span>
                             {opt.isPopular && (
                               <span
-                                className={`text-[10px] px-1.5 py-0.2 rounded font-medium ${
+                                className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${
                                   isSelected
                                     ? "bg-red-400/30 text-white dark:text-red-900"
                                     : "bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-red-400"

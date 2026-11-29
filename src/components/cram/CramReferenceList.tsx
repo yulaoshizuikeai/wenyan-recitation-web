@@ -64,11 +64,11 @@ export const CramReferenceList: React.FC<CramReferenceListProps> = ({
                       {item.articleTitle}
                     </span>
                     <span className="text-zinc-400">· {item.author}</span>
-                    <span className="px-1.5 py-0.2 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500 font-mono text-[10px]">
+                    <span className="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500 font-mono text-[10px]">
                       {item.moduleName}
                     </span>
                     {item.isGaoKao72 && (
-                      <span className="px-1.5 py-0.2 rounded bg-red-100 dark:bg-red-950/60 text-red-600 dark:text-red-400 font-bold text-[10px]">
+                      <span className="px-1.5 py-0.5 rounded bg-red-100 dark:bg-red-950/60 text-red-600 dark:text-red-400 font-bold text-[10px]">
                         72篇
                       </span>
                     )}
@@ -84,7 +84,7 @@ export const CramReferenceList: React.FC<CramReferenceListProps> = ({
                     {item.scenarioTags.map((tag) => (
                       <span
                         key={tag}
-                        className="px-1.5 py-0.2 rounded bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-100 dark:border-zinc-700/60 text-[10px] text-zinc-500 font-mono"
+                        className="px-1.5 py-0.5 rounded bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-100 dark:border-zinc-700/60 text-[10px] text-zinc-500 font-mono"
                       >
                         #{tag}
                       </span>

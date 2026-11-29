@@ -585,21 +585,21 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
                       <div className="flex items-center justify-between gap-1 text-[11px] text-zinc-400 mb-1">
                         <span>{article.dynasty} · {article.author}</span>
                         <div className="flex items-center gap-1">
-                          <span className="px-1.5 py-0.2 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 font-mono text-[10px]">
+                          <span className="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 font-mono text-[10px]">
                             {article.genre}
                           </span>
                           {article.isGaoKao72 && (
-                            <span className="px-1.5 py-0.2 rounded bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 font-mono text-[10px] font-semibold">
+                            <span className="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 font-mono text-[10px] font-semibold">
                               高考72
                             </span>
                           )}
                           {prog && prog.bottleneckCount > 0 && (
-                            <span className="px-1.5 py-0.2 rounded bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 font-mono text-[10px] font-medium">
+                            <span className="px-1.5 py-0.5 rounded bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 font-mono text-[10px] font-medium">
                               卡壳 {prog.bottleneckCount}
                             </span>
                           )}
                           {prog && prog.learnedCount > 0 && (
-                            <span className="px-1.5 py-0.2 rounded bg-emerald-100/80 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 font-mono text-[10px]">
+                            <span className="px-1.5 py-0.5 rounded bg-emerald-100/80 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 font-mono text-[10px]">
                               熟记 {prog.masteryPct}%
                             </span>
                           )}
@@ -684,21 +684,21 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
                 <div className="flex items-center justify-between gap-1 text-[11px] text-zinc-400 mb-1">
                   <span>{article.dynasty} · {article.author}</span>
                   <div className="flex items-center gap-1">
-                    <span className="px-1.5 py-0.2 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 font-mono text-[10px]">
+                    <span className="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 font-mono text-[10px]">
                       {article.genre}
                     </span>
                     {article.isGaoKao72 && (
-                      <span className="px-1.5 py-0.2 rounded bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 font-mono text-[10px] font-semibold">
+                      <span className="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 font-mono text-[10px] font-semibold">
                         高考72
                       </span>
                     )}
                     {prog && prog.bottleneckCount > 0 && (
-                      <span className="px-1.5 py-0.2 rounded bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 font-mono text-[10px] font-medium">
+                      <span className="px-1.5 py-0.5 rounded bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 font-mono text-[10px] font-medium">
                         卡壳 {prog.bottleneckCount}
                       </span>
                     )}
                     {prog && prog.learnedCount > 0 && (
-                      <span className="px-1.5 py-0.2 rounded bg-emerald-100/80 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 font-mono text-[10px]">
+                      <span className="px-1.5 py-0.5 rounded bg-emerald-100/80 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 font-mono text-[10px]">
                         熟记 {prog.masteryPct}%
                       </span>
                     )}

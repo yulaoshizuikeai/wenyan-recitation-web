@@ -227,7 +227,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <Sparkles className="w-4 h-4" />
                   <span>牌组闪卡</span>
                   {dueCardsCount > 0 && (
-                    <span className="font-mono text-[10px] px-1.5 py-0.2 rounded-full bg-red-500 text-white font-bold">
+                    <span className="font-mono text-[10px] px-1.5 py-0.5 rounded-full bg-red-500 text-white font-bold">
                       {dueCardsCount}
                     </span>
                   )}
@@ -350,7 +350,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <div className="min-w-0">
             <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
               <span>高频卡壳急救队列</span>
-              <span className={`font-mono text-[10px] px-1.5 py-0.2 rounded-full ${
+              <span className={`font-mono text-[10px] px-1.5 py-0.5 rounded-full ${
                 rescueCards.length > 0
                   ? "bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 font-bold"
                   : "bg-zinc-100 dark:bg-zinc-800 text-zinc-500"
@@ -438,7 +438,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <span className="font-semibold text-xs text-zinc-900 dark:text-zinc-100 group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
                       {volume.name}
                     </span>
-                    <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">
+                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">
                       {volume.badge} · {articles.length}篇
                     </span>
                   </div>

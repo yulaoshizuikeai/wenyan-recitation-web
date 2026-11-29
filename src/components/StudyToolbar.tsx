@@ -11,6 +11,7 @@ interface StudyToolbarProps {
   progressPercent?: number;
   onShowPhonetics?: () => void;
   onShowUnderstanding?: () => void;
+  hideSidebarDuplicatesOnXl?: boolean;
   actions?: React.ReactNode;
 }
 
@@ -28,6 +29,7 @@ export const StudyToolbar: React.FC<StudyToolbarProps> = ({
   progressPercent,
   onShowPhonetics,
   onShowUnderstanding,
+  hideSidebarDuplicatesOnXl = false,
   actions
 }) => {
   const clampedPct =
@@ -75,7 +77,7 @@ export const StudyToolbar: React.FC<StudyToolbarProps> = ({
       {/* Right: Progress + Auxiliary Tools + Custom Actions */}
       <div className="flex flex-wrap items-center justify-end gap-2 ml-auto min-w-0">
         {progressText && (
-          <div className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-lg bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200/70 dark:border-zinc-700/60">
+          <div className={`hidden sm:flex ${hideSidebarDuplicatesOnXl ? "xl:hidden" : ""} items-center gap-2 px-2.5 py-1 rounded-lg bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200/70 dark:border-zinc-700/60`}>
             <span className="text-[11px] font-mono text-zinc-600 dark:text-zinc-300">{progressText}</span>
             {clampedPct !== undefined && (
               <div className="w-12 h-1.5 bg-zinc-200 dark:bg-zinc-700 rounded-full overflow-hidden">
@@ -89,7 +91,7 @@ export const StudyToolbar: React.FC<StudyToolbarProps> = ({
         )}
 
         {(onShowPhonetics || onShowUnderstanding) && (
-          <div className="flex items-center gap-1 pl-1 border-l border-zinc-200 dark:border-zinc-800">
+          <div className={`flex ${hideSidebarDuplicatesOnXl ? "xl:hidden" : ""} items-center gap-1 pl-1 border-l border-zinc-200 dark:border-zinc-800`}>
             {onShowPhonetics && (
               <button
                 onClick={onShowPhonetics}
