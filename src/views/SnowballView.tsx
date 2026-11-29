@@ -1098,7 +1098,7 @@ export const SnowballView: React.FC<SnowballViewProps> = ({
       <ArticlePickerModal
         isOpen={showArticlePicker}
         onClose={() => setShowArticlePicker(false)}
-        articles={filteredArticles}
+        articles={ARTICLE_INDEX}
         activeArticleId={selectedArticleId}
         onSelectArticle={handleSelectArticleFromPicker}
         selectedScope={selectedScope}

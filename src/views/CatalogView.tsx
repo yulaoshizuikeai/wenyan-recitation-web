@@ -7,8 +7,14 @@ import {
   DynastyEra,
   GENRE_GROUPS,
   GenreCategory,
-  filterArticlesMulti
+  filterArticlesMulti,
+  getCurricularTiers
 } from "../data/articleTaxonomy";
+import {
+  CatalogMasteryFilter,
+  getCatalogFilterPrefs,
+  saveCatalogFilterPrefs
+} from "../storage/pickerPreferences";
 import { VOLUME_DECKS, VolumeDeck, computeDeckStats } from "../data/ankiDecks";
 import { useStudyStore } from "../storage/studyStore";
 import {
@@ -32,7 +38,7 @@ import { UnderstandingCard } from "../components/UnderstandingCard";
 import { getRecommendedMode } from "../domain/recommend/modeRecommender";
 import { useOptionalStudyApp, useRegisterModalOpen } from "../state/StudyAppContext";
 
-type MasteryFilter = "ALL" | "UNLEARNED" | "LEARNING" | "MASTERED" | "BOTTLENECK";
+type MasteryFilter = CatalogMasteryFilter;
 
 interface ArticleProgressSummary {
   totalCards: number;
@@ -71,10 +77,11 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
     setSelectedCurriculum(selectedScope || "ALL");
     setVisibleCount(24);
   }, [selectedScope]);
-  const [selectedDynasty, setSelectedDynasty] = useState<DynastyEra>("ALL");
-  const [selectedGenre, setSelectedGenre] = useState<GenreCategory>("ALL");
-  const [selectedMastery, setSelectedMastery] = useState<MasteryFilter>("ALL");
-  const [catalogLayout, setCatalogLayout] = useState<"volumes" | "grid">("volumes");
+  const initialCatalogPrefs = useMemo(() => getCatalogFilterPrefs(), []);
+  const [selectedDynasty, setSelectedDynasty] = useState<DynastyEra>(() => initialCatalogPrefs.dynasty);
+  const [selectedGenre, setSelectedGenre] = useState<GenreCategory>(() => initialCatalogPrefs.genre);
+  const [selectedMastery, setSelectedMastery] = useState<MasteryFilter>(() => initialCatalogPrefs.mastery);
+  const [catalogLayout, setCatalogLayout] = useState<"volumes" | "grid">(() => initialCatalogPrefs.layout);
   const { cards: cardStatesMap, dailyRecords: dailyRecordsMap, bottlenecks: bottlenecksMap } = useStudyStore();
   const [readingArticle, setReadingArticle] = useState<Article | null>(null);
   const [understandingArticle, setUnderstandingArticle] = useState<Article | null>(null);
@@ -249,13 +256,49 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
     return Array.from(map.values()).filter(group => group.articles.length > 0);
   }, [filteredArticles]);
 
+  const gaokaoCount = useMemo(
+    () => ARTICLE_INDEX.filter(a => a.isGaoKao72).length,
+    []
+  );
+
+  const quickCurricula = useMemo(
+    () => [
+      { id: "ALL", label: `全部 (${ARTICLE_INDEX.length})` },
+      { id: "GAOKAO72", label: `★ 高考必背 (${gaokaoCount})` },
+      { id: "VOL_BX1", label: "必修上 (19)" },
+      { id: "VOL_BX2", label: "必修下 (17)" },
+      { id: "VOL_XB1", label: "选必上 (10)" },
+      { id: "VOL_XB2", label: "选必中 (8)" },
+      { id: "VOL_XB3", label: "选必下 (17)" },
+      { id: "VOL_XX", label: "选修欣赏 (29)" }
+    ],
+    [gaokaoCount]
+  );
+
+  const isCustomGlobalScope = !quickCurricula.some(c => c.id === selectedCurriculum);
+
+  const customScopeLabel = useMemo(() => {
+    if (!isCustomGlobalScope) return "";
+    for (const tier of getCurricularTiers()) {
+      const match = tier.options.find(opt => opt.id === selectedCurriculum);
+      if (match) return match.name;
+    }
+    return selectedCurriculum;
+  }, [isCustomGlobalScope, selectedCurriculum]);
+
   const handleResetFilters = () => {
     setSelectedCurriculum("ALL");
+    appCtx?.setSelectedScope("ALL");
     setSelectedDynasty("ALL");
     setSelectedGenre("ALL");
     setSelectedMastery("ALL");
     setSearchQuery("");
     setVisibleCount(24);
+    saveCatalogFilterPrefs({
+      dynasty: "ALL",
+      genre: "ALL",
+      mastery: "ALL"
+    });
   };
 
   const hasActiveFilters =
@@ -304,28 +347,34 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
                 setSearchQuery(e.target.value);
                 setVisibleCount(24);
               }}
-              className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/50 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-hidden focus:border-zinc-400"
+              className="w-full pl-8 pr-8 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/50 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-hidden focus:border-zinc-400"
             />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery("");
+                  setVisibleCount(24);
+                }}
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-200/70 dark:hover:bg-zinc-700/70 transition-colors"
+                aria-label="清空搜索"
+                title="清空搜索"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
         </div>
 
         {/* 1. Curricular Tier Segmented Bar with Exact 6 Volumes */}
         <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs">
           <span className="text-[11px] text-zinc-400 w-12 shrink-0">选册：</span>
-          {[
-            { id: "ALL", label: "全部 (100)" },
-            { id: "GAOKAO72", label: "★ 高考必背 72 篇" },
-            { id: "VOL_BX1", label: "必修上 (19)" },
-            { id: "VOL_BX2", label: "必修下 (17)" },
-            { id: "VOL_XB1", label: "选必上 (10)" },
-            { id: "VOL_XB2", label: "选必中 (8)" },
-            { id: "VOL_XB3", label: "选必下 (17)" },
-            { id: "VOL_XX", label: "选修欣赏 (29)" }
-          ].map(c => (
+          {quickCurricula.map(c => (
             <button
               key={c.id}
               onClick={() => {
                 setSelectedCurriculum(c.id);
+                appCtx?.setSelectedScope(c.id);
                 setVisibleCount(24);
               }}
               className={`px-2.5 py-1 rounded-md transition-colors ${
@@ -337,6 +386,22 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
               {c.label}
             </button>
           ))}
+          {isCustomGlobalScope && (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300 text-[11px] font-medium">
+              <span>当前全局范围：{customScopeLabel}</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedCurriculum("ALL");
+                  appCtx?.setSelectedScope("ALL");
+                  setVisibleCount(24);
+                }}
+                className="underline underline-offset-2 hover:text-amber-950 dark:hover:text-amber-100"
+              >
+                切回全部
+              </button>
+            </span>
+          )}
         </div>
 
         {/* 2. Dynasty Era Filter Chips */}
@@ -347,6 +412,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
               key={d.id}
               onClick={() => {
                 setSelectedDynasty(d.id);
+                saveCatalogFilterPrefs({ dynasty: d.id });
                 setVisibleCount(24);
               }}
               className={`px-2 py-0.5 rounded-md transition-colors text-xs ${
@@ -368,6 +434,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
               key={g.id}
               onClick={() => {
                 setSelectedGenre(g.id);
+                saveCatalogFilterPrefs({ genre: g.id });
                 setVisibleCount(24);
               }}
               className={`px-2 py-0.5 rounded-md transition-colors text-xs ${
@@ -395,6 +462,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
               key={m.id}
               onClick={() => {
                 setSelectedMastery(m.id);
+                saveCatalogFilterPrefs({ mastery: m.id });
                 setVisibleCount(24);
               }}
               className={`px-2 py-0.5 rounded-md transition-colors text-xs ${
@@ -432,7 +500,10 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
         {/* Layout Mode Switcher */}
         <div className="flex items-center gap-1 p-0.5 rounded-lg bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200/80 dark:border-zinc-800 text-xs">
           <button
-            onClick={() => setCatalogLayout("volumes")}
+            onClick={() => {
+              setCatalogLayout("volumes");
+              saveCatalogFilterPrefs({ layout: "volumes" });
+            }}
             className={`flex items-center gap-1 px-2 py-1 rounded-md transition-colors ${
               catalogLayout === "volumes"
                 ? "bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 shadow-2xs font-medium"
@@ -443,7 +514,10 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
             <span>按选册排架</span>
           </button>
           <button
-            onClick={() => setCatalogLayout("grid")}
+            onClick={() => {
+              setCatalogLayout("grid");
+              saveCatalogFilterPrefs({ layout: "grid" });
+            }}
             className={`flex items-center gap-1 px-2 py-1 rounded-md transition-colors ${
               catalogLayout === "grid"
                 ? "bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 shadow-2xs font-medium"

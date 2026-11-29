@@ -166,3 +166,12 @@
 .dark ::-webkit-scrollbar-thumb:hover {
   background: #52525B;
 }
+
+/* Hide scrollbars for horizontal chip strips */
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}

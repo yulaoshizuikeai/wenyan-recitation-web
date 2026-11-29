@@ -2293,7 +2293,7 @@ export const ALL_ARTICLES: Article[] = [
     "subtitle": null,
     "author": "睢景臣",
     "dynasty": "元代",
-    "genre": "散文",
+    "genre": "曲",
     "isGaoKao72": false,
     "recitationScope": "非课标必背",
     "fullContent": "社长排门告示，但有的差使无推故。这家推为头，那家教办具。正慌乱，官报汉高皇过故乡，各备供张。",

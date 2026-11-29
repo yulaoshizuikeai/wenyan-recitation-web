@@ -598,7 +598,7 @@ export const ClozeView: React.FC<ClozeViewProps> = ({
       <ArticlePickerModal
         isOpen={showArticlePicker}
         onClose={() => setShowArticlePicker(false)}
-        articles={filteredArticles}
+        articles={ALL_ARTICLES}
         activeArticleId={selectedArticleId}
         onSelectArticle={handleSelectArticleFromPicker}
         selectedScope={selectedScope}

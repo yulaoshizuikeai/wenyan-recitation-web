@@ -39,6 +39,22 @@ export const NAV_SHORTCUT_ORDER: { view: NavView; key: string; label: string }[]
   { view: "settings", key: "8", label: "设置" }
 ];
 
+const VOL_SCOPE_LABELS: Record<string, string> = {
+  VOL_BX1: "必修上册",
+  VOL_BX2: "必修下册",
+  VOL_XB1: "选择性必修上册",
+  VOL_XB2: "选择性必修中册",
+  VOL_XB3: "选择性必修下册",
+  VOL_XX: "选修(古代诗歌散文欣赏)"
+};
+
+function resolveTierIdForScope(scope: string): string {
+  if (scope.startsWith("MODULE_BX_") || scope.startsWith("VOL_BX")) return "REQUIRED";
+  if (scope.startsWith("MODULE_XB_") || scope.startsWith("VOL_XB")) return "SELECTIVE";
+  if (scope.startsWith("MODULE_XX") || scope === "VOL_XX") return "ELECTIVE";
+  return "CORE";
+}
+
 interface NavbarProps {
   currentView?: NavView;
   onSelectView?: (view: NavView) => void;
@@ -97,10 +113,13 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const curricularTiers = useMemo(() => getCurricularTiers(), []);
 
-  // 打开或关闭教材范围弹层时重置搜索词
+  // 打开或关闭教材范围弹层时重置搜索词，打开时自动定位到当前范围所属分组
   useEffect(() => {
     setScopeSearchQuery("");
-  }, [isScopeModalOpen]);
+    if (isScopeModalOpen) {
+      setActiveTierId(resolveTierIdForScope(selectedScope));
+    }
+  }, [isScopeModalOpen, selectedScope]);
 
   // 移动端抽屉：Esc 或点击外部区域关闭
   useEffect(() => {
@@ -129,6 +148,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   useEffect(() => {
     if (!isScopeModalOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.isComposing || e.keyCode === 229) return;
       if (e.key === "Escape") setIsScopeModalOpen(false);
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -140,6 +160,9 @@ export const Navbar: React.FC<NavbarProps> = ({
     for (const tier of curricularTiers) {
       const match = tier.options.find(opt => opt.id === selectedScope);
       if (match) return match.name;
+    }
+    if (VOL_SCOPE_LABELS[selectedScope]) {
+      return VOL_SCOPE_LABELS[selectedScope];
     }
     return "自选教材范围";
   }, [curricularTiers, selectedScope]);
@@ -499,8 +522,19 @@ export const Navbar: React.FC<NavbarProps> = ({
                   placeholder="搜索教材名称（如：高考72篇、必修上、选必下）..."
                   value={scopeSearchQuery}
                   onChange={e => setScopeSearchQuery(e.target.value)}
-                  className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/50 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-hidden focus:border-zinc-400 dark:focus:border-zinc-600"
+                  className="w-full pl-8 pr-8 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/50 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-hidden focus:border-zinc-400 dark:focus:border-zinc-600"
                 />
+                {scopeSearchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setScopeSearchQuery("")}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-200/70 dark:hover:bg-zinc-700/70 transition-colors"
+                    aria-label="清空搜索"
+                    title="清空搜索"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
               </div>
             </div>
 
@@ -538,13 +572,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                   currentTierOptions.map(opt => {
                     const isSelected = selectedScope === opt.id;
                     return (
-                      <div
+                      <button
+                        type="button"
                         key={opt.id}
                         onClick={() => {
                           onSelectScope(opt.id);
                           setIsScopeModalOpen(false);
                         }}
-                        className={`p-3 rounded-xl border cursor-pointer transition-all flex items-center justify-between ${
+                        className={`w-full text-left p-3 rounded-xl border cursor-pointer transition-all flex items-center justify-between ${
                           isSelected
                             ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 border-zinc-900 dark:border-zinc-100"
                             : "bg-white dark:bg-zinc-900/80 border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 text-zinc-800 dark:text-zinc-200"
@@ -586,7 +621,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         </div>
 
                         {isSelected && <Check className="w-4 h-4 shrink-0 text-current" />}
-                      </div>
+                      </button>
                     );
                   })
                 )}

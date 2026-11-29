@@ -7,6 +7,7 @@ import {
 import { sound } from "../sound/audioSynthesizer";
 import { fireConfetti } from "../components/Confetti";
 import { saveLastSession, SessionExtra } from "../storage/sessionTracker";
+import { getCramFilterPrefs, saveCramFilterPrefs } from "../storage/pickerPreferences";
 import { useStudyStore, studyStore } from "../storage/studyStore";
 import { CramCardPractice, CramRating } from "../components/cram/CramCardPractice";
 import { CramReferenceList } from "../components/cram/CramReferenceList";
@@ -27,14 +28,15 @@ export const CramModeView: React.FC<CramModeViewProps> = ({
 }) => {
   const appCtx = useOptionalStudyApp();
   const resumeExtra = propResumeExtra ?? appCtx?.resumeExtra;
+  const initialCramPrefs = useMemo(() => getCramFilterPrefs(), []);
   const [activeModule, setActiveModule] = useState<string>(
-    () => resumeExtra?.activeModule || "ALL"
+    () => resumeExtra?.activeModule || initialCramPrefs.activeModule
   );
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [viewStyle, setViewStyle] = useState<"card" | "list">(
-    () => resumeExtra?.viewStyle || "card"
+    () => resumeExtra?.viewStyle || initialCramPrefs.viewStyle
   );
-  const [onlyWeak, setOnlyWeak] = useState<boolean>(false);
+  const [onlyWeak, setOnlyWeak] = useState<boolean>(() => initialCramPrefs.onlyWeak);
   const { settings: storeSettings, hydrated: storeHydrated } = useStudyStore();
   const ratings = useMemo<Record<string, CramRating>>(
     () => studyStore.getCramRatings() as Record<string, CramRating>,
@@ -66,9 +68,9 @@ export const CramModeView: React.FC<CramModeViewProps> = ({
   }, [resumeExtra]);
 
   const [isFlipped, setIsFlipped] = useState<boolean>(false);
-  const [isShuffled, setIsShuffled] = useState<boolean>(false);
+  const [isShuffled, setIsShuffled] = useState<boolean>(() => initialCramPrefs.isShuffled);
   const [shuffledSeed, setShuffledSeed] = useState<number>(0);
-  const [isListMasked, setIsListMasked] = useState<boolean>(true);
+  const [isListMasked, setIsListMasked] = useState<boolean>(() => initialCramPrefs.isListMasked);
   const [revealedIds, setRevealedIds] = useState<Set<string>>(new Set());
 
   const moduleOptions = useMemo(() => getGoldenVerseModules(), []);
@@ -212,7 +214,11 @@ export const CramModeView: React.FC<CramModeViewProps> = ({
   );
 
   const handleToggleShuffle = () => {
-    setIsShuffled((prev) => !prev);
+    setIsShuffled((prev) => {
+      const next = !prev;
+      saveCramFilterPrefs({ isShuffled: next });
+      return next;
+    });
     setShuffledSeed(Date.now());
     setCurrentIndex(0);
     setIsFlipped(false);
@@ -272,13 +278,17 @@ export const CramModeView: React.FC<CramModeViewProps> = ({
     <div className="max-w-5xl mx-auto px-4 py-5 space-y-5">
       <CramHeaderFilters
         viewStyle={viewStyle}
-        onChangeViewStyle={setViewStyle}
+        onChangeViewStyle={(nextStyle) => {
+          setViewStyle(nextStyle);
+          saveCramFilterPrefs({ viewStyle: nextStyle });
+        }}
         masteredCount={masteredCount}
         totalVersesCount={totalVersesCount}
         moduleOptions={moduleOptions}
         activeModule={activeModule}
         onSelectModule={(modId) => {
           setActiveModule(modId);
+          saveCramFilterPrefs({ activeModule: modId });
           setCurrentIndex(0);
           setIsFlipped(false);
         }}
@@ -290,7 +300,11 @@ export const CramModeView: React.FC<CramModeViewProps> = ({
         }}
         onlyWeak={onlyWeak}
         onToggleOnlyWeak={() => {
-          setOnlyWeak((prev) => !prev);
+          setOnlyWeak((prev) => {
+            const next = !prev;
+            saveCramFilterPrefs({ onlyWeak: next });
+            return next;
+          });
           setCurrentIndex(0);
           setIsFlipped(false);
         }}
@@ -299,7 +313,11 @@ export const CramModeView: React.FC<CramModeViewProps> = ({
         onToggleShuffle={handleToggleShuffle}
         isListMasked={isListMasked}
         onToggleListMasked={() => {
-          setIsListMasked((prev) => !prev);
+          setIsListMasked((prev) => {
+            const next = !prev;
+            saveCramFilterPrefs({ isListMasked: next });
+            return next;
+          });
           setRevealedIds(new Set());
         }}
       />
@@ -348,6 +366,7 @@ export const CramModeView: React.FC<CramModeViewProps> = ({
               setActiveModule("ALL");
               setSearchQuery("");
               setOnlyWeak(false);
+              saveCramFilterPrefs({ activeModule: "ALL", onlyWeak: false });
               setCurrentIndex(0);
               setIsFlipped(false);
             }}

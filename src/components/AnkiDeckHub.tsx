@@ -14,6 +14,11 @@ import { SchedulerSettings, DailySchedulePlan } from "../domain/fsrs/ankiSchedul
 import { buildRescueFlashcardQueue } from "../domain/fsrs/rescueQueue";
 import { NavView } from "./Navbar";
 import { useStudyStore, studyStore } from "../storage/studyStore";
+import {
+  AnkiDeckFilterPref,
+  getAnkiDeckFilterPref,
+  saveAnkiDeckFilterPref
+} from "../storage/pickerPreferences";
 import { useRegisterModalOpen } from "../state/StudyAppContext";
 import { getLocalDateString } from "../utils/date";
 import {
@@ -143,7 +148,9 @@ export const AnkiDeckHub: React.FC<AnkiDeckHubProps> = ({
     }
   }, [activeArticleId, activeDeckId]);
 
-  const [selectedFilter, setSelectedFilter] = useState<string>("ALL");
+  const [selectedFilter, setSelectedFilter] = useState<AnkiDeckFilterPref>(() =>
+    getAnkiDeckFilterPref()
+  );
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [tempSettings, setTempSettings] = useState<SchedulerSettings>(schedulerSettings);
 
@@ -343,15 +350,18 @@ export const AnkiDeckHub: React.FC<AnkiDeckHubProps> = ({
       {/* 2. Volume & Curricular Filter Chips */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex flex-wrap items-center gap-1.5 p-1 bg-zinc-100 dark:bg-zinc-900/80 rounded-xl border border-zinc-200/80 dark:border-zinc-800">
-          {[
+          {([
             { id: "ALL", label: "全部分册 (6册)" },
             { id: "REQUIRED", label: "必修分册 (2册)" },
             { id: "SELECTIVE", label: "选择性必修 (3册)" },
             { id: "ELECTIVE", label: "选修拓展 (1册)" }
-          ].map(tab => (
+          ] as { id: AnkiDeckFilterPref; label: string }[]).map(tab => (
             <button
               key={tab.id}
-              onClick={() => setSelectedFilter(tab.id)}
+              onClick={() => {
+                setSelectedFilter(tab.id);
+                saveAnkiDeckFilterPref(tab.id);
+              }}
               className={`px-3 py-1 rounded-lg transition-colors font-medium ${
                 selectedFilter === tab.id
                   ? "bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 shadow-2xs"

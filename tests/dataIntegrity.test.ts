@@ -6,6 +6,15 @@ import { generateFlashcardsForArticle } from "../src/data/flashcardGenerator";
 import { getArticlesForDeck } from "../src/data/ankiDecks";
 import { normalizeClassicalText } from "../src/domain/fsrs/rescueQueue";
 import {
+  DYNASTY_GROUPS,
+  GENRE_GROUPS,
+  filterArticlesMulti,
+  getCurricularTiers,
+  getScopeLabel,
+  getTierIdForScope
+} from "../src/data/articleTaxonomy";
+import { ARTICLE_INDEX } from "../src/data/curriculumIndex";
+import {
   getCachedArticlePhonetics,
   loadAllArticlePhonetics,
   loadArticlePhonetics
@@ -256,5 +265,45 @@ describe("Data Integrity & Coverage Verification", () => {
       const keys = articles.map(a => `${a.title}::${a.author}`);
       expect(new Set(keys).size).toBe(keys.length);
     }
+  });
+
+  it("verifies taxonomy coverage, art_xx_19 genre, curricular tier names, and scope helpers", () => {
+    const coveredDynasties = new Set(DYNASTY_GROUPS.flatMap(g => g.subDynasties));
+    const uncoveredDynasties = ALL_ARTICLES.filter(a => !coveredDynasties.has(a.dynasty)).map(
+      a => `${a.id}:${a.dynasty}`
+    );
+    expect(uncoveredDynasties).toEqual([]);
+
+    const coveredGenres = new Set(GENRE_GROUPS.flatMap(g => g.subGenres));
+    const uncoveredGenres = ALL_ARTICLES.filter(a => !coveredGenres.has(a.genre)).map(
+      a => `${a.id}:${a.genre}`
+    );
+    expect(uncoveredGenres).toEqual([]);
+
+    expect(ARTICLE_MAP["art_xx_19"].genre).toBe("曲");
+    expect(ARTICLE_INDEX.find(a => a.id === "art_xx_19")?.genre).toBe("曲");
+
+    const tiers = getCurricularTiers();
+    for (const tier of tiers) {
+      for (const opt of tier.options) {
+        expect(opt.name).not.toMatch(/\(\d+篇\)/);
+      }
+    }
+
+    expect(getScopeLabel("VOL_BX1")).toBe("必修上册");
+    expect(getScopeLabel("DECK_GAOKAO72")).toBe("高考必背 72 篇");
+    expect(getScopeLabel("MODULE_XB_3")).toBe("选择性必修下册");
+    expect(getScopeLabel("UNKNOWN_SCOPE")).toBe("自选教材范围");
+
+    expect(getTierIdForScope("MODULE_XB_3")).toBe("SELECTIVE");
+    expect(getTierIdForScope("VOL_BX1")).toBe("REQUIRED");
+    expect(getTierIdForScope("VOL_XX")).toBe("ELECTIVE");
+    expect(getTierIdForScope("GAOKAO72")).toBe("CORE");
+
+    expect(filterArticlesMulti(ARTICLE_INDEX, { searchQuery: "文赋" }).some(a => a.id === "art_bx1_14")).toBe(true);
+    expect(filterArticlesMulti(ARTICLE_INDEX, { searchQuery: "选必上" }).every(a => a.moduleId.startsWith("MODULE_XB_1"))).toBe(true);
+    const gaokaoHits = filterArticlesMulti(ARTICLE_INDEX, { searchQuery: "高考72篇" });
+    expect(gaokaoHits.length).toBeGreaterThan(0);
+    expect(gaokaoHits.every(a => a.isGaoKao72)).toBe(true);
   });
 });
