@@ -487,7 +487,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
       </div>
 
       {/* Results Count Bar & Layout Toggle */}
-      <div className="flex items-center justify-between text-xs text-zinc-400 mb-4 px-1">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400 mb-4 px-1">
         <span>
           已筛选找到 <strong>{filteredArticles.length}</strong> 篇诗文
           {totalLearnedArticles > 0 && (
@@ -500,11 +500,12 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
         {/* Layout Mode Switcher */}
         <div className="flex items-center gap-1 p-0.5 rounded-lg bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200/80 dark:border-zinc-800 text-xs">
           <button
+            type="button"
             onClick={() => {
               setCatalogLayout("volumes");
               saveCatalogFilterPrefs({ layout: "volumes" });
             }}
-            className={`flex items-center gap-1 px-2 py-1 rounded-md transition-colors ${
+            className={`flex items-center gap-1 px-2 py-1 rounded-md transition-colors whitespace-nowrap ${
               catalogLayout === "volumes"
                 ? "bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 shadow-2xs font-medium"
                 : "text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200"
@@ -514,11 +515,12 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
             <span>按选册排架</span>
           </button>
           <button
+            type="button"
             onClick={() => {
               setCatalogLayout("grid");
               saveCatalogFilterPrefs({ layout: "grid" });
             }}
-            className={`flex items-center gap-1 px-2 py-1 rounded-md transition-colors ${
+            className={`flex items-center gap-1 px-2 py-1 rounded-md transition-colors whitespace-nowrap ${
               catalogLayout === "grid"
                 ? "bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 shadow-2xs font-medium"
                 : "text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200"
@@ -530,8 +532,25 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
         </div>
       </div>
 
+      {/* Empty State */}
+      {filteredArticles.length === 0 && (
+        <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-12 text-center space-y-3">
+          <BookOpen className="w-8 h-8 mx-auto text-zinc-300 dark:text-zinc-600" />
+          <p className="text-sm text-zinc-500 dark:text-zinc-400 font-medium">
+            未找到符合条件的诗文篇目
+          </p>
+          <button
+            type="button"
+            onClick={handleResetFilters}
+            className="px-4 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+          >
+            重置所有筛选
+          </button>
+        </div>
+      )}
+
       {/* Mode A: 按选册排架 (Volume Grouped Sections) */}
-      {catalogLayout === "volumes" && (
+      {filteredArticles.length > 0 && catalogLayout === "volumes" && (
         <div className="space-y-6">
           {articlesByVolume.map(({ volume, articles }) => (
             <div
@@ -623,7 +642,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
                             autoStart: true
                           })
                         }
-                        className="flex-1 py-1 px-2 rounded-lg bg-sky-600 text-white dark:bg-sky-500 dark:text-zinc-950 font-medium flex items-center justify-center gap-1 transition-colors hover:bg-sky-700"
+                        className="flex-1 py-1 px-2 rounded-lg bg-sky-600 text-white dark:bg-sky-500 dark:text-zinc-950 font-medium flex items-center justify-center gap-1 transition-colors hover:bg-sky-700 dark:hover:bg-sky-400"
                         title="Anki 翻转闪卡"
                       >
                         <Sparkles className="w-3 h-3" />
@@ -671,7 +690,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
       )}
 
       {/* Mode B: 平铺网格 (Chunk Rendered for 60fps) */}
-      {catalogLayout === "grid" && (
+      {filteredArticles.length > 0 && catalogLayout === "grid" && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
           {displayedArticles.map(article => {
             const prog = articleProgressMap.get(article.id);
@@ -722,7 +741,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
                       autoStart: true
                     })
                   }
-                  className="py-1.5 px-2 rounded-lg bg-sky-600 text-white dark:bg-sky-500 dark:text-zinc-950 font-medium flex items-center justify-center gap-1 transition-colors hover:bg-sky-700"
+                  className="py-1.5 px-2 rounded-lg bg-sky-600 text-white dark:bg-sky-500 dark:text-zinc-950 font-medium flex items-center justify-center gap-1 transition-colors hover:bg-sky-700 dark:hover:bg-sky-400"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>闪卡</span>
@@ -779,14 +798,14 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
       {/* Minimal Reader Modal */}
       {readingArticle && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 dark:bg-black/70 backdrop-blur-xs animate-in fade-in duration-150"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 dark:bg-black/75 backdrop-blur-xs animate-in fade-in duration-150"
           onClick={closeReadingModal}
         >
           <div
             role="dialog"
             aria-modal="true"
             aria-label={`精读《${readingArticle.title}》`}
-            className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 sm:p-7 max-w-2xl w-full max-h-[85vh] flex flex-col shadow-xl overflow-hidden"
+            className="relative z-10 isolate bg-white dark:bg-zinc-900 opacity-100 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 sm:p-7 max-w-2xl w-full max-h-[85vh] flex flex-col shadow-xl overflow-hidden"
             onClick={e => e.stopPropagation()}
           >
             <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800">

@@ -764,7 +764,7 @@ describe("Phase 3.1 StudyStore & Phase 3.3 Unified Backup v2", () => {
         expect(store.getSnapshot().hydrated).toBe(false);
         expect(store.getSnapshot().hydrating).toBe(false);
 
-        await store.hydrate();
+        await store.hydrate(true);
         expect(store.getSnapshot().hydrated).toBe(true);
       } finally {
         db.getAll = origGetAll;

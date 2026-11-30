@@ -1,7 +1,8 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { Keyboard, X } from "lucide-react";
 import { NAV_SHORTCUT_ORDER } from "./Navbar";
 import { useOptionalStudyApp } from "../state/StudyAppContext";
+import { useModalFocusTrap } from "../hooks/useModalFocusTrap";
 
 interface ShortcutHelpProps {
   open: boolean;
@@ -54,10 +55,14 @@ const MODE_SHORTCUTS: { group: string; items: { keys: string; label: string }[] 
 export const ShortcutHelp: React.FC<ShortcutHelpProps> = ({ open, onClose }) => {
   const appCtx = useOptionalStudyApp();
   const isCommandPaletteOpen = Boolean(appCtx?.showCommandPalette);
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  useModalFocusTrap({ isOpen: open, containerRef: dialogRef });
 
   useEffect(() => {
     if (!open) return;
     const handle = (e: KeyboardEvent) => {
+      if (e.isComposing || e.keyCode === 229) return;
       if (e.key === "Escape") {
         onClose();
         return;
@@ -83,6 +88,10 @@ export const ShortcutHelp: React.FC<ShortcutHelpProps> = ({ open, onClose }) => 
       onClick={onClose}
     >
       <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="键盘快捷键"
         className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-xl overflow-hidden"
         onClick={e => e.stopPropagation()}
       >

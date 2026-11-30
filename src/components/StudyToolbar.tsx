@@ -116,7 +116,7 @@ export const StudyToolbar: React.FC<StudyToolbarProps> = ({
         )}
 
         {actions && (
-          <div className="flex flex-wrap items-center gap-1.5 pl-1 border-l border-zinc-200 dark:border-zinc-800">
+          <div className="flex flex-wrap items-center gap-1.5 sm:pl-2 sm:border-l sm:border-zinc-200 sm:dark:border-zinc-800">
             {actions}
           </div>
         )}

@@ -35,8 +35,8 @@ export const CramReferenceList: React.FC<CramReferenceListProps> = ({
 }) => {
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between px-1 text-xs text-zinc-400">
-        <span>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-1 text-xs text-zinc-400">
+        <span className="whitespace-nowrap">
           共收录 <strong>{verses.length}</strong> 句核心金句
         </span>
         {isListMasked && (
@@ -107,8 +107,10 @@ export const CramReferenceList: React.FC<CramReferenceListProps> = ({
                     <div className="flex items-center justify-between mb-1 text-[11px] text-zinc-400">
                       <span>核心金句</span>
                       <button
+                        type="button"
                         onClick={(e) => onSpeak(item.verse, e)}
                         className="hover:text-zinc-700 dark:hover:text-zinc-200"
+                        aria-label="朗读金句"
                         title="朗读"
                       >
                         <Volume2 className="w-3.5 h-3.5" />
@@ -135,7 +137,7 @@ export const CramReferenceList: React.FC<CramReferenceListProps> = ({
                   {/* Exam Key Points */}
                   {item.examKeyPoints.length > 0 && (
                     <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-amber-800 dark:text-amber-300">
-                      <AlertTriangle className="w-3 h-3 text-amber-600 shrink-0" />
+                      <AlertTriangle className="w-3 h-3 text-amber-600 dark:text-amber-400 shrink-0" />
                       {item.examKeyPoints.map((pt, idx) => (
                         <span
                           key={idx}
@@ -151,11 +153,12 @@ export const CramReferenceList: React.FC<CramReferenceListProps> = ({
                 {/* Quick Rating Selector */}
                 <div className="flex lg:flex-col items-center gap-1 shrink-0 pt-1 lg:pt-0">
                   <button
+                    type="button"
                     onClick={() => onRate(item.id, "stuck")}
                     className={`px-2 py-1 rounded-lg text-xs font-semibold flex items-center gap-1 transition-all ${
                       currentRating === "stuck"
                         ? "bg-red-500 text-white shadow-2xs"
-                        : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40"
+                        : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40 dark:hover:text-red-400"
                     }`}
                     title="标记为卡壳"
                   >
@@ -164,11 +167,12 @@ export const CramReferenceList: React.FC<CramReferenceListProps> = ({
                   </button>
 
                   <button
+                    type="button"
                     onClick={() => onRate(item.id, "doubt")}
                     className={`px-2 py-1 rounded-lg text-xs font-semibold flex items-center gap-1 transition-all ${
                       currentRating === "doubt"
                         ? "bg-amber-500 text-white shadow-2xs"
-                        : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 hover:bg-amber-50 hover:text-amber-600 dark:hover:bg-amber-950/40"
+                        : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 hover:bg-amber-50 hover:text-amber-600 dark:hover:bg-amber-950/40 dark:hover:text-amber-400"
                     }`}
                     title="标记为存疑"
                   >
@@ -177,11 +181,12 @@ export const CramReferenceList: React.FC<CramReferenceListProps> = ({
                   </button>
 
                   <button
+                    type="button"
                     onClick={() => onRate(item.id, "mastered")}
                     className={`px-2 py-1 rounded-lg text-xs font-semibold flex items-center gap-1 transition-all ${
                       currentRating === "mastered"
                         ? "bg-emerald-500 text-white shadow-2xs"
-                        : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 hover:bg-emerald-50 hover:text-emerald-600 dark:hover:bg-emerald-950/40"
+                        : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 hover:bg-emerald-50 hover:text-emerald-600 dark:hover:bg-emerald-950/40 dark:hover:text-emerald-400"
                     }`}
                     title="标记为牢固"
                   >

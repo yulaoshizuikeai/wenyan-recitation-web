@@ -234,22 +234,24 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
           <div className="flex items-center gap-1 p-0.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800">
             <button
+              type="button"
               onClick={() => onThemeChange && onThemeChange("light")}
-              className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
+              className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
                 theme === "light"
                   ? "bg-white text-zinc-900 shadow-2xs font-semibold"
-                  : "text-zinc-500 hover:text-zinc-900"
+                  : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
               }`}
             >
               <Sun className="w-3.5 h-3.5" />
               <span>浅色冷灰</span>
             </button>
             <button
+              type="button"
               onClick={() => onThemeChange && onThemeChange("dark")}
-              className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
+              className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
                 theme === "dark"
                   ? "bg-zinc-900 text-zinc-100 shadow-2xs font-semibold"
-                  : "text-zinc-500 hover:text-zinc-100"
+                  : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
               }`}
             >
               <Moon className="w-3.5 h-3.5" />
@@ -282,14 +284,18 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
         <div className="flex items-center justify-between text-xs py-1">
           <div>
-            <div className="font-medium text-zinc-900 dark:text-zinc-100">启动时直接恢复上次进度</div>
+            <label htmlFor="settings-auto-resume" className="font-medium text-zinc-900 dark:text-zinc-100 cursor-pointer">
+              启动时直接恢复上次进度
+            </label>
             <div className="text-[11px] text-zinc-400">重新打开应用时直接跳过概览，恢复离开时的背诵模式</div>
           </div>
-          <label className="relative inline-flex items-center cursor-pointer">
+          <label htmlFor="settings-auto-resume" className="relative inline-flex items-center cursor-pointer">
             <input
+              id="settings-auto-resume"
               type="checkbox"
               checked={autoResume}
               onChange={e => handleToggleAutoResume(e.target.checked)}
+              aria-label="启动时直接恢复上次进度"
               className="sr-only peer"
             />
             <div className="w-9 h-5 bg-zinc-200 peer-focus:outline-hidden rounded-full peer dark:bg-zinc-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-red-600"></div>
@@ -332,16 +338,20 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <div className="space-y-4 text-xs">
           <div>
             <div className="flex justify-between items-center mb-1">
-              <span className="font-medium text-zinc-800 dark:text-zinc-200">期望记忆保留率 (Request Retention)</span>
+              <label htmlFor="settings-retention" className="font-medium text-zinc-800 dark:text-zinc-200">
+                期望记忆保留率 (Request Retention)
+              </label>
               <span className="font-mono font-bold text-zinc-900 dark:text-zinc-100">{Math.round(retention * 100)}%</span>
             </div>
             <input
+              id="settings-retention"
               type="range"
               min={0.70}
               max={0.98}
               step={0.01}
               value={retention}
               onChange={e => setRetention(parseFloat(e.target.value))}
+              aria-label="期望记忆保留率"
               className="w-full accent-zinc-900 dark:accent-zinc-100"
             />
             <p className="text-[11px] text-zinc-400 mt-0.5">
@@ -351,16 +361,20 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
           <div>
             <div className="flex justify-between items-center mb-1">
-              <span className="font-medium text-zinc-800 dark:text-zinc-200">文言长篇稳定性因子 (Stability Factor)</span>
+              <label htmlFor="settings-stability-factor" className="font-medium text-zinc-800 dark:text-zinc-200">
+                文言长篇稳定性因子 (Stability Factor)
+              </label>
               <span className="font-mono font-bold text-zinc-900 dark:text-zinc-100">{factor.toFixed(2)}</span>
             </div>
             <input
+              id="settings-stability-factor"
               type="range"
               min={0.4}
               max={1.2}
               step={0.02}
               value={factor}
               onChange={e => setFactor(parseFloat(e.target.value))}
+              aria-label="文言长篇稳定性因子"
               className="w-full accent-zinc-900 dark:accent-zinc-100"
             />
             <p className="text-[11px] text-zinc-400 mt-0.5">
@@ -370,8 +384,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
           <div className="grid grid-cols-2 gap-3 pt-2">
             <div>
-              <label className="font-medium text-zinc-800 dark:text-zinc-200 block mb-1">每日新学句数上限</label>
+              <label htmlFor="settings-daily-new-limit" className="font-medium text-zinc-800 dark:text-zinc-200 block mb-1">
+                每日新学句数上限
+              </label>
               <input
+                id="settings-daily-new-limit"
                 type="number"
                 min={5}
                 max={100}
@@ -380,12 +397,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 onBlur={() =>
                   setDailyNewLimitInput(String(parseAndClampInt(dailyNewLimitInput, 20, 5, 100)))
                 }
+                aria-label="每日新学句数上限"
                 className="w-full px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800 text-xs font-mono text-zinc-900 dark:text-zinc-100"
               />
             </div>
             <div>
-              <label className="font-medium text-zinc-800 dark:text-zinc-200 block mb-1">每日温习上限</label>
+              <label htmlFor="settings-daily-review-limit" className="font-medium text-zinc-800 dark:text-zinc-200 block mb-1">
+                每日温习上限
+              </label>
               <input
+                id="settings-daily-review-limit"
                 type="number"
                 min={20}
                 max={500}
@@ -394,6 +415,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 onBlur={() =>
                   setDailyReviewLimitInput(String(parseAndClampInt(dailyReviewLimitInput, 100, 20, 500)))
                 }
+                aria-label="每日温习上限"
                 className="w-full px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800 text-xs font-mono text-zinc-900 dark:text-zinc-100"
               />
             </div>
@@ -446,8 +468,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           />
 
           <button
+            type="button"
             onClick={() => setShowResetConfirm(true)}
-            className="py-2 px-3 rounded-xl border border-red-200 dark:border-red-900 bg-red-50/40 dark:bg-red-950/20 hover:bg-red-100/50 text-xs font-medium text-red-600 dark:text-red-400 flex items-center gap-1.5 transition-colors"
+            className="py-2 px-3 rounded-xl border border-red-200 dark:border-red-900 bg-red-50/40 dark:bg-red-950/20 hover:bg-red-100/50 dark:hover:bg-red-950/40 text-xs font-medium text-red-600 dark:text-red-400 flex items-center gap-1.5 transition-colors"
           >
             <Trash2 className="w-3.5 h-3.5" />
             <span>重置数据</span>

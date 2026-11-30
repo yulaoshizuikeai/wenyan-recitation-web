@@ -20,6 +20,7 @@ import {
   saveAnkiDeckFilterPref
 } from "../storage/pickerPreferences";
 import { useRegisterModalOpen } from "../state/StudyAppContext";
+import { useModalFocusTrap } from "../hooks/useModalFocusTrap";
 import { getLocalDateString } from "../utils/date";
 import {
   ChevronDown,
@@ -153,12 +154,15 @@ export const AnkiDeckHub: React.FC<AnkiDeckHubProps> = ({
   );
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [tempSettings, setTempSettings] = useState<SchedulerSettings>(schedulerSettings);
+  const settingsDialogRef = useRef<HTMLDivElement>(null);
 
   useRegisterModalOpen(isSettingsOpen);
+  useModalFocusTrap({ isOpen: isSettingsOpen, containerRef: settingsDialogRef });
 
   useEffect(() => {
     if (!isSettingsOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.isComposing || e.keyCode === 229) return;
       if (e.key === "Escape") {
         e.preventDefault();
         setIsSettingsOpen(false);
@@ -439,8 +443,10 @@ export const AnkiDeckHub: React.FC<AnkiDeckHubProps> = ({
                   <div className="col-span-6 sm:col-span-7 flex items-center gap-2 pr-2">
                     <button
                       onClick={(e) => toggleDeckExpand(volume.id, e)}
-                      className="p-1 -ml-1 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 rounded transition-colors"
+                      className="p-1.5 sm:p-1 -ml-1 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 rounded transition-colors"
                       title={isExpanded ? "折叠篇目" : "展开篇目"}
+                      aria-label={isExpanded ? `折叠 ${volume.name}` : `展开 ${volume.name}`}
+                      aria-expanded={isExpanded}
                     >
                       {isExpanded ? (
                         <ChevronDown className="w-4 h-4" />
@@ -514,12 +520,12 @@ export const AnkiDeckHub: React.FC<AnkiDeckHubProps> = ({
                           className="grid grid-cols-12 items-center px-4 py-2 hover:bg-zinc-100/70 dark:hover:bg-zinc-800/60 cursor-pointer text-xs transition-colors"
                         >
                           {/* Article Title & Author */}
-                          <div className="col-span-6 sm:col-span-7 flex items-center gap-2 pl-6">
-                            <span className="w-1.5 h-1.5 rounded-full bg-zinc-300 dark:bg-zinc-600" />
+                          <div className="col-span-6 sm:col-span-7 flex flex-wrap items-center gap-x-2 gap-y-0.5 pl-6 min-w-0">
+                            <span className="w-1.5 h-1.5 rounded-full bg-zinc-300 dark:bg-zinc-600 shrink-0" />
                             <span className="font-classical font-medium text-zinc-900 dark:text-zinc-200">
                               《{art.title}》
                             </span>
-                            <span className="text-[11px] text-zinc-400">
+                            <span className="text-[11px] text-zinc-400 whitespace-nowrap shrink-0">
                               {art.author}
                             </span>
                             {art.isGaoKao72 && (
@@ -629,6 +635,7 @@ export const AnkiDeckHub: React.FC<AnkiDeckHubProps> = ({
           onClick={() => setIsSettingsOpen(false)}
         >
           <div
+            ref={settingsDialogRef}
             role="dialog"
             aria-modal="true"
             aria-label="Anki 智能排程配额设置"
@@ -642,7 +649,8 @@ export const AnkiDeckHub: React.FC<AnkiDeckHubProps> = ({
               </h3>
               <button
                 onClick={() => setIsSettingsOpen(false)}
-                className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+                className="p-1.5 -mr-1.5 rounded-lg text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+                aria-label="关闭设置"
               >
                 <X className="w-4 h-4" />
               </button>

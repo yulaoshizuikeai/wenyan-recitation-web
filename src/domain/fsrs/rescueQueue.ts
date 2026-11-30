@@ -2,7 +2,7 @@ import {
   getBottleneckFlashcards,
   getFlashcardsByArticle,
 } from "../../data/articleRepository";
-import { ALL_ARTICLES, Article } from "../../data/curriculumData";
+import { ARTICLE_INDEX, type ArticleMeta } from "../../data/curriculumIndex";
 import { Flashcard } from "../../data/flashcardGenerator";
 import { CORE_GOLDEN_VERSES, GoldenVerse } from "../../data/goldenVersesData";
 import { GAOKAO_SCENARIO_QUESTIONS, GaoKaoScenarioQuestion } from "../../data/scenarioData";
@@ -46,11 +46,11 @@ function defaultGetScenarioQuestionById(questionId: string): GaoKaoScenarioQuest
   return scenarioQuestionByIdCache.get(questionId);
 }
 
-let articlesByTitleCache: Map<string, Article[]> | null = null;
+let articlesByTitleCache: Map<string, ArticleMeta[]> | null = null;
 function resolveArticleIdByTitleAuthor(verse: GoldenVerse): string | null {
   if (!articlesByTitleCache) {
     articlesByTitleCache = new Map();
-    for (const article of ALL_ARTICLES) {
+    for (const article of ARTICLE_INDEX) {
       const bucket = articlesByTitleCache.get(article.title);
       if (bucket) {
         bucket.push(article);

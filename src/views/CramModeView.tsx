@@ -249,8 +249,20 @@ export const CramModeView: React.FC<CramModeViewProps> = ({
   useEffect(() => {
     if (viewStyle !== "card" || isGlobalModalOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.isComposing || e.keyCode === 229) return;
       const target = e.target as HTMLElement | null;
-      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "BUTTON" ||
+          target.tagName === "A" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable ||
+          Boolean(target.closest('[role="button"]')))
+      ) {
+        return;
+      }
       if (e.altKey || e.ctrlKey || e.metaKey) return;
 
       if (e.code === "Space") { e.preventDefault(); handleFlip(); }
@@ -345,7 +357,9 @@ export const CramModeView: React.FC<CramModeViewProps> = ({
               <span>从第 1 句开始</span>
             </button>
             <button
+              type="button"
               onClick={() => setHasRestoredNotice(false)}
+              aria-label="关闭恢复进度提示"
               className="text-[11px] text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
             >
               <X className="w-3.5 h-3.5" />

@@ -113,32 +113,39 @@ export const CramHeaderFilters: React.FC<CramHeaderFiltersProps> = ({
 
       {/* Volume / Semester Filter Tabs */}
       <div className="mt-5 pt-4 border-t border-zinc-100 dark:border-zinc-800/80">
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-          {moduleOptions.map((mod) => {
-            const isActive = activeModule === mod.id;
-            return (
-              <button
-                key={mod.id}
-                onClick={() => onSelectModule(mod.id)}
-                className={`shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs transition-colors ${
-                  isActive
-                    ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 font-semibold shadow-2xs"
-                    : "bg-zinc-100 dark:bg-zinc-800/70 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700/80"
-                }`}
-              >
-                <span>{mod.name}</span>
-                <span
-                  className={`font-mono text-[10px] px-1.5 py-0.5 rounded-full ${
+        <div className="relative">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 pr-8 scrollbar-none">
+            {moduleOptions.map((mod) => {
+              const isActive = activeModule === mod.id;
+              return (
+                <button
+                  key={mod.id}
+                  type="button"
+                  onClick={() => onSelectModule(mod.id)}
+                  className={`shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs whitespace-nowrap transition-colors ${
                     isActive
-                      ? "bg-white/20 text-white dark:bg-zinc-900/20 dark:text-zinc-900 font-bold"
-                      : "bg-zinc-200 dark:bg-zinc-700 text-zinc-500 dark:text-zinc-400"
+                      ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 font-semibold shadow-2xs"
+                      : "bg-zinc-100 dark:bg-zinc-800/70 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700/80"
                   }`}
                 >
-                  {mod.count}
-                </span>
-              </button>
-            );
-          })}
+                  <span>{mod.name}</span>
+                  <span
+                    className={`font-mono text-[10px] px-1.5 py-0.5 rounded-full ${
+                      isActive
+                        ? "bg-white/20 text-white dark:bg-zinc-900/20 dark:text-zinc-900 font-bold"
+                        : "bg-zinc-200 dark:bg-zinc-700 text-zinc-500 dark:text-zinc-400"
+                    }`}
+                  >
+                    {mod.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute right-0 top-0 bottom-1 w-8 bg-gradient-to-l from-white dark:from-zinc-900 to-transparent md:hidden"
+          />
         </div>
       </div>
 
@@ -155,7 +162,10 @@ export const CramHeaderFilters: React.FC<CramHeaderFiltersProps> = ({
           />
           {searchQuery && (
             <button
+              type="button"
               onClick={() => onSearchChange("")}
+              aria-label="清空搜索"
+              title="清空搜索"
               className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
             >
               <XCircle className="w-3.5 h-3.5" />
@@ -189,7 +199,9 @@ export const CramHeaderFilters: React.FC<CramHeaderFiltersProps> = ({
 
           {viewStyle === "card" && (
             <button
+              type="button"
               onClick={onToggleShuffle}
+              aria-label={isShuffled ? "关闭随机乱序" : "开启随机乱序"}
               title="随机乱序"
               className={`p-1.5 rounded-xl border text-xs transition-colors ${
                 isShuffled

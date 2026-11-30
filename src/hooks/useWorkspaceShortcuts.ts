@@ -72,6 +72,8 @@ export function useWorkspaceShortcuts({
 }: UseWorkspaceShortcutsOptions): void {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.isComposing || e.keyCode === 229) return;
+
       // ── Cmd/Ctrl + K：命令面板（其他模态框打开时不叠加弹出） ──
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k" && !e.altKey) {
         if (!canToggleCommandPalette) return;

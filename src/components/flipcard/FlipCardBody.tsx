@@ -140,7 +140,8 @@ export const FlipCardBody: React.FC<FlipCardBodyProps> = ({
             </button>
             <button
               onClick={onDismissRestoredNotice}
-              className="text-[11px] text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+              className="p-1 rounded text-[11px] text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+              aria-label="关闭进度提示"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -297,7 +298,7 @@ export const FlipCardBody: React.FC<FlipCardBodyProps> = ({
           {/* Back Face */}
           <div
             aria-hidden={!isFlipped}
-            className={`col-start-1 row-start-1 backface-hidden rotate-y-180 w-full h-full max-h-[60vh] sm:max-h-none overflow-y-auto rounded-2xl p-6 sm:p-8 border border-zinc-200 dark:border-zinc-800 group-hover:border-zinc-300 dark:group-hover:border-zinc-700 bg-white dark:bg-zinc-900 shadow-sm group-hover:shadow-md transition-colors flex flex-col justify-between space-y-4 ${
+            className={`col-start-1 row-start-1 backface-hidden rotate-y-180 w-full h-full max-h-[60dvh] sm:max-h-none overflow-y-auto rounded-2xl p-6 sm:p-8 border border-zinc-200 dark:border-zinc-800 group-hover:border-zinc-300 dark:group-hover:border-zinc-700 bg-white dark:bg-zinc-900 shadow-sm group-hover:shadow-md transition-colors flex flex-col justify-between space-y-4 ${
               !isFlipped ? "pointer-events-none" : ""
             }`}
           >

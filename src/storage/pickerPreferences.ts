@@ -32,6 +32,13 @@ export const CATALOG_FILTER_PREFS_KEY = "wenyan_catalog_filter_prefs";
 export const ANKI_DECK_FILTER_PREF_KEY = "wenyan_anki_deck_filter_pref";
 export const CRAM_FILTER_PREFS_KEY = "wenyan_cram_filter_prefs";
 
+export const PICKER_PREFS_STORAGE_KEYS = [
+  ARTICLE_PICKER_PREFS_KEY,
+  CATALOG_FILTER_PREFS_KEY,
+  ANKI_DECK_FILTER_PREF_KEY,
+  CRAM_FILTER_PREFS_KEY
+] as const;
+
 const VALID_DYNASTIES = new Set<DynastyEra>([
   "ALL",
   "PRE_QIN",

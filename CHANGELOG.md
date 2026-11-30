@@ -16,12 +16,15 @@
 
 ### 变更
 
+- **全量语料索引化与主包瘦身**：彻底剥离主包对全量语料的静态引入，将名句检索索引抽离为按需加载的 `src/data/goldenVerseMatcher.ts`，并在 `ArticlePickerModal.tsx` 与 `CommandPalette.tsx` 打开弹窗时异步导入；生产构建主包 `dist/assets/index-*.js` 由 `475.63 kB`（gzip `152.10 kB`）降至 `302.57 kB`（gzip `90.47 kB`）。
+- **GitHub 开发风热力图重构与主页极简精简**：重写 `src/components/Heatmap.tsx`，改为 53 周紧凑型小方格（`13px` 方块、`3px` 间距、`2px` 圆角、GitHub 经典绿阶与内描边、`Less / More` 图例及 `Mon/Wed/Fri` 缩写标尺），解决原 26 周被拉伸成稀疏大方块的版式问题，并移除无交互日期格的 `cursor-pointer`；同时精简 `src/views/DashboardView.tsx` 中的修饰性长句与副标题（如急救队列、选册牌组、重点长篇与 KPI 卡片冗余说明），让主页更干净利落。
 - **极简去重与热力图/字体回退精简**：保留原有黑白灰极简视觉基调，移除 `.font-classical` 中易发虚的 `SimSun` 回退（无思源宋体/苹方宋体时平滑回退至现代无衬线并启用 `text-autospace: normal`）；`StudyToolbar.tsx` 与 `FlipCardBody.tsx` 在 `xl` 宽屏自动隐藏与 `StudySidebar` 重复的进度条及注音/大意入口；`Heatmap.tsx` 去除与首页 KPI 重复的统计胶囊并扩展为按星期对齐的 26 周自适应网格。
 - **重写刻漏字 L2 挖空与 L1 语境限定匹配**：重写 `src/domain/cloze/clozeEngine.ts` 的 `tokenizeHalfClause`，由原来按字数中点腰斩单个词组改为真正的「出句明文提示、对句整句遮挡」（无逗号的独立连续短句按句交替遮挡）；在 `learningContentTypes.ts`、`keywordExtractor.ts` 与 `part1~3.ts` 中为单字通假/破读字（如《静女》「女」、《齐桓晋文之事》「王」、《烛之武退秦师》「知」、《五石之瓠》「瓠」、《兼爱》「贼」）新增可选 `context` 语境限定，避免 L1 全局子串匹配误伤普通字义。
 - **优化闪卡分句质量**：在 `src/data/flashcardGenerator.ts`（并同步 `scripts/generate-curriculum-index.mjs`）中，过滤 `子曰：`、`君子曰：`、`客曰：`、`苏子曰：` 等纯说话人引语不再作为挖空答案；为 83 张无逗号的独立单句闪卡自动在正面附上上一句语境，消除零语境盲猜；为《芣苢》《无衣》等同篇重复题干自动追加章次与承接提示完成消歧。
 
 ### 修复
 
+- **无障碍焦点陷阱、生僻字切分、水合退避与撤回声明顺序修复**：新增 `src/hooks/useModalFocusTrap.ts` 为选篇弹窗、命令面板与快捷键帮助提供 `Tab` 焦点锁定与关闭后焦点恢复；`clozeEngine.ts` 改用 `Array.from()` 按 Unicode 码点切分字词并补齐 `·` 等标点，防止 UTF-16 代理对生僻字在 L2/L3 挖空时被劈断；`studyStore.ts` 为 `hydrate()` 增加失败冷却退避（支持 `force = true` 强制重试）；调整 `useFlipCardSession.ts` 中 `updateUndoStack` 声明顺序修复 TS2448 编译错误，并同步完成 `AnkiDeckHub.tsx`、`ClozeView.tsx`、`CramModeView.tsx`、`ScenarioView.tsx`、`SnowballView.tsx` 等处状态与边界收口。
 - **修复失效的 `animate-in` 动效、`py-0.2` 徽章间距、刻漏字长句折行与中屏导航无字缺陷**：在 `src/index.css` 内置极轻量的 `.animate-in` 关键帧（支持 `prefers-reduced-motion`）并将焦点环改为高对比度单色边框；批量修正 26 处 `py-0.2` 为 `py-0.5`；将 `ClozeView.tsx` 遮挡词块由 `inline-block` 改为 `inline box-decoration-clone` 解决 L2/L4 长句无法跨行折行问题并持久化字号；`Navbar.tsx` 导航文字显示断点提前至 `lg` 且范围选项改为 `<button>`；`FlipCardView.tsx` 队列切换条窄屏改为横向滚动，`FlipCardBody.tsx` 约束移动端背面高度避免正面撑空。
 - **修复双句闪卡默认优先排「倒背」的 `isPrimary` 缺陷**：`flashcardGenerator.ts` 原先将两句对联的正反两张卡同时标为 `isPrimary: true`，导致 `ankiScheduler.burySiblingCards` 首日总是选中索引 0 的「对句测出句（倒背）」。现修正为双句对联仅 `UPPER_PROMPT_LOWER`（出句测对句）为 `isPrimary: true`，确保新学首日顺背、次日再练倒背。
 - **修复日内学习步长无法在单次会话毕业与切页绕过兄弟卡避让的问题**：`useFlipCardSession.ts` 现在会将评分后仍处于 `LEARNING` / `RELEARNING` 状态的卡片在会话内自动重排回队列，使新卡可在单次学习内顺利毕业为 `REVIEW`；切换「待复习 / 新卡 / 选篇 / 随机」标签时统一应用 `burySiblingCards`；当选册今日排程清零时不再静默回退塞入前 20 张旧卡，而是展示明确的完成状态。

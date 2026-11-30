@@ -44,6 +44,7 @@ import {
   recordRecentArticleId,
 } from "../storage/pickerPreferences";
 import { useRegisterModalOpen } from "../state/StudyAppContext";
+import { useModalFocusTrap } from "../hooks/useModalFocusTrap";
 
 // ─── Props ──────────────────────────────────────────────────────────────────────
 
@@ -87,6 +88,7 @@ export const ArticlePickerModal: React.FC<ArticlePickerModalProps> = ({
   const initialPrefs = useMemo(() => getArticlePickerPrefs(), []);
 
   const [searchQuery, setSearchQuery] = useState("");
+  const [goldenMatcherReady, setGoldenMatcherReady] = useState(false);
   const [dynastyFilter, setDynastyFilter] = useState<DynastyEra>(initialPrefs.dynasty);
   const [genreFilter, setGenreFilter] = useState<GenreCategory>(initialPrefs.genre);
   const [onlyGaoKao72, setOnlyGaoKao72] = useState<boolean>(initialPrefs.onlyGaoKao72);
@@ -95,12 +97,18 @@ export const ArticlePickerModal: React.FC<ArticlePickerModalProps> = ({
   const [highlightedIndex, setHighlightedIndex] = useState<number>(0);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const keyboardNavRef = useRef(false);
 
   const { cards, bottlenecks } = useStudyStore();
 
   useRegisterModalOpen(isOpen);
+  useModalFocusTrap({
+    isOpen,
+    containerRef: dialogRef,
+    initialFocusRef: searchInputRef,
+  });
 
   // 持久化筛选项辅助函数
   const persistPrefs = useCallback(
@@ -204,6 +212,7 @@ export const ArticlePickerModal: React.FC<ArticlePickerModalProps> = ({
 
   // 朝代维度外的已过滤列表（用于实时计算各朝代篇数）
   const preDynastyArticles = useMemo(() => {
+    void goldenMatcherReady;
     return filterArticlesMulti(gaoKaoFilteredPool, {
       scopeId: effectiveScopeId,
       dynastyEra: "ALL",
@@ -211,7 +220,7 @@ export const ArticlePickerModal: React.FC<ArticlePickerModalProps> = ({
       searchQuery,
       searchableTextMap,
     });
-  }, [gaoKaoFilteredPool, effectiveScopeId, genreFilter, searchQuery, searchableTextMap]);
+  }, [gaoKaoFilteredPool, effectiveScopeId, genreFilter, searchQuery, searchableTextMap, goldenMatcherReady]);
 
   // 各朝代实时篇数
   const dynastyCounts = useMemo(() => {
@@ -227,6 +236,7 @@ export const ArticlePickerModal: React.FC<ArticlePickerModalProps> = ({
 
   // 最终过滤列表（叠加朝代筛选）
   const filteredArticles = useMemo(() => {
+    void goldenMatcherReady;
     return filterArticlesMulti(gaoKaoFilteredPool, {
       scopeId: effectiveScopeId,
       dynastyEra: dynastyFilter,
@@ -234,7 +244,7 @@ export const ArticlePickerModal: React.FC<ArticlePickerModalProps> = ({
       searchQuery,
       searchableTextMap,
     });
-  }, [gaoKaoFilteredPool, effectiveScopeId, dynastyFilter, genreFilter, searchQuery, searchableTextMap]);
+  }, [gaoKaoFilteredPool, effectiveScopeId, dynastyFilter, genreFilter, searchQuery, searchableTextMap, goldenMatcherReady]);
 
   // 最近学习快捷胶囊（仅 searchQuery 为空且命中当前可见篇目，最多 4 篇）
   const recentVisibleArticles = useMemo(() => {
@@ -291,7 +301,6 @@ export const ArticlePickerModal: React.FC<ArticlePickerModalProps> = ({
     keyboardNavRef.current = false;
 
     const rafId = requestAnimationFrame(() => {
-      searchInputRef.current?.focus();
       if (activeArticleId) {
         const activeEl = itemRefs.current.get(activeArticleId);
         activeEl?.scrollIntoView({ block: "center" });
@@ -299,6 +308,18 @@ export const ArticlePickerModal: React.FC<ArticlePickerModalProps> = ({
     });
     return () => cancelAnimationFrame(rafId);
   }, [isOpen, activeArticleId]);
+
+  // 弹窗打开时按需异步加载名句索引，避免主包静态引入全量金句库
+  useEffect(() => {
+    if (!isOpen || goldenMatcherReady) return;
+    let cancelled = false;
+    void import("../data/goldenVerseMatcher").then(() => {
+      if (!cancelled) setGoldenMatcherReady(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, goldenMatcherReady]);
 
   // 过滤结果变化时同步高亮索引（打开且未搜索时优先定位到当前篇目，否则定位到首项）
   useEffect(() => {
@@ -376,6 +397,7 @@ export const ArticlePickerModal: React.FC<ArticlePickerModalProps> = ({
       onClick={onClose}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={title}
@@ -391,7 +413,7 @@ export const ArticlePickerModal: React.FC<ArticlePickerModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
+            className="p-2 -mr-1 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
             aria-label="关闭"
           >
             <X className="w-5 h-5" />
@@ -417,7 +439,7 @@ export const ArticlePickerModal: React.FC<ArticlePickerModalProps> = ({
                   setSearchQuery("");
                   searchInputRef.current?.focus();
                 }}
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1.5 rounded text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors"
                 aria-label="清空搜索"
               >
                 <X className="w-3.5 h-3.5" />
@@ -485,8 +507,8 @@ export const ArticlePickerModal: React.FC<ArticlePickerModalProps> = ({
         </div>
 
         {/* Compact Genre + GaoKao72 + Reset Row */}
-        <div className="px-5 py-2 flex items-center justify-between gap-2 border-b border-zinc-100 dark:border-zinc-800/50 text-[11px]">
-          <div className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-w-0">
+        <div className="px-5 py-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-zinc-100 dark:border-zinc-800/50 text-[11px]">
+          <div className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-w-0 w-full sm:w-auto">
             {GENRE_GROUPS.map(g => {
               const isSelected = genreFilter === g.id;
               return (
@@ -494,7 +516,7 @@ export const ArticlePickerModal: React.FC<ArticlePickerModalProps> = ({
                   key={g.id}
                   type="button"
                   onClick={() => handleGenreChange(g.id)}
-                  className={`px-2 py-0.5 rounded-md whitespace-nowrap transition-colors ${
+                  className={`px-2 py-1 sm:py-0.5 rounded-md whitespace-nowrap shrink-0 transition-colors ${
                     isSelected
                       ? "bg-zinc-800 text-white dark:bg-zinc-200 dark:text-zinc-900 font-medium"
                       : "text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
@@ -506,13 +528,13 @@ export const ArticlePickerModal: React.FC<ArticlePickerModalProps> = ({
             })}
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center justify-end gap-1.5 shrink-0">
             <button
               type="button"
               role="switch"
               aria-checked={onlyGaoKao72}
               onClick={handleToggleGaoKao72}
-              className={`px-2 py-0.5 rounded-md border whitespace-nowrap transition-colors ${
+              className={`px-2.5 py-1 sm:px-2 sm:py-0.5 rounded-md border whitespace-nowrap transition-colors ${
                 onlyGaoKao72
                   ? "bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-300 font-medium"
                   : "border-zinc-200 dark:border-zinc-700 text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
@@ -524,7 +546,7 @@ export const ArticlePickerModal: React.FC<ArticlePickerModalProps> = ({
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="px-1.5 py-0.5 rounded-md text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors flex items-center gap-0.5 whitespace-nowrap"
+                className="px-2 py-1 sm:px-1.5 sm:py-0.5 rounded-md text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors flex items-center gap-0.5 whitespace-nowrap"
               >
                 <RotateCcw className="w-3 h-3" />
                 <span>重置</span>

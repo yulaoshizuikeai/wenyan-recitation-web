@@ -24,6 +24,7 @@ import { getCurricularTiers } from "../data/articleTaxonomy";
 import { AppTheme, toggleTheme } from "../utils/theme";
 import { LastSessionState, NavView, useLastSession } from "../storage/sessionTracker";
 import { useOptionalStudyApp, useRegisterModalOpen } from "../state/StudyAppContext";
+import { useModalFocusTrap } from "../hooks/useModalFocusTrap";
 
 export type { NavView };
 
@@ -108,8 +109,15 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [activeTierId, setActiveTierId] = useState<string>("CORE");
   const [scopeSearchQuery, setScopeSearchQuery] = useState<string>("");
   const headerRef = useRef<HTMLElement>(null);
+  const scopeDialogRef = useRef<HTMLDivElement>(null);
+  const scopeSearchInputRef = useRef<HTMLInputElement>(null);
 
   useRegisterModalOpen(isScopeModalOpen);
+  useModalFocusTrap({
+    isOpen: isScopeModalOpen,
+    containerRef: scopeDialogRef,
+    initialFocusRef: scopeSearchInputRef
+  });
 
   const curricularTiers = useMemo(() => getCurricularTiers(), []);
 
@@ -358,8 +366,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                 {/* Theme Toggle */}
                 <button
                   onClick={handleThemeToggle}
-                  className="p-1.5 rounded-md text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+                  className="p-2 sm:p-1.5 rounded-md text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
                   title={theme === "dark" ? "切换至浅色模式" : "切换至深色模式"}
+                  aria-label={theme === "dark" ? "切换至浅色模式" : "切换至深色模式"}
                 >
                   {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
                 </button>
@@ -368,7 +377,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   onClick={onToggleSound}
                   title={soundEnabled ? "编钟音效已开启（点击静音）" : "音效已静音（点击开启）"}
-                  className={`p-1.5 rounded-md transition-colors ${
+                  aria-label={soundEnabled ? "关闭编钟音效" : "开启编钟音效"}
+                  className={`p-2 sm:p-1.5 rounded-md transition-colors ${
                     soundEnabled
                       ? "text-zinc-800 dark:text-zinc-100 bg-zinc-100 dark:bg-zinc-800"
                       : "text-zinc-400 dark:text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
@@ -380,8 +390,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                 {/* Mobile Menu Toggle */}
                 <button
                   onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                  className="lg:hidden p-1.5 rounded-md text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
-                  aria-label="菜单"
+                  className="lg:hidden p-2 sm:p-1.5 rounded-md text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+                  aria-label={isMobileMenuOpen ? "关闭菜单" : "打开菜单"}
+                  aria-expanded={isMobileMenuOpen}
                 >
                   {isMobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
                 </button>
@@ -392,7 +403,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Mobile Top Dropdown Drawer for All Primary Views & Scope Selector */}
         {isMobileMenuOpen && (
-          <div className="lg:hidden border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 py-3 space-y-2 max-h-[calc(100vh-3.5rem)] overflow-y-auto animate-in fade-in duration-150">
+          <div className="lg:hidden border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 py-3 space-y-2 max-h-[calc(100dvh-3rem)] overflow-y-auto animate-in fade-in duration-150">
             {/* Mobile quick resume action if session exists */}
             {lastSession && (
               <div className="pb-2 border-b border-zinc-100 dark:border-zinc-800">
@@ -489,6 +500,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           onClick={() => setIsScopeModalOpen(false)}
         >
           <div
+            ref={scopeDialogRef}
             role="dialog"
             aria-modal="true"
             aria-label="选择背诵教材范围"
@@ -507,7 +519,8 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
               <button
                 onClick={() => setIsScopeModalOpen(false)}
-                className="p-1 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                className="p-2 -mr-1 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+                aria-label="关闭"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -518,6 +531,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <div className="relative">
                 <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
+                  ref={scopeSearchInputRef}
                   type="text"
                   placeholder="搜索教材名称（如：高考72篇、必修上、选必下）..."
                   value={scopeSearchQuery}
@@ -579,19 +593,19 @@ export const Navbar: React.FC<NavbarProps> = ({
                           onSelectScope(opt.id);
                           setIsScopeModalOpen(false);
                         }}
-                        className={`w-full text-left p-3 rounded-xl border cursor-pointer transition-all flex items-center justify-between ${
+                        className={`w-full text-left p-3 rounded-xl border cursor-pointer transition-all flex items-center justify-between gap-2 ${
                           isSelected
-                            ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 border-zinc-900 dark:border-zinc-100"
+                            ? "bg-zinc-900 text-white border-zinc-900 dark:bg-zinc-800 dark:text-zinc-100 dark:border-zinc-500"
                             : "bg-white dark:bg-zinc-900/80 border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 text-zinc-800 dark:text-zinc-200"
                         }`}
                       >
-                        <div>
-                          <div className="flex items-center gap-2">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
                             <span className="text-xs font-semibold">{opt.name}</span>
                             <span
-                              className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full ${
+                              className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full whitespace-nowrap shrink-0 ${
                                 isSelected
-                                  ? "bg-white/20 text-white dark:bg-zinc-900/20 dark:text-zinc-900"
+                                  ? "bg-white/20 text-white dark:bg-zinc-700 dark:text-zinc-200"
                                   : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400"
                               }`}
                             >
@@ -599,9 +613,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                             </span>
                             {opt.isPopular && (
                               <span
-                                className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${
+                                className={`text-[10px] px-1.5 py-0.5 rounded font-medium whitespace-nowrap shrink-0 ${
                                   isSelected
-                                    ? "bg-red-400/30 text-white dark:text-red-900"
+                                    ? "bg-red-400/30 text-white dark:bg-red-500/20 dark:text-red-300"
                                     : "bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-red-400"
                                 }`}
                               >
@@ -612,7 +626,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                           <p
                             className={`text-[11px] mt-0.5 ${
                               isSelected
-                                ? "text-zinc-300 dark:text-zinc-600"
+                                ? "text-zinc-300 dark:text-zinc-400"
                                 : "text-zinc-400 dark:text-zinc-500"
                             }`}
                           >

@@ -15,6 +15,7 @@ export type ClozeKeywordInput = string | ClozeKeywordSpec;
 export const PUNCTUATION_SET = new Set([
   '，', '。', '；', '！', '？', '：', '、',
   '“', '”', '‘', '’', '《', '》', '（', '）', '【', '】', '—', '…',
+  '·', '「', '」', '『', '』', '〈', '〉', '〔', '〕',
   '\n', '\r', ' ', '\t'
 ]);
 
@@ -213,9 +214,10 @@ export class ClozeEngine {
               standaloneSentenceIdx++;
             } else {
               // Single standalone clause with no peers: keep first half unmasked as fallback
-              const half = Math.floor(part.text.length / 2);
-              tokens.push({ id: nextId++, originalText: part.text.slice(0, half), isMasked: false });
-              tokens.push({ id: nextId++, originalText: part.text.slice(half), isMasked: true });
+              const chars = Array.from(part.text);
+              const half = Math.floor(chars.length / 2);
+              tokens.push({ id: nextId++, originalText: chars.slice(0, half).join(""), isMasked: false });
+              tokens.push({ id: nextId++, originalText: chars.slice(half).join(""), isMasked: true });
             }
           }
         }
@@ -330,10 +332,11 @@ export class ClozeEngine {
         for (let i = 0; i < text.length; i++) {
           if (PUNCTUATION_SET.has(text[i])) {
             const clause = text.substring(start, i);
-            if (clause.length > 0) {
-              tokens.push({ id: nextId++, originalText: clause.slice(0, 1), isMasked: false });
-              if (clause.length > 1) {
-                tokens.push({ id: nextId++, originalText: clause.substring(1), isMasked: true });
+            const chars = Array.from(clause);
+            if (chars.length > 0) {
+              tokens.push({ id: nextId++, originalText: chars[0], isMasked: false });
+              if (chars.length > 1) {
+                tokens.push({ id: nextId++, originalText: chars.slice(1).join(""), isMasked: true });
               }
             }
             tokens.push({ id: nextId++, originalText: text[i], isMasked: false });
@@ -342,11 +345,11 @@ export class ClozeEngine {
         }
         if (start < text.length) {
           const remaining = text.substring(start);
-          if (remaining.length > 0) {
-            const hasMore = remaining.length > 1;
-            tokens.push({ id: nextId++, originalText: remaining.slice(0, 1), isMasked: false });
-            if (hasMore) {
-              tokens.push({ id: nextId++, originalText: remaining.substring(1), isMasked: true });
+          const chars = Array.from(remaining);
+          if (chars.length > 0) {
+            tokens.push({ id: nextId++, originalText: chars[0], isMasked: false });
+            if (chars.length > 1) {
+              tokens.push({ id: nextId++, originalText: chars.slice(1).join(""), isMasked: true });
             }
           }
         }

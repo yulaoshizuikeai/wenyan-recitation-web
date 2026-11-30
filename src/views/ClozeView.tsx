@@ -1,13 +1,13 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
-import { ALL_ARTICLES, Article } from "../data/curriculumData";
-import { ClozeToken } from "../domain/cloze/clozeEngine";
+import type { Article } from "../data/curriculumTypes";
+import { ARTICLE_INDEX, ARTICLE_INDEX_MAP } from "../data/curriculumIndex";
+import { getCachedArticleById, loadArticleById } from "../data/curriculumLoader";
 import {
   extractClozeKeywordSpecs,
   tokenizeArticleParagraphs,
   isTokenEffectiveMasked
 } from "../domain/cloze/keywordExtractor";
 import { studyStore } from "../storage/studyStore";
-import { findMatchingFlashcardsForText } from "../domain/fsrs/rescueQueue";
 import { isArticlePhoneticsLoaded, loadArticlePhonetics } from "../data/articlePhonetics";
 import { sound } from "../sound/audioSynthesizer";
 import { filterArticlesByScope } from "../data/articleTaxonomy";
@@ -41,7 +41,7 @@ export const ClozeView: React.FC<ClozeViewProps> = ({
   const onOpenArticleInView = propOnOpenArticleInView ?? appCtx?.navigateToArticle;
 
   const filteredArticles = useMemo(() => {
-    return filterArticlesByScope(ALL_ARTICLES, selectedScope);
+    return filterArticlesByScope(ARTICLE_INDEX, selectedScope);
   }, [selectedScope]);
 
   const [selectedArticleId, setSelectedArticleId] = useState<string>(() => {
@@ -123,16 +123,38 @@ export const ClozeView: React.FC<ClozeViewProps> = ({
     { label: "特大", className: "text-2xl sm:text-3xl leading-loose" }
   ];
 
-  const currentArticle: Article = useMemo(() => {
-    return ALL_ARTICLES.find(a => a.id === selectedArticleId) || ALL_ARTICLES[0];
+  const currentArticleMeta = useMemo(() => {
+    return ARTICLE_INDEX_MAP[selectedArticleId] || ARTICLE_INDEX[0];
   }, [selectedArticleId]);
+
+  const [currentArticle, setCurrentArticle] = useState<Article | undefined>(() =>
+    getCachedArticleById(currentArticleMeta.id)
+  );
+
+  useEffect(() => {
+    const cached = getCachedArticleById(currentArticleMeta.id);
+    if (cached) {
+      setCurrentArticle(cached);
+      return;
+    }
+    setCurrentArticle(undefined);
+    let cancelled = false;
+    loadArticleById(currentArticleMeta.id).then((art) => {
+      if (!cancelled) {
+        setCurrentArticle(art);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [currentArticleMeta.id]);
 
   const [phoneticsRevision, setPhoneticsRevision] = useState(0);
 
   useEffect(() => {
-    if (isArticlePhoneticsLoaded(currentArticle.id)) return;
+    if (isArticlePhoneticsLoaded(currentArticleMeta.id)) return;
     let cancelled = false;
-    loadArticlePhonetics(currentArticle.id)
+    loadArticlePhonetics(currentArticleMeta.id)
       .then(() => {
         if (!cancelled) {
           setPhoneticsRevision(rev => rev + 1);
@@ -144,18 +166,20 @@ export const ClozeView: React.FC<ClozeViewProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [currentArticle.id]);
+  }, [currentArticleMeta.id]);
 
   // Extract cloze keywords: 难词注音表中的考点词优先，其次注释词；剔除纯虚词并控制密度
   const clozeKeywords = useMemo(() => {
     void phoneticsRevision;
+    if (!currentArticle) return [];
     return extractClozeKeywordSpecs(currentArticle);
   }, [currentArticle, phoneticsRevision]);
 
   // Tokenize text into paragraphs
   const paragraphs = useMemo(() => {
+    if (!currentArticle) return [];
     return tokenizeArticleParagraphs(currentArticle.fullContent, level, clozeKeywords);
-  }, [currentArticle.fullContent, level, clozeKeywords]);
+  }, [currentArticle, level, clozeKeywords]);
 
   const maskedTokens = useMemo(
     () => paragraphs.flat().filter((t) => t.isMasked),
@@ -192,19 +216,19 @@ export const ClozeView: React.FC<ClozeViewProps> = ({
 
   // 当前篇目更适合滚雪球串联时给出软提示
   const modeAdvice = useMemo(() => {
+    if (!currentArticle) return null;
     const rec = getRecommendedMode(currentArticle);
     return rec.mode === "snowball" ? rec : null;
   }, [currentArticle]);
 
   // Sync to session tracker
   useEffect(() => {
-    if (!currentArticle) return;
     saveLastSession({
       view: "cloze",
-      articleId: currentArticle.id,
-      articleTitle: currentArticle.title,
-      articleAuthor: currentArticle.author,
-      articleDynasty: currentArticle.dynasty,
+      articleId: currentArticleMeta.id,
+      articleTitle: currentArticleMeta.title,
+      articleAuthor: currentArticleMeta.author,
+      articleDynasty: currentArticleMeta.dynasty,
       modeName: "渐进遮挡",
       progressText: `${levelsConfig[level].name} (${revealedTokenIds.size} 词已显)`,
       progressPercent: Math.min(100, Math.round(((level + 1) / 5) * 100)),
@@ -213,7 +237,7 @@ export const ClozeView: React.FC<ClozeViewProps> = ({
         clozeLevel: level
       }
     });
-  }, [currentArticle, level, revealedTokenIds.size]);
+  }, [currentArticleMeta, level, revealedTokenIds.size]);
 
   const handleToggleToken = (tokenId: number) => {
     if (level === 1 && typingRecallEnabled && !revealedTokenIds.has(tokenId) && !revealAll) {
@@ -239,27 +263,28 @@ export const ClozeView: React.FC<ClozeViewProps> = ({
       (t) => t.id !== activeTypingToken.id && !next.has(t.id)
     );
     setActiveTypingTokenId(nextUnrevealed ? nextUnrevealed.id : null);
-    if (!nextUnrevealed && checkedInArticleId !== currentArticle.id) {
+    if (!nextUnrevealed && checkedInArticleId !== currentArticleMeta.id) {
       studyStore.recordDailyActivity({ countDelta: 1 });
-      setCheckedInArticleId(currentArticle.id);
+      setCheckedInArticleId(currentArticleMeta.id);
     }
   };
 
   const handleClozeCheckIn = () => {
     studyStore.recordDailyActivity({ countDelta: 1 });
-    setCheckedInArticleId(currentArticle.id);
+    setCheckedInArticleId(currentArticleMeta.id);
     sound.playCorrect();
   };
 
-  const handleSyncRevealedToRescue = () => {
+  const handleSyncRevealedToRescue = async () => {
     if (revealedTokenIds.size === 0) return;
     const revealedTexts = maskedTokens
       .filter((t) => revealedTokenIds.has(t.id))
       .map((t) => t.originalText);
-    const existing = new Set<number>(studyStore.getSnapshot().bottlenecks.get(currentArticle.id) ?? []);
+    const { findMatchingFlashcardsForText } = await import("../domain/fsrs/rescueQueue");
+    const existing = new Set<number>(studyStore.getSnapshot().bottlenecks.get(currentArticleMeta.id) ?? []);
     let added = 0;
     for (const txt of revealedTexts) {
-      const matched = findMatchingFlashcardsForText(currentArticle.id, txt);
+      const matched = findMatchingFlashcardsForText(currentArticleMeta.id, txt);
       for (const card of matched) {
         if (!existing.has(card.unitIndex)) {
           existing.add(card.unitIndex);
@@ -267,7 +292,7 @@ export const ClozeView: React.FC<ClozeViewProps> = ({
         }
       }
     }
-    studyStore.setBottlenecks(currentArticle.id, Array.from(existing).sort((a, b) => a - b));
+    studyStore.setBottlenecks(currentArticleMeta.id, Array.from(existing).sort((a, b) => a - b));
     setSyncedRescueCount(added > 0 ? added : revealedTexts.length);
     sound.playCorrect();
   };
@@ -284,9 +309,18 @@ export const ClozeView: React.FC<ClozeViewProps> = ({
   // PC 键盘操作：←/→ 调整遮挡等级，R 全览切换
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.isComposing || e.keyCode === 229) return;
       if (isGlobalModalOpen || showArticlePicker || showPhonetics || showUnderstanding) return;
       const target = e.target as HTMLElement | null;
-      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) {
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.tagName === "BUTTON" ||
+          target.tagName === "A" ||
+          target.isContentEditable)
+      ) {
         return;
       }
       if (e.altKey || e.ctrlKey || e.metaKey) return;
@@ -324,15 +358,15 @@ export const ClozeView: React.FC<ClozeViewProps> = ({
       toolbarConfig={{
         modeLabel: "渐进遮挡",
         modeIcon: <Eye className="w-3.5 h-3.5" />,
-        title: `《${currentArticle.title}》`,
-        subtitle: `${currentArticle.dynasty} · ${currentArticle.author}`,
+        title: `《${currentArticleMeta.title}》`,
+        subtitle: `${currentArticleMeta.dynasty} · ${currentArticleMeta.author}`,
         onSelectTitle: () => setShowArticlePicker(true),
         progressText: `L${level} · ${levelsConfig[level]?.name || ""}`,
         progressPercent: (level / 4) * 100,
         actions: (
-          <>
+          <div className="flex items-center gap-1 sm:gap-1.5 flex-nowrap whitespace-nowrap">
             {/* Font Size Adjuster */}
-            <div className="flex items-center gap-0.5 p-0.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/60">
+            <div className="flex items-center gap-0.5 p-0.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/60 shrink-0">
               <button
                 onClick={() => setFontSizeIndex(Math.max(0, fontSizeIndex - 1))}
                 disabled={fontSizeIndex === 0}
@@ -341,7 +375,7 @@ export const ClozeView: React.FC<ClozeViewProps> = ({
               >
                 A-
               </button>
-              <span className="text-[10px] px-1 font-mono text-zinc-400 dark:text-zinc-500">
+              <span className="hidden sm:inline text-[10px] px-1 font-mono text-zinc-400 dark:text-zinc-500">
                 {fontSizes[fontSizeIndex].label}
               </span>
               <button
@@ -354,10 +388,10 @@ export const ClozeView: React.FC<ClozeViewProps> = ({
               </button>
             </div>
 
-            {level === 1 && (
+            {level === 1 ? (
               <button
                 onClick={() => setTypingRecallEnabled((prev) => !prev)}
-                className={`flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-medium transition-colors ${
+                className={`flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg border text-xs font-medium transition-colors shrink-0 whitespace-nowrap ${
                   typingRecallEnabled
                     ? "bg-sky-600 text-white border-sky-600 dark:bg-sky-500 dark:border-sky-500"
                     : "border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/60 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
@@ -367,11 +401,23 @@ export const ClozeView: React.FC<ClozeViewProps> = ({
                 <Keyboard className="w-3.5 h-3.5" />
                 <span>手打盲默</span>
               </button>
+            ) : (
+              <button
+                type="button"
+                disabled
+                aria-disabled="true"
+                className="flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg border border-zinc-200/70 dark:border-zinc-800/70 bg-zinc-50/60 dark:bg-zinc-900/40 text-zinc-400 dark:text-zinc-500 text-xs opacity-60 cursor-not-allowed shrink-0 whitespace-nowrap"
+                title="手打盲默仅在 L1 关键词模式可用"
+              >
+                <Keyboard className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">盲默(仅L1)</span>
+                <span className="sm:hidden">仅L1盲默</span>
+              </button>
             )}
 
             <button
               onClick={() => setRevealAll(!revealAll)}
-              className={`flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-medium transition-colors ${
+              className={`flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg border text-xs font-medium transition-colors shrink-0 whitespace-nowrap ${
                 revealAll
                   ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 border-zinc-900"
                   : "border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/60 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
@@ -384,12 +430,12 @@ export const ClozeView: React.FC<ClozeViewProps> = ({
 
             <button
               onClick={() => setShowArticlePicker(true)}
-              className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+              className="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors shrink-0 whitespace-nowrap"
             >
               <Search className="w-3.5 h-3.5 text-zinc-400" />
               <span>换篇目</span>
             </button>
-          </>
+          </div>
         )
       }}
       topBanner={
@@ -418,6 +464,7 @@ export const ClozeView: React.FC<ClozeViewProps> = ({
         ) : undefined
       }
       article={currentArticle}
+      sidebarArticle={currentArticleMeta}
       sidebarProgressLabel={`遮挡等级 ${levelsConfig[level].name}`}
       sidebarProgressPercent={((level + 1) / levelsConfig.length) * 100}
       sidebarShortcuts={[
@@ -463,7 +510,7 @@ export const ClozeView: React.FC<ClozeViewProps> = ({
             </span>
           </div>
           <button
-            onClick={() => onOpenArticleInView(currentArticle.id, "snowball")}
+            onClick={() => onOpenArticleInView(currentArticleMeta.id, "snowball")}
             className="shrink-0 text-[11px] font-medium text-sky-700 dark:text-sky-300 hover:underline underline-offset-2"
           >
             去串联
@@ -475,10 +522,10 @@ export const ClozeView: React.FC<ClozeViewProps> = ({
       <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 sm:p-10 shadow-xs space-y-5 transition-colors">
         <div className="text-center pb-4 border-b border-zinc-100 dark:border-zinc-800/60">
           <h2 className="text-xl font-classical font-semibold text-zinc-900 dark:text-zinc-100">
-            《{currentArticle.title}》
+            《{currentArticleMeta.title}》
           </h2>
           <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-1">
-            〔{currentArticle.dynasty}〕{currentArticle.author}
+            〔{currentArticleMeta.dynasty}〕{currentArticleMeta.author}
           </p>
           <p className="text-[11px] text-zinc-400 dark:text-zinc-500 mt-1">
             {level === 1 && typingRecallEnabled
@@ -528,7 +575,11 @@ export const ClozeView: React.FC<ClozeViewProps> = ({
         )}
 
         <div className="space-y-5">
-          {paragraphs.map((paraTokens, pIdx) => (
+          {!currentArticle ? (
+            <div className="py-12 text-center text-xs text-zinc-400 dark:text-zinc-500">
+              正在加载《{currentArticleMeta.title}》正文...
+            </div>
+          ) : paragraphs.map((paraTokens, pIdx) => (
             <p
               key={pIdx}
               className={`font-classical indent-8 text-zinc-900 dark:text-zinc-100 tracking-wide ${fontSizes[fontSizeIndex].className}`}
@@ -598,13 +649,13 @@ export const ClozeView: React.FC<ClozeViewProps> = ({
                 type="button"
                 onClick={handleClozeCheckIn}
                 className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg font-medium transition-colors ${
-                  checkedInArticleId === currentArticle.id
+                  checkedInArticleId === currentArticleMeta.id
                     ? "bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900/50"
                     : "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-white"
                 }`}
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>{checkedInArticleId === currentArticle.id ? "今日已打卡" : "完成本篇打卡"}</span>
+                <span>{checkedInArticleId === currentArticleMeta.id ? "今日已打卡" : "完成本篇打卡"}</span>
               </button>
             </div>
           </div>
@@ -614,7 +665,7 @@ export const ClozeView: React.FC<ClozeViewProps> = ({
       <ArticlePickerModal
         isOpen={showArticlePicker}
         onClose={() => setShowArticlePicker(false)}
-        articles={ALL_ARTICLES}
+        articles={ARTICLE_INDEX}
         activeArticleId={selectedArticleId}
         onSelectArticle={handleSelectArticleFromPicker}
         selectedScope={selectedScope}

@@ -71,8 +71,8 @@ export const PickUpCard: React.FC<PickUpCardProps> = ({
               <span>·</span>
               <span className="font-mono">{session.modeName}</span>
               <span>·</span>
-              <span className="flex items-center gap-0.5 text-zinc-400">
-                <Clock className="w-3 h-3" />
+              <span className="flex items-center gap-0.5 text-zinc-400 whitespace-nowrap shrink-0">
+                <Clock className="w-3 h-3 shrink-0" />
                 <span>{formatRelativeTime(session.updatedAt)}</span>
               </span>
             </div>
@@ -128,7 +128,7 @@ export const PickUpCard: React.FC<PickUpCardProps> = ({
           <span className="truncate">
             已恢复至上次进度：<strong>{session.progressText}</strong>
           </span>
-          <span className="text-zinc-400 text-[11px] shrink-0 font-mono">
+          <span className="text-zinc-400 text-[11px] shrink-0 font-mono whitespace-nowrap">
             ({formatRelativeTime(session.updatedAt)})
           </span>
         </div>
@@ -188,9 +188,9 @@ export const PickUpCard: React.FC<PickUpCardProps> = ({
           </span>
         </div>
 
-        <div className="flex items-center gap-2 text-xs text-zinc-400 dark:text-zinc-500">
-          <span className="flex items-center gap-1">
-            <Clock className="w-3.5 h-3.5" />
+        <div className="flex items-center gap-2 text-xs text-zinc-400 dark:text-zinc-500 shrink-0">
+          <span className="flex items-center gap-1 whitespace-nowrap shrink-0">
+            <Clock className="w-3.5 h-3.5 shrink-0" />
             <span>{formatRelativeTime(session.updatedAt)}</span>
           </span>
 

@@ -5,7 +5,9 @@ import { getCachedArticleById, loadArticleById } from "../data/curriculumLoader"
 import { VOLUME_DECKS, SPECIAL_DECKS, getVolumeForArticle } from "../data/ankiDecks";
 import { Rating } from "../domain/fsrs/fsrsTypes";
 import { SessionExtra } from "../storage/sessionTracker";
-import { AnkiDeckHub } from "../components/AnkiDeckHub";
+const AnkiDeckHub = React.lazy(() =>
+  import("../components/AnkiDeckHub").then((m) => ({ default: m.AnkiDeckHub }))
+);
 import { StudyWorkspaceShell } from "../components/StudyWorkspaceShell";
 import { NavView } from "../components/Navbar";
 import { useFlipCardSession } from "../hooks/useFlipCardSession";
@@ -72,12 +74,16 @@ export const FlipCardView: React.FC<FlipCardViewProps> = ({
       return;
     }
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.isComposing || e.keyCode === 229) return;
       const target = e.target as HTMLElement | null;
       if (
         target &&
         (target.tagName === "INPUT" ||
           target.tagName === "TEXTAREA" ||
           target.tagName === "SELECT" ||
+          target.tagName === "BUTTON" ||
+          target.tagName === "A" ||
+          target.getAttribute("role") === "button" ||
           target.isContentEditable)
       ) {
         return;
@@ -173,15 +179,18 @@ export const FlipCardView: React.FC<FlipCardViewProps> = ({
     <div className="flex items-center justify-between pb-2 border-b border-zinc-200 dark:border-zinc-800 text-xs gap-2">
       <button
         onClick={returnToDeckHub}
-        className="inline-flex items-center gap-1 py-1 px-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors font-medium shadow-2xs shrink-0"
+        className="inline-flex items-center gap-1 py-1 px-2 sm:px-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors font-medium shadow-2xs shrink-0 whitespace-nowrap"
       >
         <ArrowLeft className="w-3.5 h-3.5" />
-        <span>返回选册牌组</span>
+        <span className="sm:hidden">牌组</span>
+        <span className="hidden sm:inline">返回选册牌组</span>
       </button>
 
-      <div className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400 font-medium truncate max-w-[200px] sm:max-w-none">
-        <span>{queueMode === "rescue" ? "高频卡壳急救" : activeVolumeObj?.name || "牌组"}</span>
-        <span>/</span>
+      <div className="flex flex-1 min-w-0 items-center justify-center sm:justify-start gap-1.5 text-zinc-500 dark:text-zinc-400 font-medium">
+        <span className="hidden sm:inline truncate">
+          {queueMode === "rescue" ? "高频卡壳急救" : activeVolumeObj?.name || "牌组"}
+        </span>
+        <span className="hidden sm:inline shrink-0">/</span>
         <span className="text-zinc-900 dark:text-zinc-100 font-classical font-semibold truncate">
           {activeArticleObj ? `《${activeArticleObj.title}》` : "全册联背"}
         </span>
@@ -194,6 +203,7 @@ export const FlipCardView: React.FC<FlipCardViewProps> = ({
               onClick={() => setShowPhonetics(true)}
               className="p-1 rounded-md text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
               title="查看难词注音"
+              aria-label="查看难词注音"
             >
               <Volume2 className="w-3.5 h-3.5" />
             </button>
@@ -201,15 +211,16 @@ export const FlipCardView: React.FC<FlipCardViewProps> = ({
               onClick={() => setShowUnderstanding(true)}
               className="p-1 rounded-md text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
               title="查看理解大意"
+              aria-label="查看理解大意"
             >
               <BookOpen className="w-3.5 h-3.5" />
             </button>
           </div>
         )}
-        <span className="px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300">
+        <span className="px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 whitespace-nowrap">
           新卡 {newCardsAll.length}
         </span>
-        <span className="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
+        <span className="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 whitespace-nowrap">
           待复习 {dueCardsAll.length}
         </span>
       </div>
@@ -244,16 +255,24 @@ export const FlipCardView: React.FC<FlipCardViewProps> = ({
     >
       {/* View Mode 1: Anki Deck Hub */}
       {viewMode === "deck_hub" && (
-        <AnkiDeckHub
-          cardStatesMap={cardStatesMap}
-          schedulerSettings={schedulerSettings}
-          onUpdateSettings={handleUpdateSettings}
-          dailyPlan={dailyPlan}
-          onStartStudyDeck={handleStartStudyDeck}
-          onOpenArticleInView={onOpenArticleInView}
-          activeArticleId={activeArticleId}
-          activeDeckId={activeDeckId}
-        />
+        <React.Suspense
+          fallback={
+            <div className="py-12 text-center text-xs text-zinc-400 dark:text-zinc-500">
+              正在加载牌组主控台...
+            </div>
+          }
+        >
+          <AnkiDeckHub
+            cardStatesMap={cardStatesMap}
+            schedulerSettings={schedulerSettings}
+            onUpdateSettings={handleUpdateSettings}
+            dailyPlan={dailyPlan}
+            onStartStudyDeck={handleStartStudyDeck}
+            onOpenArticleInView={onOpenArticleInView}
+            activeArticleId={activeArticleId}
+            activeDeckId={activeDeckId}
+          />
+        </React.Suspense>
       )}
 
       {/* View Mode 2: Anki Study Session */}

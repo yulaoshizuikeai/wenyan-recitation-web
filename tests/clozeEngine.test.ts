@@ -184,7 +184,7 @@ describe("ClozeEngine", () => {
     });
   });
 
-  describe("Punctuation coverage", () => {
+  describe("Punctuation coverage & UTF-16 surrogate pairs", () => {
     it("contains standard Chinese and whitespace punctuation marks", () => {
       expect(PUNCTUATION_SET.has("，")).toBe(true);
       expect(PUNCTUATION_SET.has("。")).toBe(true);
@@ -192,7 +192,24 @@ describe("ClozeEngine", () => {
       expect(PUNCTUATION_SET.has("？")).toBe(true);
       expect(PUNCTUATION_SET.has("；")).toBe(true);
       expect(PUNCTUATION_SET.has("：")).toBe(true);
+      expect(PUNCTUATION_SET.has("·")).toBe(true);
       expect(PUNCTUATION_SET.has("\n")).toBe(true);
+    });
+
+    it("preserves UTF-16 surrogate-pair rare characters in L2 fallback and L3 first-char modes", () => {
+      // "𠮷" (U+20BB7) and "𫚖" (U+2B696) are 2-code-unit UTF-16 surrogate pairs
+      const rareSingle = "𠮷𫚖清流";
+      const l2Tokens = ClozeEngine.tokenize(rareSingle, 2, []);
+      expect(reconstructText(l2Tokens)).toBe(rareSingle);
+      expect(l2Tokens[0].originalText).toBe("𠮷𫚖");
+      expect(l2Tokens[1].originalText).toBe("清流");
+
+      const l3Tokens = ClozeEngine.tokenize("𠮷𫚖清，流风韵。", 3, []);
+      expect(reconstructText(l3Tokens)).toBe("𠮷𫚖清，流风韵。");
+      expect(l3Tokens[0].originalText).toBe("𠮷");
+      expect(l3Tokens[0].isMasked).toBe(false);
+      expect(l3Tokens[1].originalText).toBe("𫚖清");
+      expect(l3Tokens[1].isMasked).toBe(true);
     });
   });
 });

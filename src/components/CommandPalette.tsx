@@ -35,6 +35,7 @@ import { ARTICLE_INDEX, MODULES, type ArticleMeta } from "../data/curriculumInde
 import { getCurricularTiers } from "../data/articleTaxonomy";
 import type { NavView, SessionExtra } from "../storage/sessionTracker";
 import type { AppTheme } from "../utils/theme";
+import { useModalFocusTrap } from "../hooks/useModalFocusTrap";
 
 // ─── Types ──────────────────────────────────────────────────────────────────────
 
@@ -201,9 +202,16 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 }) => {
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [matchesGoldenVerse, setMatchesGoldenVerse] = useState<((articleId: string, query: string) => boolean) | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+
+  useModalFocusTrap({
+    isOpen,
+    containerRef: dialogRef,
+    initialFocusRef: inputRef,
+  });
 
   // 教材 ID → 名称映射（供篇目按分册名搜索与副标题展示）
   const moduleNameMap = useMemo(() => {
@@ -228,16 +236,22 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     return VIEW_DEFINITIONS.find(v => v.view === targetArticleView)?.label ?? "滚雪球";
   }, [targetArticleView]);
 
-  // 打开时清空查询并聚焦输入框
+  // 打开时清空查询与选中索引（焦点管理交由 useModalFocusTrap），并异步加载名句匹配器
   useEffect(() => {
     if (!isOpen) return;
     setQuery("");
     setSelectedIndex(0);
-    const rafId = requestAnimationFrame(() => {
-      inputRef.current?.focus();
+    if (matchesGoldenVerse) return;
+    let cancelled = false;
+    void import("../data/goldenVerseMatcher").then((mod) => {
+      if (!cancelled) {
+        setMatchesGoldenVerse(() => mod.matchesArticleGoldenVerse);
+      }
     });
-    return () => cancelAnimationFrame(rafId);
-  }, [isOpen]);
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, matchesGoldenVerse]);
 
   // 生成过滤后的命令列表
   const items = useMemo<CommandPaletteItem[]>(() => {
@@ -326,7 +340,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             a.dynasty.toLowerCase().includes(q) ||
             a.genre.toLowerCase().includes(q) ||
             bookText.includes(q) ||
-            (q === "72" || q === "高考" || q === "高考72篇" ? a.isGaoKao72 : false)
+            (q === "72" || q === "高考" || q === "高考72篇" ? a.isGaoKao72 : false) ||
+            (matchesGoldenVerse ? matchesGoldenVerse(a.id, q) : false)
           );
         }).slice(0, 24)
       : ARTICLE_INDEX.slice(0, 8);
@@ -359,6 +374,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       : [...viewItems, ...articleItems, ...actionItems, ...scopeItems];
   }, [
     query,
+    matchesGoldenVerse,
     currentView,
     selectedScope,
     theme,
@@ -400,36 +416,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         e.preventDefault();
         e.stopImmediatePropagation();
         onClose();
-        return;
-      }
-
-      if (e.key === "Tab" && dialogRef.current) {
-        const focusable = Array.from(
-          dialogRef.current.querySelectorAll<HTMLElement>(
-            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-          )
-        ).filter((el) => el.offsetParent !== null || el === document.activeElement);
-
-        if (focusable.length === 0) {
-          e.preventDefault();
-          return;
-        }
-
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-        const active = document.activeElement as HTMLElement | null;
-
-        if (e.shiftKey) {
-          if (active === first || !active || !dialogRef.current.contains(active)) {
-            e.preventDefault();
-            last.focus();
-          }
-        } else {
-          if (active === last || !active || !dialogRef.current.contains(active)) {
-            e.preventDefault();
-            first.focus();
-          }
-        }
         return;
       }
 
@@ -537,7 +523,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                       onClick={item.onExecute}
                       className={`w-full text-left px-3 py-2 rounded-xl flex items-center justify-between gap-3 transition-colors ${
                         isHighlighted
-                          ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
+                          ? "bg-zinc-900 text-white dark:bg-zinc-800 dark:text-zinc-100"
                           : "text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800/70"
                       }`}
                     >
@@ -545,7 +531,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                         <span
                           className={`shrink-0 ${
                             isHighlighted
-                              ? "text-white dark:text-zinc-900"
+                              ? "text-white dark:text-zinc-100"
                               : "text-zinc-400 dark:text-zinc-500"
                           }`}
                         >
@@ -577,7 +563,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                               <span
                                 className={`text-[10px] px-1.5 py-0.5 rounded font-mono shrink-0 ${
                                   isHighlighted
-                                    ? "bg-white/20 text-white dark:bg-zinc-900/15 dark:text-zinc-900"
+                                    ? "bg-white/20 text-white dark:bg-zinc-700 dark:text-zinc-200"
                                     : "bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400"
                                 }`}
                               >
@@ -589,7 +575,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                             <div
                               className={`text-[11px] truncate mt-0.5 ${
                                 isHighlighted
-                                  ? "text-zinc-300 dark:text-zinc-600"
+                                  ? "text-zinc-300 dark:text-zinc-400"
                                   : "text-zinc-400 dark:text-zinc-500"
                               }`}
                             >
@@ -604,7 +590,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                           <Check
                             className={`w-3.5 h-3.5 ${
                               isHighlighted
-                                ? "text-white dark:text-zinc-900"
+                                ? "text-white dark:text-emerald-400"
                                 : "text-emerald-600 dark:text-emerald-400"
                             }`}
                           />
@@ -613,7 +599,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                           <kbd
                             className={`text-[10px] font-mono px-1.5 py-0.5 rounded border ${
                               isHighlighted
-                                ? "border-white/30 bg-white/10 text-white dark:border-zinc-900/30 dark:bg-zinc-900/10 dark:text-zinc-900"
+                                ? "border-white/30 bg-white/10 text-white dark:border-zinc-600 dark:bg-zinc-700/80 dark:text-zinc-200"
                                 : "border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400"
                             }`}
                           >
@@ -633,23 +619,23 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         </div>
 
         {/* 底部操作提示 */}
-        <div className="px-4 py-2 border-t border-zinc-100 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/80 flex items-center justify-between text-[11px] text-zinc-400 dark:text-zinc-500">
-          <div className="flex items-center gap-3">
-            <span className="flex items-center gap-1">
+        <div className="px-4 py-2 border-t border-zinc-100 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/80 flex items-center justify-between gap-2 text-[11px] text-zinc-400 dark:text-zinc-500">
+          <div className="flex items-center gap-3 whitespace-nowrap">
+            <span className="hidden sm:flex items-center gap-1 whitespace-nowrap">
               <kbd className="kbd text-[10px]">↑</kbd>
               <kbd className="kbd text-[10px]">↓</kbd>
               <span>选择</span>
             </span>
-            <span className="flex items-center gap-1">
+            <span className="flex items-center gap-1 whitespace-nowrap">
               <kbd className="kbd text-[10px]">Enter</kbd>
               <span>打开</span>
             </span>
-            <span className="flex items-center gap-1">
+            <span className="hidden sm:flex items-center gap-1 whitespace-nowrap">
               <kbd className="kbd text-[10px]">Esc</kbd>
               <span>关闭</span>
             </span>
           </div>
-          <span>共收录 {ARTICLE_INDEX.length} 篇古诗文</span>
+          <span className="whitespace-nowrap shrink-0">共收录 {ARTICLE_INDEX.length} 篇古诗文</span>
         </div>
       </div>
     </div>,

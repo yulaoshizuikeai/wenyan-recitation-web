@@ -7,6 +7,7 @@ import { loadArticleById, loadArticlesForScope } from "../src/data/curriculumLoa
 import { generateFlashcardsForArticle } from "../src/data/flashcardGenerator";
 import { computeDeckStats, getArticlesForDeck } from "../src/data/ankiDecks";
 import { filterArticlesMulti } from "../src/data/articleTaxonomy";
+import "../src/data/goldenVerseMatcher";
 import { CardFsrsState, CardState } from "../src/domain/fsrs/fsrsTypes";
 
 describe("Phase 4.1: curriculumIndex & lazy curriculumLoader", () => {

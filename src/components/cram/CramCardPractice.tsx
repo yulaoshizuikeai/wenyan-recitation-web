@@ -53,7 +53,7 @@ export const CramCardPractice: React.FC<CramCardPracticeProps> = ({
           </span>
           <span>·</span>
           <span>{currentVerse.author}</span>
-          <span className="text-[11px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500">
+          <span className="text-[11px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400">
             {currentVerse.moduleName}
           </span>
           {currentVerse.isGaoKao72 && (
@@ -142,8 +142,10 @@ export const CramCardPractice: React.FC<CramCardPracticeProps> = ({
               </span>
 
               <button
+                type="button"
                 onClick={(e) => onSpeak(currentVerse.verse, e)}
                 className="p-1 rounded-lg text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 transition-colors"
+                aria-label="朗读金句"
                 title="朗读发音"
               >
                 <Volume2 className="w-4 h-4" />
@@ -170,7 +172,7 @@ export const CramCardPractice: React.FC<CramCardPracticeProps> = ({
               {currentVerse.examKeyPoints.length > 0 && (
                 <div className="max-w-md mx-auto p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-900/40 text-left space-y-1.5">
                   <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-800 dark:text-amber-300">
-                    <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
+                    <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                     <span>字形排雷与考点提示</span>
                   </div>
                   <ul className="text-xs text-amber-900 dark:text-amber-200/90 space-y-1 pl-4 list-disc">
@@ -189,11 +191,11 @@ export const CramCardPractice: React.FC<CramCardPracticeProps> = ({
               <span className="text-[11px]">
                 当前状态:{" "}
                 {currentRating === "mastered" ? (
-                  <strong className="text-emerald-600">已牢固</strong>
+                  <strong className="text-emerald-600 dark:text-emerald-400">已牢固</strong>
                 ) : currentRating === "doubt" ? (
-                  <strong className="text-amber-600">存疑</strong>
+                  <strong className="text-amber-600 dark:text-amber-400">存疑</strong>
                 ) : currentRating === "stuck" ? (
-                  <strong className="text-red-600">卡壳</strong>
+                  <strong className="text-red-600 dark:text-red-400">卡壳</strong>
                 ) : (
                   <span className="text-zinc-400">未标记</span>
                 )}
@@ -207,8 +209,10 @@ export const CramCardPractice: React.FC<CramCardPracticeProps> = ({
       {/* Bottom Action Dock: Rating Buttons + Prev/Next */}
       <div className="grid grid-cols-5 gap-2 pt-1">
         <button
+          type="button"
           onClick={onPrev}
           disabled={currentIndex === 0}
+          aria-label="上一句"
           className="py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 text-xs font-medium flex items-center justify-center gap-1 hover:bg-zinc-50 dark:hover:bg-zinc-800 disabled:opacity-40 transition-colors"
         >
           <ChevronLeft className="w-4 h-4" />
@@ -240,7 +244,9 @@ export const CramCardPractice: React.FC<CramCardPracticeProps> = ({
         </button>
 
         <button
+          type="button"
           onClick={onNext}
+          aria-label="下一句"
           className="py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 text-xs font-medium flex items-center justify-center gap-1 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
         >
           <span className="hidden sm:inline">下一句</span>

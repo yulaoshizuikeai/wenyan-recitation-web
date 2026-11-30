@@ -42,6 +42,7 @@ export interface StudyStoreSnapshot {
   settings: Map<string, unknown>;
   hydrated: boolean;
   hydrating: boolean;
+  hydrateFailed: boolean;
 }
 
 const EMPTY_SNAPSHOT: StudyStoreSnapshot = {
@@ -50,7 +51,8 @@ const EMPTY_SNAPSHOT: StudyStoreSnapshot = {
   bottlenecks: new Map(),
   settings: new Map(),
   hydrated: false,
-  hydrating: false
+  hydrating: false,
+  hydrateFailed: false
 };
 
 const RESOLVED_PROMISE: Promise<void> = Promise.resolve();
@@ -75,6 +77,8 @@ export class StudyStore {
   private settings = new Map<string, unknown>();
   private hydrated = false;
   private hydrating = false;
+  private hydrateFailed = false;
+  private lastHydrateFailureAt = 0;
 
   private snapshot: StudyStoreSnapshot = {
     cards: this.cards,
@@ -82,7 +86,8 @@ export class StudyStore {
     bottlenecks: this.bottlenecks,
     settings: this.settings,
     hydrated: false,
-    hydrating: false
+    hydrating: false,
+    hydrateFailed: false
   };
 
   private listeners = new Set<() => void>();
@@ -146,7 +151,8 @@ export class StudyStore {
       bottlenecks: this.bottlenecks,
       settings: this.settings,
       hydrated: this.hydrated,
-      hydrating: this.hydrating
+      hydrating: this.hydrating,
+      hydrateFailed: this.hydrateFailed
     };
     for (const listener of this.listeners) {
       try {
@@ -306,27 +312,34 @@ export class StudyStore {
 
   /**
    * Pre-hydrate all IndexedDB stores into in-memory Maps once on startup.
-   * Deduplicates concurrent calls.
+   * Deduplicates concurrent calls and guards against infinite retry loops on failure.
    */
-  hydrate(): Promise<void> {
+  hydrate(force = false): Promise<void> {
     if (this.hydrated) {
       return RESOLVED_PROMISE;
     }
     if (this.hydratePromise) {
       return this.hydratePromise;
     }
+    if (this.hydrateFailed && !force && Date.now() - this.lastHydrateFailureAt < 10_000) {
+      return RESOLVED_PROMISE;
+    }
 
     this.hydrating = true;
+    this.hydrateFailed = false;
     this.clearDirtyTracking();
     this.updateSnapshot();
 
     this.hydratePromise = this.performLoadAndMigrate()
       .then(() => {
         this.hydrated = true;
+        this.hydrateFailed = false;
       })
       .catch((err) => {
         console.warn("[StudyStore] Hydration failed:", err);
         this.hydrated = false;
+        this.hydrateFailed = true;
+        this.lastHydrateFailureAt = Date.now();
       })
       .finally(() => {
         this.hydrating = false;
@@ -697,24 +710,28 @@ export class StudyStore {
     const storage = getSafeLocalStorage();
     if (!storage) return;
 
-    if (key === UNIFIED_SETTINGS_KEYS.CRAM_RATINGS && isPlainObject(value)) {
-      storage.setItem(LEGACY_STORAGE_KEYS.CRAM_RATINGS, JSON.stringify(value));
-    } else if (key === UNIFIED_SETTINGS_KEYS.EXPANDED_DECKS && Array.isArray(value)) {
-      storage.setItem(LEGACY_STORAGE_KEYS.EXPANDED_DECKS, JSON.stringify(value));
-    } else if (key === UNIFIED_SETTINGS_KEYS.LAST_SESSION) {
-      if (isPlainObject(value)) {
-        storage.setItem(LEGACY_STORAGE_KEYS.LAST_SESSION, JSON.stringify(value));
-      } else if (value === null) {
-        storage.removeItem(LEGACY_STORAGE_KEYS.LAST_SESSION);
-      }
-    } else if (key === UNIFIED_SETTINGS_KEYS.SNOWBALL_STAGES && isPlainObject(value)) {
-      for (const [artId, stage] of Object.entries(value)) {
-        if (typeof stage === "number" && Number.isFinite(stage) && stage > 0) {
-          storage.setItem(`${LEGACY_STORAGE_KEYS.SNOWBALL_STAGE_PREFIX}${artId}`, String(stage));
-        } else {
-          storage.removeItem(`${LEGACY_STORAGE_KEYS.SNOWBALL_STAGE_PREFIX}${artId}`);
+    try {
+      if (key === UNIFIED_SETTINGS_KEYS.CRAM_RATINGS && isPlainObject(value)) {
+        storage.setItem(LEGACY_STORAGE_KEYS.CRAM_RATINGS, JSON.stringify(value));
+      } else if (key === UNIFIED_SETTINGS_KEYS.EXPANDED_DECKS && Array.isArray(value)) {
+        storage.setItem(LEGACY_STORAGE_KEYS.EXPANDED_DECKS, JSON.stringify(value));
+      } else if (key === UNIFIED_SETTINGS_KEYS.LAST_SESSION) {
+        if (isPlainObject(value)) {
+          storage.setItem(LEGACY_STORAGE_KEYS.LAST_SESSION, JSON.stringify(value));
+        } else if (value === null) {
+          storage.removeItem(LEGACY_STORAGE_KEYS.LAST_SESSION);
+        }
+      } else if (key === UNIFIED_SETTINGS_KEYS.SNOWBALL_STAGES && isPlainObject(value)) {
+        for (const [artId, stage] of Object.entries(value)) {
+          if (typeof stage === "number" && Number.isFinite(stage) && stage > 0) {
+            storage.setItem(`${LEGACY_STORAGE_KEYS.SNOWBALL_STAGE_PREFIX}${artId}`, String(stage));
+          } else {
+            storage.removeItem(`${LEGACY_STORAGE_KEYS.SNOWBALL_STAGE_PREFIX}${artId}`);
+          }
         }
       }
+    } catch {
+      // Ignore storage quota or security errors
     }
   }
 
@@ -803,10 +820,18 @@ export class StudyStore {
     const storage = getSafeLocalStorage();
     if (Number.isFinite(stage) && stage > 0) {
       next[articleId] = stage;
-      storage?.setItem(`${LEGACY_STORAGE_KEYS.SNOWBALL_STAGE_PREFIX}${articleId}`, String(stage));
+      try {
+        storage?.setItem(`${LEGACY_STORAGE_KEYS.SNOWBALL_STAGE_PREFIX}${articleId}`, String(stage));
+      } catch {
+        // Ignore storage quota or security errors
+      }
     } else {
       delete next[articleId];
-      storage?.removeItem(`${LEGACY_STORAGE_KEYS.SNOWBALL_STAGE_PREFIX}${articleId}`);
+      try {
+        storage?.removeItem(`${LEGACY_STORAGE_KEYS.SNOWBALL_STAGE_PREFIX}${articleId}`);
+      } catch {
+        // Ignore storage access errors
+      }
     }
     this.setSettingValue(UNIFIED_SETTINGS_KEYS.SNOWBALL_STAGES, next);
   }
@@ -885,8 +910,8 @@ export class StudyStore {
 
 export const studyStore = new StudyStore();
 
-export function hydrateStudyStore(): Promise<void> {
-  return studyStore.hydrate();
+export function hydrateStudyStore(force = false): Promise<void> {
+  return studyStore.hydrate(force);
 }
 
 export function useStudyStore(): StudyStoreSnapshot {
@@ -897,10 +922,10 @@ export function useStudyStore(): StudyStoreSnapshot {
   );
 
   useEffect(() => {
-    if (!snapshot.hydrated && !snapshot.hydrating) {
+    if (!snapshot.hydrated && !snapshot.hydrating && !snapshot.hydrateFailed) {
       void hydrateStudyStore();
     }
-  }, [snapshot.hydrated, snapshot.hydrating]);
+  }, [snapshot.hydrated, snapshot.hydrating, snapshot.hydrateFailed]);
 
   return snapshot;
 }

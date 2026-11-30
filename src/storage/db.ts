@@ -1,6 +1,7 @@
 import { openDB, DBSchema, IDBPDatabase } from "idb";
 import { CardFsrsState, ReviewLog } from "../domain/fsrs/fsrsTypes";
 import { getLocalDateString } from "../utils/date";
+import { PICKER_PREFS_STORAGE_KEYS } from "./pickerPreferences";
 
 export interface DailyRecord {
   date: string; // 'YYYY-MM-DD'
@@ -226,6 +227,12 @@ export async function recordReviewLog(
   await recordStore.put(existing);
   await tx.done;
   emitDbMutation({ type: "daily_record", record: existing });
+}
+
+export async function deleteReviewLog(id: string): Promise<void> {
+  if (!id) return;
+  const db = await getDB();
+  await db.delete("logs", id);
 }
 
 /**
@@ -496,40 +503,44 @@ function mirrorPreferencesToLocalStorage(
   const storage = getSafeLocalStorage();
   if (!storage) return;
 
-  if (prefs.cramRatings) {
-    storage.setItem(LEGACY_STORAGE_KEYS.CRAM_RATINGS, JSON.stringify(prefs.cramRatings));
-  }
-  if (prefs.snowballStages) {
-    const staleStageKeys: string[] = [];
-    for (let i = 0; i < storage.length; i++) {
-      const key = storage.key(i);
-      if (key && key.startsWith(LEGACY_STORAGE_KEYS.SNOWBALL_STAGE_PREFIX)) {
-        const artId = key.slice(LEGACY_STORAGE_KEYS.SNOWBALL_STAGE_PREFIX.length);
-        if (!Object.prototype.hasOwnProperty.call(prefs.snowballStages, artId)) {
-          staleStageKeys.push(key);
+  try {
+    if (prefs.cramRatings) {
+      storage.setItem(LEGACY_STORAGE_KEYS.CRAM_RATINGS, JSON.stringify(prefs.cramRatings));
+    }
+    if (prefs.snowballStages) {
+      const staleStageKeys: string[] = [];
+      for (let i = 0; i < storage.length; i++) {
+        const key = storage.key(i);
+        if (key && key.startsWith(LEGACY_STORAGE_KEYS.SNOWBALL_STAGE_PREFIX)) {
+          const artId = key.slice(LEGACY_STORAGE_KEYS.SNOWBALL_STAGE_PREFIX.length);
+          if (!Object.prototype.hasOwnProperty.call(prefs.snowballStages, artId)) {
+            staleStageKeys.push(key);
+          }
+        }
+      }
+      for (const key of staleStageKeys) {
+        storage.removeItem(key);
+      }
+      for (const [artId, stage] of Object.entries(prefs.snowballStages)) {
+        if (typeof stage === "number" && Number.isFinite(stage) && stage > 0) {
+          storage.setItem(`${LEGACY_STORAGE_KEYS.SNOWBALL_STAGE_PREFIX}${artId}`, String(stage));
+        } else {
+          storage.removeItem(`${LEGACY_STORAGE_KEYS.SNOWBALL_STAGE_PREFIX}${artId}`);
         }
       }
     }
-    for (const key of staleStageKeys) {
-      storage.removeItem(key);
+    if (prefs.expandedDecks) {
+      storage.setItem(LEGACY_STORAGE_KEYS.EXPANDED_DECKS, JSON.stringify(prefs.expandedDecks));
     }
-    for (const [artId, stage] of Object.entries(prefs.snowballStages)) {
-      if (typeof stage === "number" && Number.isFinite(stage) && stage > 0) {
-        storage.setItem(`${LEGACY_STORAGE_KEYS.SNOWBALL_STAGE_PREFIX}${artId}`, String(stage));
-      } else {
-        storage.removeItem(`${LEGACY_STORAGE_KEYS.SNOWBALL_STAGE_PREFIX}${artId}`);
-      }
+    if (isPlainObject(prefs.lastSession)) {
+      storage.setItem(LEGACY_STORAGE_KEYS.LAST_SESSION, JSON.stringify(prefs.lastSession));
+      dispatchSessionUpdated(prefs.lastSession);
+    } else if (prefs.lastSession === null || (prefs.lastSession === undefined && isFullRestore)) {
+      storage.removeItem(LEGACY_STORAGE_KEYS.LAST_SESSION);
+      dispatchSessionUpdated(null);
     }
-  }
-  if (prefs.expandedDecks) {
-    storage.setItem(LEGACY_STORAGE_KEYS.EXPANDED_DECKS, JSON.stringify(prefs.expandedDecks));
-  }
-  if (isPlainObject(prefs.lastSession)) {
-    storage.setItem(LEGACY_STORAGE_KEYS.LAST_SESSION, JSON.stringify(prefs.lastSession));
-    dispatchSessionUpdated(prefs.lastSession);
-  } else if (prefs.lastSession === null || (prefs.lastSession === undefined && isFullRestore)) {
-    storage.removeItem(LEGACY_STORAGE_KEYS.LAST_SESSION);
-    dispatchSessionUpdated(null);
+  } catch {
+    // Ignore storage quota or security errors
   }
 }
 
@@ -821,18 +832,25 @@ export async function resetAllProgress(): Promise<void> {
 
   const storage = getSafeLocalStorage();
   if (storage) {
-    storage.removeItem(LEGACY_STORAGE_KEYS.LAST_SESSION);
-    storage.removeItem(LEGACY_STORAGE_KEYS.CRAM_RATINGS);
-    storage.removeItem(LEGACY_STORAGE_KEYS.EXPANDED_DECKS);
-    const keysToRemove: string[] = [];
-    for (let i = 0; i < storage.length; i++) {
-      const key = storage.key(i);
-      if (key && key.startsWith(LEGACY_STORAGE_KEYS.SNOWBALL_STAGE_PREFIX)) {
-        keysToRemove.push(key);
+    try {
+      storage.removeItem(LEGACY_STORAGE_KEYS.LAST_SESSION);
+      storage.removeItem(LEGACY_STORAGE_KEYS.CRAM_RATINGS);
+      storage.removeItem(LEGACY_STORAGE_KEYS.EXPANDED_DECKS);
+      for (const prefKey of PICKER_PREFS_STORAGE_KEYS) {
+        storage.removeItem(prefKey);
       }
-    }
-    for (const key of keysToRemove) {
-      storage.removeItem(key);
+      const keysToRemove: string[] = [];
+      for (let i = 0; i < storage.length; i++) {
+        const key = storage.key(i);
+        if (key && key.startsWith(LEGACY_STORAGE_KEYS.SNOWBALL_STAGE_PREFIX)) {
+          keysToRemove.push(key);
+        }
+      }
+      for (const key of keysToRemove) {
+        storage.removeItem(key);
+      }
+    } catch {
+      // Ignore storage access errors
     }
     if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
       try {

@@ -216,9 +216,10 @@ export const StudyAppProvider: React.FC<StudyAppProviderProps> = ({ children }) 
   const [showCommandPalette, setShowCommandPalette] = useState(false);
   const [localModalCount, setLocalModalCount] = useState(0);
 
-  // 追踪最近一次主动写入的 hash，避免回声触发 onHashChange；允许浏览器立即后退/前进
-  const lastSyncedHashRef = useRef<string | null>(null);
+  // 追踪主动写入的 hash 集合，避免连续路由切换时异步 hashchange 误清 resumeExtra；允许浏览器立即后退/前进
+  const lastSyncedHashRef = useRef<Set<string>>(new Set());
   const hasAutoResumedRef = useRef(false);
+  const userNavigatedRef = useRef(false);
   const openModalIdsRef = useRef<Set<string>>(new Set());
   const soundEnabledRef = useRef(soundEnabled);
   soundEnabledRef.current = soundEnabled;
@@ -286,7 +287,7 @@ export const StudyAppProvider: React.FC<StudyAppProviderProps> = ({ children }) 
       const isLandingRoot = !rawHash || rawHash === "#" || rawHash === "#/" || rawHash === "#/dashboard";
       if (isLandingRoot) {
         getSetting<boolean>("auto_resume_on_startup", false).then(autoResume => {
-          if (cancelled) return;
+          if (cancelled || userNavigatedRef.current) return;
           if (autoResume) {
             const session = getLastSession();
             if (session && session.view !== "dashboard") {
@@ -311,12 +312,13 @@ export const StudyAppProvider: React.FC<StudyAppProviderProps> = ({ children }) 
   // ── URL Hash → State（浏览器前进/后退） ──
   useEffect(() => {
     const onHashChange = () => {
-      if (lastSyncedHashRef.current !== null && window.location.hash === lastSyncedHashRef.current) {
-        lastSyncedHashRef.current = null;
+      const currentHash = window.location.hash;
+      if (lastSyncedHashRef.current.has(currentHash)) {
+        lastSyncedHashRef.current.delete(currentHash);
         return;
       }
-      lastSyncedHashRef.current = null;
-      const route = parseHashRoute(window.location.hash);
+      userNavigatedRef.current = true;
+      const route = parseHashRoute(currentHash);
       setCurrentViewRaw(route.view);
       if (route.articleId) {
         setActiveArticleIdRaw(route.articleId);
@@ -333,7 +335,7 @@ export const StudyAppProvider: React.FC<StudyAppProviderProps> = ({ children }) 
   const syncHashToUrl = useCallback((view: NavView, articleId?: string) => {
     const newHash = formatHashRoute(view, ARTICLE_VIEWS.has(view) ? articleId : undefined);
     if (window.location.hash !== newHash) {
-      lastSyncedHashRef.current = newHash;
+      lastSyncedHashRef.current.add(newHash);
       window.location.hash = newHash;
     }
   }, []);
@@ -347,6 +349,7 @@ export const StudyAppProvider: React.FC<StudyAppProviderProps> = ({ children }) 
 
   const setCurrentView = useCallback((view: NavView) => {
     if (!VALID_NAV_VIEWS.has(view)) return;
+    userNavigatedRef.current = true;
     setResumeExtra(undefined);
     setCurrentViewRaw(view);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -359,6 +362,7 @@ export const StudyAppProvider: React.FC<StudyAppProviderProps> = ({ children }) 
 
   const setActiveArticleId = useCallback((id: string) => {
     if (!isValidArticleId(id)) return;
+    userNavigatedRef.current = true;
     setActiveArticleIdRaw(id);
   }, []);
 
@@ -384,6 +388,7 @@ export const StudyAppProvider: React.FC<StudyAppProviderProps> = ({ children }) 
   }, []);
 
   const navigateToArticle = useCallback((articleId: string, view: NavView, extra?: SessionExtra) => {
+    userNavigatedRef.current = true;
     if (isValidArticleId(articleId)) {
       setActiveArticleIdRaw(articleId);
     }
@@ -406,6 +411,7 @@ export const StudyAppProvider: React.FC<StudyAppProviderProps> = ({ children }) 
   }, []);
 
   const startRescueFlipCard = useCallback(() => {
+    userNavigatedRef.current = true;
     setResumeExtra({ queueMode: "rescue" });
     setCurrentViewRaw("flipcard");
     window.scrollTo({ top: 0, behavior: "smooth" });

@@ -41,6 +41,7 @@ import {
 import { StudyWorkspaceShell } from "../components/StudyWorkspaceShell";
 import { ArticlePickerModal } from "../components/ArticlePickerModal";
 import { useOptionalStudyApp, useRegisterModalOpen } from "../state/StudyAppContext";
+import { useModalFocusTrap } from "../hooks/useModalFocusTrap";
 
 interface SnowballViewProps {
   initialArticleId?: string;
@@ -161,7 +162,27 @@ export const SnowballView: React.FC<SnowballViewProps> = ({
     isBridge?: boolean;
   } | null>(null);
 
+  const settlementDialogRef = useRef<HTMLDivElement>(null);
+  const isSettlementModalOpen = Boolean(showSettlementModal && settlementStats);
+
   useRegisterModalOpen(showSettlementModal);
+  useModalFocusTrap({
+    isOpen: isSettlementModalOpen,
+    containerRef: settlementDialogRef,
+  });
+
+  useEffect(() => {
+    if (!isSettlementModalOpen) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setShowSettlementModal(false);
+      }
+    };
+    window.addEventListener("keydown", handleEsc);
+    return () => window.removeEventListener("keydown", handleEsc);
+  }, [isSettlementModalOpen]);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const consumedResumeExtraRef = useRef<SessionExtra | undefined>(undefined);
@@ -487,6 +508,7 @@ export const SnowballView: React.FC<SnowballViewProps> = ({
   // Keyboard shortcut listener (mode-specific only; global shortcuts handled by useWorkspaceShortcuts)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.isComposing || e.keyCode === 229) return;
       if (
         isGlobalModalOpen ||
         showArticlePicker ||
@@ -497,7 +519,15 @@ export const SnowballView: React.FC<SnowballViewProps> = ({
         return;
       }
       const target = e.target as HTMLElement | null;
-      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) {
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "BUTTON" ||
+          target.tagName === "A" ||
+          target.getAttribute("role") === "button" ||
+          target.isContentEditable)
+      ) {
         return;
       }
       // 让 Alt/Ctrl/Cmd 组合键留给全局导航
@@ -610,17 +640,18 @@ export const SnowballView: React.FC<SnowballViewProps> = ({
               <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
               <span>已接续背诵进度至<strong>第 {currentStageIndex + 1} 联</strong>（共 {stages.length} 联）</span>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 shrink-0">
               <button
                 onClick={handleResetToFirstStage}
-                className="text-[11px] font-medium text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 underline underline-offset-2 flex items-center gap-1"
+                className="text-[11px] font-medium text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 underline underline-offset-2 flex items-center gap-1 whitespace-nowrap shrink-0"
               >
-                <RotateCcw className="w-3 h-3" />
+                <RotateCcw className="w-3 h-3 shrink-0" />
                 <span>从头开始</span>
               </button>
               <button
                 onClick={() => setHasRestoredProgress(false)}
-                className="text-[11px] text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+                className="p-1 rounded text-[11px] text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 shrink-0"
+                aria-label="关闭进度提示"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -991,8 +1022,24 @@ export const SnowballView: React.FC<SnowballViewProps> = ({
 
       {/* Settlement Modal */}
       {showSettlementModal && settlementStats && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 dark:bg-black/70 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 max-w-md w-full shadow-xl relative animate-in zoom-in-95 duration-150">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 dark:bg-black/70 backdrop-blur-xs animate-in fade-in duration-150"
+          onClick={() => setShowSettlementModal(false)}
+        >
+          <div
+            ref={settlementDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={
+              settlementStats.isBridge
+                ? `《${currentArticle.title}》段间衔接过关`
+                : settlementStats.paragraphIndex !== undefined
+                ? `《${currentArticle.title}》第 ${settlementStats.paragraphIndex + 1} 段结业`
+                : `《${currentArticle.title}》全篇贯通结业`
+            }
+            onClick={e => e.stopPropagation()}
+            className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 max-w-md w-full shadow-xl relative animate-in zoom-in-95 duration-150"
+          >
             <div className="w-12 h-12 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 flex items-center justify-center mx-auto mb-3">
               <Trophy className="w-6 h-6" />
             </div>

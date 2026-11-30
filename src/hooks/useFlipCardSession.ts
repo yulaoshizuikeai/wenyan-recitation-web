@@ -39,6 +39,7 @@ import { getLocalDateString } from "../utils/date";
 import {
   getCardState,
   recordReviewLog,
+  deleteReviewLog,
 } from "../storage/db";
 import { useStudyStore, studyStore, hydrateStudyStore } from "../storage/studyStore";
 import { saveLastSession, SessionExtra } from "../storage/sessionTracker";
@@ -252,7 +253,7 @@ export function useFlipCardSession({
   }, [bottlenecksMap, storeSettings, cardStatesMap]);
 
   const refreshCardStates = useCallback(async () => {
-    await hydrateStudyStore();
+    await hydrateStudyStore(true);
   }, []);
 
   const now = useMemo(() => Date.now(), [cardStatesMap, dailyRecordsMap, schedulerSettings]);
@@ -328,6 +329,26 @@ export function useFlipCardSession({
   const sequentialModeRef = useRef(sequentialMode);
   sequentialModeRef.current = sequentialMode;
 
+  interface UndoEntry {
+    cardId: string;
+    reviewLogId: string;
+    previousState: CardFsrsState;
+    previousIndex: number;
+    previousQueue: Flashcard[];
+    previousCompletedCount: number;
+    wasNewCard: boolean;
+  }
+  const [undoStack, setUndoStack] = useState<UndoEntry[]>([]);
+  const undoStackRef = useRef<UndoEntry[]>([]);
+  const isRatingRef = useRef(false);
+  const canUndo = undoStack.length > 0;
+
+  const updateUndoStack = useCallback((updater: (prev: UndoEntry[]) => UndoEntry[]) => {
+    const next = updater(undoStackRef.current);
+    undoStackRef.current = next;
+    setUndoStack(next);
+  }, []);
+
   const initSessionCards = useCallback(
     async (
       deckId: string,
@@ -351,7 +372,8 @@ export function useFlipCardSession({
         setShowPrecedingHint(false);
         setCompletedCount(0);
         setSessionFinished(false);
-        setUndoStack([]);
+        updateUndoStack(() => []);
+        isRatingRef.current = false;
         return;
       }
 
@@ -423,9 +445,10 @@ export function useFlipCardSession({
       setShowPrecedingHint(false);
       setCompletedCount(0);
       setSessionFinished(false);
-      setUndoStack([]);
+      updateUndoStack(() => []);
+      isRatingRef.current = false;
     },
-    [cardStatesMap, schedulerSettings, todayRecord.newLearned, todayReviewedCount, sequentialMode, rescueCards, selectedScope]
+    [cardStatesMap, schedulerSettings, todayRecord.newLearned, todayReviewedCount, sequentialMode, rescueCards, selectedScope, updateUndoStack]
   );
 
   const initSessionCardsRef = useRef(initSessionCards);
@@ -632,7 +655,11 @@ export function useFlipCardSession({
 
   // ── Interval Badges ───────────────────────────────────────────────────────
   const intervalBadges = useMemo(() => {
-    if (!currentCardState) {
+    if (
+      !currentCardState ||
+      !currentFlashcard ||
+      currentCardState.cardId !== currentFlashcard.id
+    ) {
       return {
         [Rating.AGAIN]: "<10分",
         [Rating.HARD]: "1天",
@@ -641,18 +668,12 @@ export function useFlipCardSession({
       };
     }
     return fsrs.previewIntervals(currentCardState);
-  }, [currentCardState, fsrs]);
+  }, [currentCardState, currentFlashcard, fsrs]);
 
-  interface UndoEntry {
-    cardId: string;
-    previousState: CardFsrsState;
-    previousIndex: number;
-    previousQueue: Flashcard[];
-    previousCompletedCount: number;
-    wasNewCard: boolean;
-  }
-  const [undoStack, setUndoStack] = useState<UndoEntry[]>([]);
-  const canUndo = undoStack.length > 0;
+  // Release rating re-entrancy lock once the UI has transitioned to the next card or finished
+  useEffect(() => {
+    isRatingRef.current = false;
+  }, [currentIndex, sessionFinished, currentFlashcard?.id]);
 
   // ── Handlers ──────────────────────────────────────────────────────────────
   const handleFlip = useCallback(() => {
@@ -662,6 +683,7 @@ export function useFlipCardSession({
 
   const handleRate = async (rating: Rating) => {
     if (
+      isRatingRef.current ||
       sessionFinished ||
       !currentFlashcard ||
       !currentCardState ||
@@ -669,6 +691,7 @@ export function useFlipCardSession({
     ) {
       return;
     }
+    isRatingRef.current = true;
 
     if (rating === Rating.AGAIN) {
       sound.playWrong();
@@ -679,11 +702,16 @@ export function useFlipCardSession({
     const previousStateSnapshot: CardFsrsState = { ...currentCardState };
     const result = fsrs.evaluateReview(currentCardState, rating);
     const wasNewCard = result.reviewLog.previousState === CardState.NEW;
+    const reviewLogId =
+      result.reviewLog.id ||
+      `${result.reviewLog.cardId}_${result.reviewLog.reviewTime}_${Math.random().toString(36).slice(2, 6)}`;
+    const logWithId = { ...result.reviewLog, id: reviewLogId };
 
-    setUndoStack((prev) => [
+    updateUndoStack((prev) => [
       ...prev.slice(-19),
       {
         cardId: currentFlashcard.id,
+        reviewLogId,
         previousState: previousStateSnapshot,
         previousIndex: currentIndex,
         previousQueue: sessionCards,
@@ -698,7 +726,7 @@ export function useFlipCardSession({
       countDelta: 1,
       newLearnedDelta: wasNewCard ? 1 : 0,
     });
-    recordReviewLog(result.reviewLog, { updateDailyRecord: false }).catch(() => {});
+    recordReviewLog(logWithId, { updateDailyRecord: false }).catch(() => {});
 
     setCompletedCount((prev) => prev + 1);
 
@@ -731,23 +759,29 @@ export function useFlipCardSession({
   };
 
   const handleUndo = useCallback(() => {
-    setUndoStack((prev) => {
-      if (prev.length === 0) return prev;
-      const last = prev[prev.length - 1];
-      studyStore.upsertCard(last.previousState);
-      studyStore.recordDailyActivity({
-        countDelta: -1,
-        newLearnedDelta: last.wasNewCard ? -1 : 0,
-      });
-      setSessionCards(last.previousQueue);
-      setCurrentIndex(last.previousIndex);
-      setCompletedCount(last.previousCompletedCount);
-      setSessionFinished(false);
-      setIsFlipped(true);
-      setShowPrecedingHint(false);
-      sound.playFlip();
-      return prev.slice(0, -1);
+    const currentStack = undoStackRef.current;
+    if (currentStack.length === 0) return;
+    const last = currentStack[currentStack.length - 1];
+    const nextStack = currentStack.slice(0, -1);
+    undoStackRef.current = nextStack;
+    setUndoStack(nextStack);
+    isRatingRef.current = false;
+
+    studyStore.upsertCard(last.previousState);
+    studyStore.recordDailyActivity({
+      countDelta: -1,
+      newLearnedDelta: last.wasNewCard ? -1 : 0,
     });
+    if (last.reviewLogId) {
+      deleteReviewLog(last.reviewLogId).catch(() => {});
+    }
+    setSessionCards(last.previousQueue);
+    setCurrentIndex(last.previousIndex);
+    setCompletedCount(last.previousCompletedCount);
+    setSessionFinished(false);
+    setIsFlipped(true);
+    setShowPrecedingHint(false);
+    sound.playFlip();
   }, []);
 
   const toggleSequentialMode = useCallback(() => {
@@ -773,6 +807,8 @@ export function useFlipCardSession({
   const handleSwitchMode = async (mode: QueueMode) => {
     const reqId = ++queueRequestIdRef.current;
     hasInitializedColdStartRef.current = true;
+    isRatingRef.current = false;
+    updateUndoStack(() => []);
     setQueueMode(mode);
     setCurrentIndex(0);
     setIsFlipped(false);
@@ -807,6 +843,8 @@ export function useFlipCardSession({
   const handleSelectArticle = async (articleId: string) => {
     const reqId = ++queueRequestIdRef.current;
     hasInitializedColdStartRef.current = true;
+    isRatingRef.current = false;
+    updateUndoStack(() => []);
     setSelectedArticleId(articleId);
     const art = await loadArticleById(articleId);
     if (queueRequestIdRef.current !== reqId) return;

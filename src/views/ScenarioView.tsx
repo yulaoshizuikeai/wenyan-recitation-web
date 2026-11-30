@@ -265,10 +265,18 @@ export const ScenarioView: React.FC<ScenarioViewProps> = ({ resumeExtra: propRes
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (isGlobalModalOpen) return;
+      if (e.isComposing || e.keyCode === 229) return;
 
       const target = e.target as HTMLElement | null;
       const inInput =
         Boolean(target && (target.tagName === "TEXTAREA" || target.tagName === "INPUT" || target.isContentEditable));
+      const inInteractive = Boolean(
+        target &&
+          (target.tagName === "BUTTON" ||
+            target.tagName === "A" ||
+            target.tagName === "SELECT" ||
+            Boolean(target.closest('[role="button"]')))
+      );
 
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
         if (!isAnswerRevealed && userInput.trim()) {
@@ -284,7 +292,7 @@ export const ScenarioView: React.FC<ScenarioViewProps> = ({ resumeExtra: propRes
         return;
       }
 
-      if (inInput || showQuestionDrawer || isCompleted) return;
+      if (inInput || inInteractive || showQuestionDrawer || isCompleted) return;
       if (e.altKey || e.ctrlKey || e.metaKey) return;
 
       if (e.code === "Enter" || e.code === "NumpadEnter") {
@@ -343,10 +351,9 @@ export const ScenarioView: React.FC<ScenarioViewProps> = ({ resumeExtra: propRes
           progressText: `第 ${currentIndex + 1} / ${activeQuestions.length} 题`,
           progressPercent: ((currentIndex + 1) / Math.max(1, activeQuestions.length)) * 100,
           actions: (
-            <div className="flex items-center gap-2 text-xs font-mono text-zinc-500 dark:text-zinc-400 px-1">
-              <span>已答 {totalAnswered}</span>
-              <span className="text-zinc-300 dark:text-zinc-700">|</span>
-              <span>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono text-zinc-500 dark:text-zinc-400 px-1">
+              <span className="whitespace-nowrap">已答 {totalAnswered}</span>
+              <span className="whitespace-nowrap">
                 正确率 <strong className="text-zinc-900 dark:text-zinc-100">{accuracyPercent}%</strong>
               </span>
             </div>
@@ -374,7 +381,9 @@ export const ScenarioView: React.FC<ScenarioViewProps> = ({ resumeExtra: propRes
                   <span>从第 1 题开始</span>
                 </button>
                 <button
+                  type="button"
                   onClick={() => setHasRestoredNotice(false)}
+                  aria-label="关闭恢复进度提示"
                   className="text-[11px] text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
                 >
                   <X className="w-3.5 h-3.5" />
@@ -487,35 +496,39 @@ export const ScenarioView: React.FC<ScenarioViewProps> = ({ resumeExtra: propRes
           />
 
           {!isAnswerRevealed && (
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
               {/* Quick Punctuations for Mobile */}
-              <div className="flex items-center gap-1">
+              <div className="flex flex-wrap items-center gap-1.5">
                 {["，", "。", "！", "？", "；"].map(p => (
                   <button
                     key={p}
+                    type="button"
                     onClick={() => insertPunctuation(p)}
-                    className="px-2 py-1 text-xs rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 font-mono transition-colors"
+                    aria-label={`插入标点 ${p}`}
+                    className="min-w-9 min-h-9 px-2.5 py-1.5 text-xs rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 font-mono transition-colors inline-flex items-center justify-center"
                   >
                     {p}
                   </button>
                 ))}
               </div>
 
-              <div className="flex gap-2">
+              <div className="flex items-center justify-end gap-2 shrink-0">
                 <button
+                  type="button"
                   onClick={() => {
                     sound.playReveal();
                     setIsAnswerRevealed(true);
                     setIsEvaluated(false);
                   }}
-                  className="py-2 px-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+                  className="py-2 px-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors whitespace-nowrap shrink-0"
                 >
                   看正解
                 </button>
                 <button
+                  type="button"
                   onClick={handleVerify}
                   disabled={!userInput.trim()}
-                  className="py-2 px-4 rounded-xl bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 text-xs font-semibold flex items-center gap-1 transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="py-2 px-4 rounded-xl bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 text-xs font-semibold flex items-center gap-1 transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap shrink-0"
                 >
                   <Check className="w-3.5 h-3.5" />
                   <span>提交核对</span>
@@ -557,7 +570,7 @@ export const ScenarioView: React.FC<ScenarioViewProps> = ({ resumeExtra: propRes
                 </div>
               )}
             </div>
-            <div className="flex flex-wrap items-end gap-1.5 text-lg font-classical pt-1">
+            <div className="flex flex-wrap items-end gap-x-1.5 gap-y-3 text-lg font-classical pt-4">
               {diffSummary.diffs.map((d, idx) => {
                 if (d.status === "correct") {
                   return (
@@ -577,10 +590,10 @@ export const ScenarioView: React.FC<ScenarioViewProps> = ({ resumeExtra: propRes
                       title={`错字：写了「${d.char}」，应为「${d.expected ?? ""}」`}
                       className="relative inline-flex flex-col items-center"
                     >
-                      <span className="text-[10px] text-red-600 dark:text-red-400 font-sans -mb-0.5 leading-none">
+                      <span className="text-[10px] text-red-600 dark:text-red-400 font-sans mb-0.5 leading-none">
                         {d.expected}
                       </span>
-                      <span className="inline-flex items-center justify-center w-7 h-7 rounded bg-red-100 dark:bg-red-950 text-red-700 dark:text-red-400 font-semibold line-through">
+                      <span className="inline-flex items-center justify-center w-7 h-7 rounded bg-red-100 dark:bg-red-950 border border-red-300/80 dark:border-red-800/80 text-red-700 dark:text-red-400 font-semibold">
                         {d.char}
                       </span>
                     </div>
@@ -593,7 +606,7 @@ export const ScenarioView: React.FC<ScenarioViewProps> = ({ resumeExtra: propRes
                       title={`漏字：应为「${d.expected ?? ""}」`}
                       className="relative inline-flex flex-col items-center"
                     >
-                      <span className="text-[10px] text-amber-600 dark:text-amber-400 font-sans -mb-0.5 leading-none">
+                      <span className="text-[10px] text-amber-600 dark:text-amber-400 font-sans mb-0.5 leading-none">
                         {d.expected}
                       </span>
                       <span className="inline-flex items-center justify-center w-7 h-7 rounded border border-dashed border-amber-400 bg-amber-50/70 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 text-xs font-sans font-semibold">
@@ -608,10 +621,10 @@ export const ScenarioView: React.FC<ScenarioViewProps> = ({ resumeExtra: propRes
                     title={`多字：多余「${d.char}」`}
                     className="relative inline-flex flex-col items-center"
                   >
-                    <span className="text-[10px] text-purple-600 dark:text-purple-400 font-sans -mb-0.5 leading-none">
+                    <span className="text-[10px] text-purple-600 dark:text-purple-400 font-sans mb-0.5 leading-none">
                       多
                     </span>
-                    <span className="inline-flex items-center justify-center w-7 h-7 rounded border border-purple-300 dark:border-purple-800 bg-purple-100/70 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 font-semibold line-through">
+                    <span className="inline-flex items-center justify-center w-7 h-7 rounded border border-dashed border-purple-400 dark:border-purple-700 bg-purple-100/70 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 font-semibold underline decoration-wavy decoration-purple-400/80 dark:decoration-purple-500/80 underline-offset-4">
                       {d.char}
                     </span>
                   </div>
@@ -709,7 +722,9 @@ export const ScenarioView: React.FC<ScenarioViewProps> = ({ resumeExtra: propRes
                 </p>
               </div>
               <button
+                type="button"
                 onClick={() => setShowQuestionDrawer(false)}
+                aria-label="关闭题目快速跳转"
                 className="p-1 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
               >
                 <X className="w-5 h-5" />
@@ -739,7 +754,7 @@ export const ScenarioView: React.FC<ScenarioViewProps> = ({ resumeExtra: propRes
                         ? isCorrect
                           ? "bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300"
                           : "bg-red-100 dark:bg-red-950 text-red-800 dark:text-red-300"
-                        : "bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200"
+                        : "bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700"
                     }`}
                   >
                     {idx + 1}

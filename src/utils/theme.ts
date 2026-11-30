@@ -7,13 +7,21 @@ const THEME_STORAGE_KEY = "wenyan_minimal_theme";
  */
 export function getStoredTheme(): AppTheme {
   if (typeof window === "undefined") return "light";
-  const stored = localStorage.getItem(THEME_STORAGE_KEY) as AppTheme | null;
-  if (stored === "light" || stored === "dark") {
-    return stored;
+  try {
+    const stored = window.localStorage?.getItem(THEME_STORAGE_KEY) as AppTheme | null;
+    if (stored === "light" || stored === "dark") {
+      return stored;
+    }
+  } catch {
+    // Ignore storage access errors
   }
   // Check system preference
-  if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
-    return "dark";
+  try {
+    if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+      return "dark";
+    }
+  } catch {
+    // Ignore matchMedia errors
   }
   return "light";
 }
@@ -30,7 +38,13 @@ export function applyTheme(theme: AppTheme): void {
   } else {
     root.classList.remove("dark");
   }
-  localStorage.setItem(THEME_STORAGE_KEY, theme);
+  try {
+    if (typeof window !== "undefined" && window.localStorage) {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    }
+  } catch {
+    // Ignore storage quota or security errors
+  }
 }
 
 /**
