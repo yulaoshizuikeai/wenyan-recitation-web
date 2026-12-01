@@ -7,8 +7,15 @@ import {
   isArticleUnderstandingLoaded,
   loadArticleUnderstanding
 } from "../data/articleUnderstanding";
-import type { ArticleUnderstanding } from "../data/learningContentTypes";
+import type { ArticleUnderstanding, ClassicalNoteCategory } from "../data/learningContentTypes";
 import { useRegisterModalOpen } from "../state/StudyAppContext";
+
+const NOTE_CATEGORY_STYLES: Record<ClassicalNoteCategory, string> = {
+  "词类活用": "bg-sky-100 dark:bg-sky-900/40 text-sky-800 dark:text-sky-300 border-sky-200/70 dark:border-sky-800/50",
+  "特殊句式": "bg-violet-100 dark:bg-violet-900/40 text-violet-800 dark:text-violet-300 border-violet-200/70 dark:border-violet-800/50",
+  "古今异义": "bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 border-amber-200/70 dark:border-amber-800/50",
+  "文化常识": "bg-teal-100 dark:bg-teal-900/40 text-teal-800 dark:text-teal-300 border-teal-200/70 dark:border-teal-800/50"
+};
 
 interface UnderstandingCardProps {
   article: Article;
@@ -162,6 +169,7 @@ export const UnderstandingCard: React.FC<UnderstandingCardProps> = ({
                   {data.paragraphGists.map((gist, idx) => {
                     const isActive = idx === activeIndex;
                     const source = article.paragraphs[idx] || "";
+                    const notes = data.paragraphNotes?.[idx] ?? [];
                     return (
                       <li
                         key={idx}
@@ -196,6 +204,35 @@ export const UnderstandingCard: React.FC<UnderstandingCardProps> = ({
                         <p className="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
                           {gist}
                         </p>
+                        {notes.length > 0 && (
+                          <div className="mt-2.5 pt-2.5 border-t border-zinc-200/70 dark:border-zinc-700/50 space-y-2">
+                            <p className="text-[10px] font-medium text-zinc-400 dark:text-zinc-500">
+                              文言常识与句式
+                            </p>
+                            <div className="space-y-1.5">
+                              {notes.map((note, nIdx) => (
+                                <div
+                                  key={`${note.quote}_${nIdx}`}
+                                  className="text-xs leading-relaxed bg-white/70 dark:bg-zinc-900/50 rounded-lg px-2.5 py-2 border border-zinc-200/60 dark:border-zinc-800/70"
+                                >
+                                  <div className="flex flex-wrap items-center gap-1.5 mb-1">
+                                    <span
+                                      className={`text-[10px] px-1.5 py-0.5 rounded border font-medium ${NOTE_CATEGORY_STYLES[note.category]}`}
+                                    >
+                                      {note.category} · {note.label}
+                                    </span>
+                                    <span className="font-classical text-zinc-800 dark:text-zinc-200 font-medium">
+                                      「{note.quote}」
+                                    </span>
+                                  </div>
+                                  <p className="text-[11px] text-zinc-600 dark:text-zinc-400">
+                                    {note.explanation}
+                                  </p>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
                       </li>
                     );
                   })}

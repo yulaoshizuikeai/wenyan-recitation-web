@@ -17,8 +17,15 @@ import {
   ListOrdered,
   Volume2,
   Undo2,
+  ChevronDown,
+  ChevronUp,
+  BookOpenText,
 } from "lucide-react";
-import { Flashcard, matchPhoneticsForText } from "../../data/flashcardGenerator";
+import {
+  Flashcard,
+  matchPhoneticsForText,
+  matchClassicalNotesForText
+} from "../../data/flashcardGenerator";
 import {
   getCachedArticleUnderstanding,
   isArticleUnderstandingLoaded,
@@ -77,6 +84,11 @@ export const FlipCardBody: React.FC<FlipCardBodyProps> = ({
   onToggleSequentialMode,
 }) => {
   const [, setContentRevision] = useState(0);
+  const [showGrammarDetails, setShowGrammarDetails] = useState(false);
+
+  useEffect(() => {
+    setShowGrammarDetails(false);
+  }, [currentFlashcard.id]);
 
   useEffect(() => {
     const articleId = currentFlashcard.articleId;
@@ -111,13 +123,18 @@ export const FlipCardBody: React.FC<FlipCardBodyProps> = ({
   const contextExplanation = resolvedParagraphGist || currentFlashcard.backTranslation;
   const contextLabel = resolvedParagraphGist ? "【段落串讲】" : "【大意】";
   const cachedPhonetics = getCachedArticlePhonetics(currentFlashcard.articleId) ?? [];
+  const matchContext = currentFlashcard.fullVerseContext || cleanAnswer;
   const phonetics =
     currentFlashcard.backPhonetics && currentFlashcard.backPhonetics.length > 0
       ? currentFlashcard.backPhonetics
-      : matchPhoneticsForText(
-          cachedPhonetics,
-          currentFlashcard.fullVerseContext || cleanAnswer
-        );
+      : matchPhoneticsForText(cachedPhonetics, matchContext);
+  const tongjiaWithDetail = phonetics.filter(p => p.isTongjia && p.tongjiaDetail);
+  const paragraphNotes =
+    currentFlashcard.paragraphIndex !== undefined
+      ? cachedUnderstanding?.paragraphNotes?.[currentFlashcard.paragraphIndex]
+      : undefined;
+  const matchedClassicalNotes = matchClassicalNotesForText(paragraphNotes, matchContext);
+  const hasGrammarDetails = tongjiaWithDetail.length > 0 || matchedClassicalNotes.length > 0;
 
   return (
     <>
@@ -353,6 +370,81 @@ export const FlipCardBody: React.FC<FlipCardBodyProps> = ({
                     【词句注释】
                   </span>
                   {currentFlashcard.backNotes}
+                </div>
+              )}
+
+              {/* Matched Tongjia Details & Classical Notes (Collapsible) */}
+              {hasGrammarDetails && (
+                <div className="mt-3 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-800/30 overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={e => {
+                      e.stopPropagation();
+                      setShowGrammarDetails(prev => !prev);
+                    }}
+                    className="w-full px-3 py-2 flex items-center justify-between gap-2 text-left text-[11px] text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100/70 dark:hover:bg-zinc-800/60 transition-colors"
+                  >
+                    <span className="flex items-center gap-1.5 flex-wrap">
+                      <BookOpenText className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                      <span className="font-medium">通假辨析与文言常识</span>
+                      {tongjiaWithDetail.length > 0 && (
+                        <span className="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 text-[10px]">
+                          通假 {tongjiaWithDetail.length}
+                        </span>
+                      )}
+                      {matchedClassicalNotes.length > 0 && (
+                        <span className="px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-900/50 text-sky-800 dark:text-sky-300 text-[10px]">
+                          常识 {matchedClassicalNotes.length}
+                        </span>
+                      )}
+                    </span>
+                    {showGrammarDetails ? (
+                      <ChevronUp className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+                    ) : (
+                      <ChevronDown className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+                    )}
+                  </button>
+                  {showGrammarDetails && (
+                    <div
+                      onClick={e => e.stopPropagation()}
+                      className="px-3 pb-2.5 pt-1 border-t border-zinc-200/60 dark:border-zinc-800 space-y-2 text-[11px]"
+                    >
+                      {tongjiaWithDetail.map((p, idx) => (
+                        <div
+                          key={`tj_${p.word}_${idx}`}
+                          className="rounded-lg bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200/60 dark:border-amber-900/40 px-2.5 py-1.5 space-y-0.5"
+                        >
+                          <div className="flex items-center gap-1.5 font-medium text-amber-900 dark:text-amber-200">
+                            <span className="font-classical">{p.word}</span>
+                            <span className="text-[10px] px-1 py-0.2 rounded bg-amber-200/70 dark:bg-amber-900/60">
+                              本字：{p.tongjiaDetail!.benzi}
+                            </span>
+                          </div>
+                          <p className="text-zinc-600 dark:text-zinc-400">
+                            原义：{p.tongjiaDetail!.originalMeaning} → 通假义：{p.tongjiaDetail!.contextMeaning}
+                          </p>
+                        </div>
+                      ))}
+                      {matchedClassicalNotes.map((note, idx) => (
+                        <div
+                          key={`cn_${note.quote}_${idx}`}
+                          className="rounded-lg bg-white/80 dark:bg-zinc-900/50 border border-zinc-200/60 dark:border-zinc-800 px-2.5 py-1.5"
+                        >
+                          <div className="flex flex-wrap items-center gap-1.5 mb-0.5">
+                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-zinc-200/70 dark:bg-zinc-700/70 text-zinc-700 dark:text-zinc-200 font-medium">
+                              {note.category} · {note.label}
+                            </span>
+                            <span className="font-classical font-medium text-zinc-800 dark:text-zinc-200">
+                              「{note.quote}」
+                            </span>
+                          </div>
+                          <p className="text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                            {note.explanation}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
 

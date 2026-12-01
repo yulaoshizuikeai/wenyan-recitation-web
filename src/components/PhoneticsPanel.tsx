@@ -85,6 +85,11 @@ export const PhoneticsPanel: React.FC<PhoneticsPanelProps> = ({ article, onClose
             </div>
             <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
               《{article.title}》· {article.author} · {isLoading ? "加载中..." : `共 ${entries.length} 条`}
+              {!isLoading && entries.some(e => e.isTongjia) && (
+                <span className="ml-1.5 text-amber-700 dark:text-amber-400">
+                  （含 {entries.filter(e => e.isTongjia).length} 处通假/破读）
+                </span>
+              )}
             </p>
           </div>
           <button
@@ -130,6 +135,28 @@ export const PhoneticsPanel: React.FC<PhoneticsPanelProps> = ({ article, onClose
                     <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1 leading-relaxed">
                       {entry.meaning}
                     </p>
+                    {entry.isTongjia && entry.tongjiaDetail && (
+                      <div className="mt-2 rounded-lg bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200/70 dark:border-amber-900/40 px-2.5 py-2 text-[11px] space-y-1">
+                        <div className="flex flex-wrap items-center gap-1.5 text-amber-900 dark:text-amber-200">
+                          <span className="px-1.5 py-0.5 rounded bg-amber-200/70 dark:bg-amber-900/60 font-semibold text-[10px]">
+                            本字：{entry.tongjiaDetail.benzi}
+                          </span>
+                          {entry.tongjiaDetail.exampleQuote && (
+                            <span className="font-classical text-zinc-600 dark:text-zinc-400">
+                              例：「{entry.tongjiaDetail.exampleQuote}」
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                          <span className="font-medium text-zinc-700 dark:text-zinc-300">原义：</span>
+                          {entry.tongjiaDetail.originalMeaning}
+                        </p>
+                        <p className="text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                          <span className="font-medium text-amber-800 dark:text-amber-300">通假义：</span>
+                          {entry.tongjiaDetail.contextMeaning}
+                        </p>
+                      </div>
+                    )}
                   </div>
                 </li>
               ))}

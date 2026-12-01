@@ -10,6 +10,10 @@
 
 ### 新增
 
+- **全量 100 篇通假词义辨析与逐段文言常识精析**：
+  - **数据模型与匹配引擎**：在 `src/data/learningContentTypes.ts` 中新增 `TongjiaDetail`（本字、原义、通假义、原文例句）、`ClassicalNoteCategory`（`词类活用`、`特殊句式`、`古今异义`、`文化常识`）、`ClassicalNote` 与 `ArticleUnderstanding.paragraphNotes`；在 `src/data/flashcardGenerator.ts` 中新增 `matchClassicalNotesForText` 按句段精确匹配文言常识。
+  - **全量内容覆盖**：分片补全 `src/data/learningContent/part1.ts` ~ `part5.ts` 共 100 篇古诗文的 `tongjiaDetail`（含补充教材遗漏的通假/破读条目及单字 `context` 限定）与 `paragraphNotes`（涵盖词类活用如使动/意动/名词作状语、特殊句式如判断句/倒装句/被动句、古今异义与文化常识），并在 `tests/dataIntegrity.test.ts` 中新增全量长度对齐、原文精确子串与 `tongjiaDetail` 完整性门禁。
+  - **双抽屉与闪卡背面联动**：升级 `PhoneticsPanel.tsx`（为通假条目展示本字/原义/通假义/例句辨析卡片）、`UnderstandingCard.tsx`（在逐段串讲下方按分类徽章展示本段文言常识）与 `FlipCardBody.tsx`（在闪卡背面新增默认折叠的「通假辨析与文言常识」精确联动区，避免撑爆卡片）。
 - **闪卡一键撤回评分（快捷键 `Z`）与背面词句注释**：在 `useFlipCardSession.ts`、`FlipCardView.tsx` 与 `FlipCardBody.tsx` 中新增会话内撤回栈（`canUndo` / `handleUndo`），支持按键 `Z` 或点击「撤回」恢复上一张卡片的 FSRS 状态与当日计数，避免手滑按错 `1/2/3/4` 污染记忆曲线；同时在 `flashcardGenerator.ts` 中自动匹配 `article.annotations` 填充 `backNotes` 并在闪卡背面展示。
 - **刻漏字（`ClozeView`）与抱佛脚（`CramModeView`）学习闭环联动**：`ClozeView.tsx` 底部新增「完成本篇打卡」与「将刮开的 N 处加入急救包」操作（手打盲默全部过关时自动打卡），把刻漏字练习计入每日热力图并将卡壳句同步至高频急救队列；`CramModeView.tsx` 每次评分同步调用 `studyStore.recordDailyActivity` 计入每日学习热力图。
 - **补齐 10 篇高考高频必背篇目的情境默写真题与自动化数据门禁**：在 `scenarioData.ts` 中新增《声声慢》《虞美人》《六国论》《谏太宗十思疏》《登岳阳楼》《桂枝香·金陵怀古》《春江花月夜》《过秦论》《五代史伶官传序》《锦瑟》10 道真题；在 `tests/dataIntegrity.test.ts` 中新增门禁，强制校验所有真题答案与金句都能精确命中教材正文、双句闪卡主卡唯一且为顺背、无说话人无效挖空及同篇无重复题干。

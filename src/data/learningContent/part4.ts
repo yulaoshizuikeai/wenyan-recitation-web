@@ -6,6 +6,42 @@ export const understanding4: Record<string, ArticleUnderstanding> = {
     paragraphGists: [
       "写路过扬州所见：当年“春风十里”的繁华街市，如今长满荠麦；金兵南侵之后，连废池老树都像是怕提战争。",
       "设想杜牧重来也会吃惊，再写二十四桥只剩波心冷月、桥边芍药年年自开无人赏，把物是人非的伤感落到具体景物上。"
+    ],
+    paragraphNotes: [
+      [
+        {
+          category: "文化常识",
+          label: "用典化用",
+          quote: "春风十里",
+          explanation: "化用杜牧《赠别》“春风十里扬州路”，借指扬州城从前最繁华热闹的街道。"
+        },
+        {
+          category: "文化常识",
+          label: "借代指称",
+          quote: "胡马",
+          explanation: "借指金兵（金朝军队），词中“胡马窥江”指金兵南侵、进逼长江。"
+        },
+        {
+          category: "古今异义",
+          label: "古今词义变化",
+          quote: "废池乔木",
+          explanation: "“乔木”在古诗里多指高大古老的树木，不只是植物学意义上的乔木；和“废池”连用，写出战后城池荒凉的景象。"
+        }
+      ],
+      [
+        {
+          category: "文化常识",
+          label: "名胜古迹",
+          quote: "二十四桥",
+          explanation: "扬州著名的古桥名胜，杜牧诗里写过“二十四桥明月夜”，词人拿它来反衬眼前的冷清。"
+        },
+        {
+          category: "文化常识",
+          label: "物候意象",
+          quote: "红药",
+          explanation: "指红色的芍药花，是扬州名产；写红药年年照样开放却无人欣赏，衬托出城市衰败。"
+        }
+      ]
     ]
   },
   "art_xb3_08": {
@@ -13,12 +49,88 @@ export const understanding4: Record<string, ArticleUnderstanding> = {
     paragraphGists: [
       "讲自己孤身一人、形影相吊，祖母常年卧病在床，他端汤送药从没离开过，把奉养的难处摆了出来。",
       "表明心迹：活着愿以死相报，死后也要结草报恩，但眼下只求先把祖母养老送终。"
+    ],
+    paragraphNotes: [
+      [
+        {
+          category: "古今异义",
+          label: "古今词义变化",
+          quote: "形影相吊",
+          explanation: "“吊”古义是安慰（今义多指吊唁、悬挂）；全句意思是只有身体和影子互相安慰，形容孤单无依。"
+        },
+        {
+          category: "特殊句式",
+          label: "被动句",
+          quote: "夙婴疾病",
+          explanation: "“婴”意为缠绕，这里是“被疾病缠绕”的意念被动，翻译为“早年就一直疾病缠身”。"
+        }
+      ],
+      [
+        {
+          category: "文化常识",
+          label: "典故",
+          quote: "结草",
+          explanation: "出自《左传》老人死后结草绊倒敌将报恩的典故，后用来比喻死后也要报答恩情。"
+        },
+        {
+          category: "文化常识",
+          label: "典故",
+          quote: "乌鸟私情",
+          explanation: "传说小乌鸦长大后会反过来衔食喂养老乌鸦（乌鸦反哺），李密用来比喻自己想侍奉祖母到老的孝心。"
+        }
+      ]
     ]
   },
   "art_xb3_09": {
     gist: "归有光写自家那间又小又破的旧书斋：屋子狭小漏雨、朝向又差，修整之后不漏了，开了窗，院子里种上兰桂竹木，变得清静可爱。白天小鸟来啄食，人走近也不飞；十五月圆时，明月照着半截院墙，桂树影子随风晃动，十分可爱。",
     paragraphGists: [
       "写项脊轩的修缮与夜景：旧屋狭小漏雨、北向昏暗，修葺后不再漏水，开了四扇窗，院子种上兰桂竹木；白天小鸟啄食不去，十五月圆时明月半墙、桂影斑驳，清幽可爱。"
+    ],
+    paragraphNotes: [
+      [
+        {
+          category: "特殊句式",
+          label: "判断句",
+          quote: "旧南阁子也",
+          explanation: "“……也”表判断，翻译为“（项脊轩）是以前的南阁子”。"
+        },
+        {
+          category: "古今异义",
+          label: "古今词义变化",
+          quote: "室仅方丈",
+          explanation: "“方丈”古义指一丈见方（今义多指寺院住持），这里形容书屋非常狭小。"
+        },
+        {
+          category: "词类活用",
+          label: "名词作状语",
+          quote: "雨泽下注",
+          explanation: "“下”用在动词“注”前作状语，表示“向下”，翻译为“雨水向下灌注”。"
+        },
+        {
+          category: "词类活用",
+          label: "名词作状语",
+          quote: "使不上漏",
+          explanation: "“上”用在动词“漏”前作状语，表示“从上面”，翻译为“使它不再从上面漏雨”。"
+        },
+        {
+          category: "词类活用",
+          label: "名词作动词",
+          quote: "垣墙周庭",
+          explanation: "“垣墙”本是名词（围墙），这里带宾语“周庭”，用作动词，翻译为“在院子四周砌上围墙”。"
+        },
+        {
+          category: "特殊句式",
+          label: "状语后置",
+          quote: "杂植兰桂竹木于庭",
+          explanation: "介词短语“于庭”放在动词后面，正常语序是“于庭杂植兰桂竹木”，翻译为“在院子里错杂地种上兰花、桂树和竹木”。"
+        },
+        {
+          category: "文化常识",
+          label: "历法时间",
+          quote: "三五之夜",
+          explanation: "“三五”指农历十五日（三乘以五），即望日，这天晚上月亮最圆。"
+        }
+      ]
     ]
   },
   "art_xb3_10": {
@@ -27,6 +139,104 @@ export const understanding4: Record<string, ArticleUnderstanding> = {
       "交代时间、地点和人物：永和九年暮春，名士们在兰亭聚会修禊，老老少少都到齐了；这里崇山峻岭、茂林修竹、清流急湍，大家曲水流觞、饮酒赋诗。",
       "由乐转悲：人俯仰一世，取舍静躁不同，可当对所遇之物厌倦，情随事迁，感慨就来了；从前欣喜的东西转眼成陈迹，何况寿命长短听凭造化，终归于尽，所以说“死生亦大矣”。",
       "总结感慨：每读昔人兴感之由，总不免临文嗟悼；明知“一死生”“齐彭殇”是虚妄，后人看今天也像今天看过去，所以记下这次聚会，让后之览者也有同感。"
+    ],
+    paragraphNotes: [
+      [
+        {
+          category: "文化常识",
+          label: "干支纪年",
+          quote: "岁在癸丑",
+          explanation: "古代用天干地支纪年，东晋永和九年（公元 353 年）的干支是癸丑年。"
+        },
+        {
+          category: "文化常识",
+          label: "古代礼俗",
+          quote: "修禊事也",
+          explanation: "古代风俗，农历三月三日到水边洗濯、祈福消灾，称为“修禊”。"
+        },
+        {
+          category: "特殊句式",
+          label: "状语后置",
+          quote: "会于会稽山阴之兰亭",
+          explanation: "介词短语“于会稽山阴之兰亭”放在动词“会”后，翻译为“在会稽郡山阴县的兰亭聚会”。"
+        },
+        {
+          category: "词类活用",
+          label: "形容词作名词",
+          quote: "群贤毕至，少长咸集",
+          explanation: "“贤”指有才德的人，“少”“长”分别指年轻人和年长者，均是形容词作名词。"
+        },
+        {
+          category: "古今异义",
+          label: "古今词义变化",
+          quote: "列坐其次",
+          explanation: "“其次”古义指“它的旁边”（曲水旁边），今义指“次要的”；翻译为“依次坐在曲水旁边”。"
+        },
+        {
+          category: "词类活用",
+          label: "名词作动词",
+          quote: "一觞一咏",
+          explanation: "“觞”本是名词（酒杯），这里用作动词“喝酒”，翻译为“喝一口酒，作一首诗”。"
+        }
+      ],
+      [
+        {
+          category: "古今异义",
+          label: "古今词义变化",
+          quote: "俯仰一世",
+          explanation: "“俯仰”古义形容时间极短（一低头一抬头之间），今义多指低头抬头或态度；这里指人很快度过一生。"
+        },
+        {
+          category: "特殊句式",
+          label: "省略句与状语后置",
+          quote: "悟言一室之内",
+          explanation: "省略介词“于”，即“（于）一室之内悟言”，翻译为“在屋子里面对面交谈”。"
+        },
+        {
+          category: "特殊句式",
+          label: "状语后置",
+          quote: "当其欣于所遇",
+          explanation: "“于所遇”作状语后置，正常语序是“于所遇欣”，翻译为“当他们对自己所接触的事物感到高兴时”。"
+        }
+      ],
+      [
+        {
+          category: "特殊句式",
+          label: "状语后置",
+          quote: "不能喻之于怀",
+          explanation: "介词短语“于怀”放在动词短语后面，正常语序是“不能于怀喻之”，翻译为“不能在心里明白为什么这样”。"
+        },
+        {
+          category: "词类活用",
+          label: "意动用法",
+          quote: "一死生",
+          explanation: "数词“一”用作意动动词，意为“把……看作一样”，翻译为“把死和生看成一样”。"
+        },
+        {
+          category: "词类活用",
+          label: "意动用法",
+          quote: "齐彭殇",
+          explanation: "形容词“齐”用作意动动词，意为“把……看作相等”，翻译为“把长寿的彭祖和短命的夭折者看成相等”。"
+        },
+        {
+          category: "文化常识",
+          label: "典故人物",
+          quote: "彭殇",
+          explanation: "“彭”指传说中活了八百岁的彭祖（代指长寿），“殇”指未成年而死的人（代指短命）。"
+        },
+        {
+          category: "古今异义",
+          label: "古今词义变化",
+          quote: "所以兴怀",
+          explanation: "“所以”古义指“……的原因”，今义作因果连词；翻译为“人们产生感慨的原因”。"
+        },
+        {
+          category: "古今异义",
+          label: "古今词义变化",
+          quote: "斯文",
+          explanation: "“斯文”古义指“这次集会的诗文”，今义多指有教养、文雅。"
+        }
+      ]
     ]
   },
   "art_xb3_11": {
@@ -35,6 +245,62 @@ export const understanding4: Record<string, ArticleUnderstanding> = {
       "开头自问田园要荒了为什么不回，醒悟过去追不回来、将来还赶得上，庆幸走错的路还不算远。",
       "写归家后的自在：倚着南窗寄托傲气，小屋仅能容膝也安心；云随意出山、鸟飞倦了知道回巢，都是顺其自然的样子。",
       "结尾说不求富贵、不盼仙境，趁着良辰独自出游，或植杖耘耔、登皋舒啸、临流赋诗，顺着自然过完一生，没什么可再犹豫的。"
+    ],
+    paragraphNotes: [
+      [
+        {
+          category: "特殊句式",
+          label: "被动句",
+          quote: "既自以心为形役",
+          explanation: "“为……”表被动，意为“被形体驱使”，翻译为“既然自己让心志被形体（做官谋生）所奴役”。"
+        },
+        {
+          category: "特殊句式",
+          label: "状语后置",
+          quote: "问征夫以前路",
+          explanation: "“以前路”是介词短语后置，正常语序是“以前路问征夫”，翻译为“向行人打听前面的路程”。"
+        }
+      ],
+      [
+        {
+          category: "文化常识",
+          label: "典故",
+          quote: "三径就荒",
+          explanation: "汉代隐士蒋诩在院子里竹下开三条小路，只和少数挚友来往，后用“三径”代指隐士的居处。"
+        },
+        {
+          category: "词类活用",
+          label: "使动用法",
+          quote: "眄庭柯以怡颜",
+          explanation: "“怡”是形容词，这里作使动用法“使……愉快”，翻译为“看着院子里的树枝，让脸上露出愉快的神色”。"
+        },
+        {
+          category: "词类活用",
+          label: "名词作状语",
+          quote: "园日涉以成趣",
+          explanation: "“日”用在动词“涉”前作状语，表示“每天”，翻译为“每天在园子里散步，自成乐趣”。"
+        },
+        {
+          category: "词类活用",
+          label: "名词作动词",
+          quote: "策扶老以流憩",
+          explanation: "“策”本指竹杖，这里用作动词“拄着”；“扶老”指拐杖，翻译为“拄着拐杖走走歇歇”。"
+        }
+      ],
+      [
+        {
+          category: "特殊句式",
+          label: "宾语前置",
+          quote: "欲何之",
+          explanation: "疑问代词“何”作动词“之”（去、往）的宾语，前置；正常语序是“欲之何”，翻译为“想要到哪里去呢”。"
+        },
+        {
+          category: "特殊句式",
+          label: "宾语前置",
+          quote: "复奚疑",
+          explanation: "疑问代词“奚”作动词“疑”的宾语，前置；正常语序是“复疑奚”，翻译为“还有什么可怀疑的呢”。"
+        }
+      ]
     ]
   },
   "art_xb3_12": {
@@ -45,6 +311,84 @@ export const understanding4: Record<string, ArticleUnderstanding> = {
       "他自己讲诀窍：不是能让树长寿多结果，只是顺木之天；栽的时候按树的习性做到位，栽完就不去动它。",
       "对比别的种树人：根蜷着、土也换了，培土不是过头就是不够，一上手就违背了树的习性。",
       "再写更糟的一种：爱得太深、忧得太勤，早晚来看来摸，甚至掐皮摇根，名义上是爱护，实际上是在害它。"
+    ],
+    paragraphNotes: [
+      [
+        {
+          category: "词类活用",
+          label: "名词作动词",
+          quote: "名我固当",
+          explanation: "“名”本是名词（名字），这里带宾语“我”，用作动词“称呼、起名”，翻译为“给我起这个名字本来就很恰当”。"
+        }
+      ],
+      [
+        {
+          category: "词类活用",
+          label: "名词作动词",
+          quote: "驼业种树",
+          explanation: "“业”本是名词（职业），这里用作动词“以……为业”，翻译为“郭橐驼以种树为职业”。"
+        },
+        {
+          category: "词类活用",
+          label: "名词作动词",
+          quote: "早实以蕃",
+          explanation: "“实”本是名词（果实），这里用作动词“结果实”，翻译为“结果又早又多”。"
+        },
+        {
+          category: "古今异义",
+          label: "古今词义变化",
+          quote: "皆争迎取养",
+          explanation: "“取养”在古文中指接回家去供养（雇用他种树），不同于今天常说的“收养”。"
+        }
+      ],
+      [
+        {
+          category: "古今异义",
+          label: "古今词义变化",
+          quote: "顺木之天",
+          explanation: "“天”这里指树木的天性、自然生长规律，不是指天空。"
+        },
+        {
+          category: "古今异义",
+          label: "古今词义变化",
+          quote: "其土欲故",
+          explanation: "“故”这里指旧土（原来根部带的土），与“新土”相对，不是“故事、原因”。"
+        }
+      ],
+      [
+        {
+          category: "词类活用",
+          label: "使动用法",
+          quote: "非有能硕茂之也",
+          explanation: "“硕茂”是形容词，带宾语“之”，用作使动，翻译为“并不是有办法使它长得高大茂盛”。"
+        },
+        {
+          category: "词类活用",
+          label: "使动用法",
+          quote: "早而蕃之",
+          explanation: "“早”“蕃”用作使动，意为“使它早早地多结果实”。"
+        }
+      ],
+      [
+        {
+          category: "词类活用",
+          label: "名词作动词",
+          quote: "爪其肤",
+          explanation: "“爪”本是名词（指甲），这里带宾语“其肤”，用作动词，翻译为“用指甲掐破树皮”。"
+        },
+        {
+          category: "词类活用",
+          label: "名词作状语",
+          quote: "旦视而暮抚",
+          explanation: "“旦”“暮”用在动词前作状语，表示“在早上”“在晚上”，翻译为“早上去看、晚上去摸”。"
+        },
+        {
+          category: "特殊句式",
+          label: "宾语前置",
+          quote: "故不我若也",
+          explanation: "否定句中代词“我”作动词“若”（比得上）的宾语，前置；正常语序是“不若我也”，翻译为“所以不如我啊”。"
+        }
+      ]
     ]
   },
   "art_xb3_13": {
@@ -52,6 +396,66 @@ export const understanding4: Record<string, ArticleUnderstanding> = {
     paragraphGists: [
       "写夜探石钟山：元丰七年六月，苏轼送长子到湖口，得以考察石钟山；寺僧让小童敲石，声音硿硿，他不信；夜里月明，独与长子乘小船到绝壁下，听水石相激，发出钟鼓一样的声音。",
       "提出核心疑问并说明写作缘由：凡事不亲眼见、亲耳听，就凭猜测断定有还是没有，这样行吗？叹郦道元记载太简略，笑李渤结论太浅陋，所以把这次探访记下来。"
+    ],
+    paragraphNotes: [
+      [
+        {
+          category: "词类活用",
+          label: "名词作状语",
+          quote: "大石侧立千尺",
+          explanation: "“侧”用在动词“立”前作状语，意为“从旁边、倾斜地”，翻译为“巨大的岩石在旁边高耸千尺”。"
+        },
+        {
+          category: "特殊句式",
+          label: "状语后置",
+          quote: "大声发于水上",
+          explanation: "介词短语“于水上”后置，正常语序是“大声于水上发”，翻译为“巨大的声音从水面上发出来”。"
+        },
+        {
+          category: "古今异义",
+          label: "古今词义变化",
+          quote: "空中而多窍",
+          explanation: "“空中”古义指“中间是空的”（两个词：空、中），今义指天空中。"
+        },
+        {
+          category: "特殊句式",
+          label: "宾语前置",
+          quote: "古之人不余欺也",
+          explanation: "否定句中代词“余”作动词“欺”的宾语，前置；正常语序是“不欺余也”，翻译为“古代的人没有欺骗我啊”。"
+        },
+        {
+          category: "文化常识",
+          label: "古代礼乐",
+          quote: "周景王之无射",
+          explanation: "“无射”是古代十二律之一，也是周景王所铸大钟的钟名；后文的“歌钟”指古代演奏歌唱时伴奏用的编钟。"
+        }
+      ],
+      [
+        {
+          category: "词类活用",
+          label: "名词作状语",
+          quote: "事不目见耳闻",
+          explanation: "“目”“耳”用在动词“见”“闻”前作状语，表示“用眼睛”“用耳朵”，翻译为“不亲眼看到、不亲耳听到”。"
+        },
+        {
+          category: "词类活用",
+          label: "名词作状语",
+          quote: "夜泊绝壁之下",
+          explanation: "“夜”用在动词“泊”前作状语，表示“在夜里”，翻译为“在夜里把船停在绝壁下面”。"
+        },
+        {
+          category: "古今异义",
+          label: "古今词义变化",
+          quote: "自以为得其实",
+          explanation: "“其实”古义指“事情的真相”（其：代指石钟山得名的原因；实：真实情况），今义多作转折副词。"
+        },
+        {
+          category: "特殊句式",
+          label: "宾语前置",
+          quote: "余是以记之",
+          explanation: "“是以”即“以是”（因此），介词“以”的宾语“是”前置，翻译为“我因此把这件事记下来”。"
+        }
+      ]
     ]
   },
   "art_xb3_recite_01": {
@@ -59,6 +463,30 @@ export const understanding4: Record<string, ArticleUnderstanding> = {
     paragraphGists: [
       "用水泻平地、各奔四方起兴，说人生各有命，劝自己别整天行也叹、坐也愁。",
       "写借酒自宽也压不住，心不是木石怎会没有感觉，可到头来只能吞声忍泪、徘徊着不敢说。"
+    ],
+    paragraphNotes: [
+      [
+        {
+          category: "词类活用",
+          label: "名词作状语",
+          quote: "各自东西南北流",
+          explanation: "“东西南北”四个方位名词用在动词“流”前作状语，表示“向东、向西、向南、向北”。"
+        }
+      ],
+      [
+        {
+          category: "特殊句式",
+          label: "宾语前置",
+          quote: "酌酒以自宽",
+          explanation: "代词“自”作动词“宽”的宾语，前置，“自宽”即“宽自”，翻译为“倒酒来宽慰自己”。"
+        },
+        {
+          category: "文化常识",
+          label: "乐府诗题",
+          quote: "歌路难",
+          explanation: "“路难”即乐府旧题《行路难》，本为汉代歌谣，多抒写世路艰难和离别悲伤。"
+        }
+      ]
     ]
   },
   "art_xb3_recite_02": {
@@ -66,6 +494,24 @@ export const understanding4: Record<string, ArticleUnderstanding> = {
     paragraphGists: [
       "写客人来的情景：花径从没为客人扫过，今天头一回扫；柴门也是头一回为客人打开。",
       "写待客的窘迫和热情：离市远没有好菜，家贫只有旧酒，干脆喊隔壁老头隔着篱笆一起干杯。"
+    ],
+    paragraphNotes: [
+      [
+        {
+          category: "古今异义",
+          label: "古今词义变化",
+          quote: "不曾缘客扫",
+          explanation: "“缘”这里作介词，意为“因为”，不同于今天常用的“缘分、沿着”。"
+        }
+      ],
+      [
+        {
+          category: "古今异义",
+          label: "古今词义变化",
+          quote: "隔篱呼取尽余杯",
+          explanation: "“取”在唐诗口语里常用作动词词尾，相当于“来”“着”，没有实际拿取的意思，“呼取”即“喊过来”。"
+        }
+      ]
     ]
   },
   "art_xb3_recite_03": {
@@ -73,6 +519,29 @@ export const understanding4: Record<string, ArticleUnderstanding> = {
     paragraphGists: [
       "写登阁所见：落木千山、天空高远，一道澄江映着明月，境界开阔。",
       "由景生情：知音已无、琴弦早断，只有美酒可对，于是想乘船吹笛归去，与白鸥为盟。"
+    ],
+    paragraphNotes: [
+      [],
+      [
+        {
+          category: "文化常识",
+          label: "典故",
+          quote: "朱弦已为佳人绝",
+          explanation: "化用伯牙绝弦谢知音的典故，“朱弦”指琴，“佳人”这里指知音，叹息知音不在。"
+        },
+        {
+          category: "文化常识",
+          label: "典故",
+          quote: "青眼",
+          explanation: "用阮籍能作“青白眼”的典故，看重喜爱的人用正眼（青眼）看，这里说姑且对着美酒露出喜悦神色。"
+        },
+        {
+          category: "文化常识",
+          label: "典故",
+          quote: "白鸥盟",
+          explanation: "典出《列子》海翁与鸥鸟相亲的故事，后用“与白鸥盟”比喻远离官场、归隐江湖。"
+        }
+      ]
     ]
   },
   "art_xb3_recite_04": {
@@ -80,6 +549,24 @@ export const understanding4: Record<string, ArticleUnderstanding> = {
     paragraphGists: [
       "先发牢骚：这些年世态人情淡得像一层纱，不知谁让自己骑马客居京城。",
       "写客中闲居：听一夜春雨，清早巷子里卖杏花；短纸上随意写字，晴窗下分茶消磨时光。"
+    ],
+    paragraphNotes: [
+      [
+        {
+          category: "词类活用",
+          label: "名词作动词",
+          quote: "客京华",
+          explanation: "“客”本是名词（客人），这里带宾语“京华”，用作动词“客居、旅居”，翻译为“客居在京城”。"
+        }
+      ],
+      [
+        {
+          category: "文化常识",
+          label: "宋代茶俗",
+          quote: "戏分茶",
+          explanation: "“分茶”是宋代一种茶艺游戏，用茶匙搅动茶汤，使茶面泛起的细沫（“细乳”）变出花鸟虫鱼等图案。"
+        }
+      ]
     ]
   },
   "art_xx_01": {
@@ -87,30 +574,118 @@ export const understanding4: Record<string, ArticleUnderstanding> = {
     paragraphGists: [
       "写杨贵妃初入宫时的惊艳：回眸一笑百媚横生，六宫粉黛全都失了颜色。",
       "写两人的誓言和结局：愿作比翼鸟、连理枝，天长地久也有尽头，这份遗憾却绵绵不绝。"
+    ],
+    paragraphNotes: [
+      [
+        {
+          category: "文化常识",
+          label: "宫廷称谓",
+          quote: "六宫粉黛",
+          explanation: "“六宫”指皇后及众妃嫔居住的宫殿，“粉黛”本是女子化妆用的白粉和画眉的青黛，这里借代宫中美女。"
+        },
+        {
+          category: "古今异义",
+          label: "古今词义变化",
+          quote: "无颜色",
+          explanation: "“颜色”古义指容貌、姿色，今义指色彩；全句说她一笑之下，宫里其他美人都显得黯淡无光。"
+        }
+      ],
+      [
+        {
+          category: "古今异义",
+          label: "古今词义变化",
+          quote: "此恨绵绵无绝期",
+          explanation: "“恨”在古汉语里多指遗憾、悔恨，不一定是仇恨；这里指生离死别的遗憾没完没了。"
+        }
+      ]
     ]
   },
   "art_xx_02": {
     gist: "屈原写湘夫人降临北渚，主人公望眼欲穿却始终见不到人，眼前只有秋风、水波和飘落的树叶。他采了香草想送出去，又不敢开口，远望流水，一腔惆怅无处安放。",
     paragraphGists: [
       "全段写等湘夫人而不至：她降临北渚，望而不见；秋风袅袅、洞庭波起、木叶飘落，采了芷兰想送又不敢说，望着流水愁思难平。"
+    ],
+    paragraphNotes: [
+      [
+        {
+          category: "词类活用",
+          label: "名词作动词",
+          quote: "洞庭波兮木叶下",
+          explanation: "“波”本是名词（波浪），这里用作动词“泛起波浪”，翻译为“洞庭湖泛起波浪，树叶纷纷飘落”。"
+        },
+        {
+          category: "文化常识",
+          label: "楚辞香草与称谓",
+          quote: "思公子",
+          explanation: "“公子”在《湘夫人》中指代湘夫人（湘水女神），古代贵族男女都可尊称为公子；前句“芷”“兰”是楚辞常用的香草意象，用来寄托思慕。"
+        }
+      ]
     ]
   },
   "art_xx_03": {
     gist: "阮籍写自己半夜睡不着，起来弹琴，月光透过薄帐照进来，冷风吹动衣襟。野外孤雁哀鸣、林中飞鸟乱叫，他走来走去什么也没看见，只剩下说不出的忧伤。",
     paragraphGists: [
       "全篇写夜不能寐：起来弹琴，月光透帐、清风吹襟，孤鸿在野外号叫、飞鸟在北林鸣叫，徘徊四顾只见忧思伤心。"
+    ],
+    paragraphNotes: [
+      [
+        {
+          category: "古今异义",
+          label: "古今词义变化",
+          quote: "薄帷鉴明月",
+          explanation: "“鉴”古义是“照、映照”，今义多指镜子或借鉴；这里写明月的光辉照进薄薄的帐帘。"
+        },
+        {
+          category: "特殊句式",
+          label: "宾语前置",
+          quote: "徘徊将何见",
+          explanation: "疑问代词“何”作动词“见”的宾语，前置；正常语序是“将见何”，翻译为“来回走动又能看见什么呢”。"
+        }
+      ]
     ]
   },
   "art_xx_04": {
     gist: "陶渊明写日落月出、夜风入户，枕席发冷，睡不着才觉出夜有多长。想说话没人应，只能举杯对着自己的影子喝，感叹日月催人老、壮志却施展不出来，一整夜都静不下来。",
     paragraphGists: [
       "全篇由夜写到心：日落月升、风入房门、枕席生冷，才知道时节变了、夜长难熬；无人可语，只能举杯劝影，叹日月催人、壮志难伸，到天亮都不能平静。"
+    ],
+    paragraphNotes: [
+      [
+        {
+          category: "特殊句式",
+          label: "被动句",
+          quote: "有志不获骋",
+          explanation: "“获”意为得以、能够，“不获骋”带有被动意味（不被任用施展），翻译为“有抱负却得不到施展”。"
+        },
+        {
+          category: "古今异义",
+          label: "古今词义变化",
+          quote: "终晓不能静",
+          explanation: "“终晓”指直到天亮（“晓”为天亮），今义少用此组合；全句说直到天亮心里也平静不下来。"
+        }
+      ]
     ]
   },
   "art_xx_05": {
     gist: "李白先写越王勾践灭吴归来、战士衣锦还乡、宫女如花满殿的盛况，末句一转，说如今只剩鹧鸪在飞。前后一对比，盛衰无常的感慨就出来了。",
     paragraphGists: [
       "前两句写越王破吴、义士衣锦还乡、宫女满殿的热闹，最后一句陡然一转只剩鹧鸪飞，盛衰之别全落在这句上。"
+    ],
+    paragraphNotes: [
+      [
+        {
+          category: "词类活用",
+          label: "名词作动词",
+          quote: "尽锦衣",
+          explanation: "“锦衣”本是名词（华丽的衣服），这里用作动词“穿着华丽的衣服”，翻译为“全都穿着锦绣衣服荣耀还乡”。"
+        },
+        {
+          category: "文化常识",
+          label: "历史典故",
+          quote: "越王勾践破吴归",
+          explanation: "春秋末期越王勾践卧薪尝胆，最终灭掉吴国称霸；李白站在当年吴越旧地，借历史盛衰写今昔之感。"
+        }
+      ]
     ]
   },
   "art_xx_06": {
@@ -118,12 +693,45 @@ export const understanding4: Record<string, ArticleUnderstanding> = {
     paragraphGists: [
       "写秋日独处：荷花残了、竹席透凉，独自上船，盼锦书不来，只见雁群飞回、月光满楼。",
       "写相思难解：花自飘零水自流，一种相思分在两处，这情刚从眉间下去又涌上心头。"
+    ],
+    paragraphNotes: [
+      [
+        {
+          category: "文化常识",
+          label: "典故",
+          quote: "锦书",
+          explanation: "典出前秦苏蕙织锦回文寄给丈夫窦韬的故事，后用“锦书”美称书信（多指妻寄夫或亲友间的家书）。"
+        },
+        {
+          category: "文化常识",
+          label: "意象",
+          quote: "雁字回时",
+          explanation: "古代有“鸿雁传书”之说，大雁南飞常排成“一”字或“人”字，词人看到雁群飞回，自然联想到盼望丈夫来信。"
+        }
+      ],
+      []
     ]
   },
   "art_xx_07": {
     gist: "黄遵宪写离愁像车轮一样转个不停，没想到这一别再见面就是万里之遥，被秋夜隔在两头。接着写火轮车船快如闪电，千重山转眼就过——把近代交通工具写进别情，是这首诗的新鲜处。",
     paragraphGists: [
       "全篇写离别之苦：愁肠如轮转个不停，一别万里被秋夜隔开；末两句写火轮飞驰、千山瞬息而过，把新式交通带进了别情。"
+    ],
+    paragraphNotes: [
+      [
+        {
+          category: "古今异义",
+          label: "古今词义变化",
+          quote: "何意万里行",
+          explanation: "“何意”古义指“哪里料到、谁能想到”，今义多问“什么意思”。"
+        },
+        {
+          category: "古今异义",
+          label: "古今词义变化",
+          quote: "坐使秋夕隔",
+          explanation: "“坐”这里作副词，意为“平白地、无故地，因而”，不是坐下的意思；全句说没想到这一别万里，平白把人隔在秋夜两头。"
+        }
+      ]
     ]
   },
   "art_xx_08": {
@@ -131,12 +739,51 @@ export const understanding4: Record<string, ArticleUnderstanding> = {
     paragraphGists: [
       "写黄昏景象：山寺钟鸣、天色将晚，渔梁渡口争着渡河一片喧闹，众人顺岸往江村去，诗人独自乘舟回鹿门。",
       "写归途与归宿：月光照开烟树，到了庞公隐居处，岩扉松径长久寂寥，只有幽人自来自去。"
+    ],
+    paragraphNotes: [
+      [],
+      [
+        {
+          category: "古今异义",
+          label: "古今词义变化",
+          quote: "惟有幽人自来去",
+          explanation: "“幽人”古义指隐居的人（诗中既是庞德公的写照，也是诗人自指），今义少用；这里写出山中清静无人的归隐生活。"
+        }
+      ]
     ]
   },
   "art_xx_09": {
     gist: "杜甫说早就听说洞庭湖，今天才登上岳阳楼，看到湖水分开吴楚、天地日夜在湖上浮动。可亲朋一点音信也没有，自己年老多病只有一条小船，北方还在打仗，靠着栏杆眼泪就流下来了。",
     paragraphGists: [
       "全诗写登楼所见所感：早闻洞庭、今上岳阳，湖水分吴楚、天地日夜浮动；再由景转到身世，亲朋无信、老病孤舟，念及北方战事，凭栏流泪。"
+    ],
+    paragraphNotes: [
+      [
+        {
+          category: "文化常识",
+          label: "地理分界",
+          quote: "吴楚东南坼",
+          explanation: "“吴”“楚”指春秋战国时的吴国和楚国旧地（洞庭湖在古楚地，东接吴地），这里用来形容洞庭湖把东南广阔地域分隔开来。"
+        },
+        {
+          category: "古今异义",
+          label: "古今词义变化",
+          quote: "亲朋无一字",
+          explanation: "“一字”指一封信（连一个字的消息也没有），强调音信全无。"
+        },
+        {
+          category: "文化常识",
+          label: "借代指称",
+          quote: "戎马关山北",
+          explanation: "“戎马”本指战马，这里借代战事；“关山北”指长安以北（吐蕃侵扰边境一带），写出诗人老病中仍牵挂国事。"
+        },
+        {
+          category: "古今异义",
+          label: "古今词义变化",
+          quote: "涕泗流",
+          explanation: "“涕”古义指眼泪（今义指鼻涕），“泗”指鼻涕；“涕泗流”形容痛哭流涕。"
+        }
+      ]
     ]
   }
 };
@@ -154,13 +801,35 @@ export const phonetics4: Record<string, PhoneticsEntry[]> = {
     { word: "红药", pinyin: "hóng yào", meaning: "红色的芍药花" }
   ],
   "art_xb3_08": [
-    { word: "闵凶", pinyin: "mǐn xiōng", meaning: "忧愁凶丧，指不幸的事；闵通“悯”", isTongjia: true },
+    {
+      word: "闵凶",
+      pinyin: "mǐn xiōng",
+      meaning: "忧愁凶丧，指不幸的事；闵通“悯”",
+      isTongjia: true,
+      tongjiaDetail: {
+        benzi: "悯",
+        originalMeaning: "吊唁、忧患",
+        contextMeaning: "同‘悯’，指可忧患的不幸之事（多指丧事）",
+        exampleQuote: "夙遭闵凶"
+      }
+    },
     { word: "见背", pinyin: "jiàn bèi", meaning: "弃我而去，指父亲去世" },
     { word: "终鲜", pinyin: "zhōng xiǎn", meaning: "鲜：少，指兄弟很少" },
     { word: "祚薄", pinyin: "zuò bó", meaning: "福分浅薄" },
     { word: "期功", pinyin: "jī gōng", meaning: "期：服丧一年；功：服丧九月或五月" },
     { word: "茕茕孑立", pinyin: "qióng qióng jié lì", meaning: "孤孤单单一个人站着" },
-    { word: "床蓐", pinyin: "chuáng rù", meaning: "床铺被褥；蓐通“褥”", isTongjia: true },
+    {
+      word: "床蓐",
+      pinyin: "chuáng rù",
+      meaning: "床铺被褥；蓐通“褥”",
+      isTongjia: true,
+      tongjiaDetail: {
+        benzi: "褥",
+        originalMeaning: "陈草、草垫",
+        contextMeaning: "同‘褥’，指床上的垫褥",
+        exampleQuote: "常在床蓐"
+      }
+    },
     { word: "陨首", pinyin: "yǔn shǒu", meaning: "头颅落地，指舍命报效" },
     { word: "结草", pinyin: "jié cǎo", meaning: "死后报恩的典故" },
     { word: "乌鸟私情", pinyin: "wū niǎo sī qíng", meaning: "乌鸦反哺之情，指奉养长辈的孝心" }
@@ -179,7 +848,30 @@ export const phonetics4: Record<string, PhoneticsEntry[]> = {
     { word: "会稽", pinyin: "kuài jī", meaning: "郡名，今浙江绍兴一带" },
     { word: "修禊", pinyin: "xiū xì", meaning: "三月上巳到水边洗濯、祛除不祥" },
     { word: "流觞曲水", pinyin: "liú shāng qū shuǐ", meaning: "酒杯顺曲水漂流，停在谁面前谁饮酒" },
-    { word: "趣舍", pinyin: "qū shě", meaning: "取舍、趋向；趣通“趋”", isTongjia: true },
+    {
+      word: "悟言",
+      pinyin: "wù yán",
+      meaning: "面对面交谈；悟通“晤”",
+      isTongjia: true,
+      tongjiaDetail: {
+        benzi: "晤",
+        originalMeaning: "睡醒、明白",
+        contextMeaning: "同‘晤’，指面对面地交谈",
+        exampleQuote: "悟言一室之内"
+      }
+    },
+    {
+      word: "趣舍",
+      pinyin: "qū shě",
+      meaning: "取舍、趋向；趣通“趋”",
+      isTongjia: true,
+      tongjiaDetail: {
+        benzi: "趋",
+        originalMeaning: "意趣、兴致",
+        contextMeaning: "同‘趋’，指趋向、取向（‘趣舍’即取舍）",
+        exampleQuote: "虽趣舍万殊"
+      }
+    },
     { word: "彭殇", pinyin: "péng shāng", meaning: "彭祖与未成年而死的人" },
     { word: "嗟悼", pinyin: "jiē dào", meaning: "叹息哀伤" }
   ],
@@ -208,7 +900,18 @@ export const phonetics4: Record<string, PhoneticsEntry[]> = {
     { word: "磔磔", pinyin: "zhé zhé", meaning: "鸟受惊飞起时的叫声" },
     { word: "罅", pinyin: "xià", meaning: "裂缝" },
     { word: "窾坎镗鞳", pinyin: "kuǎn kǎn tāng tà", meaning: "击物发出的钟鼓声" },
-    { word: "无射", pinyin: "wú yì", meaning: "周景王的钟名；射在此读 yì", isTongjia: true }
+    {
+      word: "无射",
+      pinyin: "wú yì",
+      meaning: "周景王的钟名；射在此读 yì",
+      isTongjia: true,
+      tongjiaDetail: {
+        benzi: "斁",
+        originalMeaning: "用弓箭发射",
+        contextMeaning: "古音读 yì，通‘斁’（厌倦）；‘无射’即无厌，周景王所铸的大钟名",
+        exampleQuote: "周景王之无射也"
+      }
+    }
   ],
   "art_xb3_recite_01": [
     { word: "泻水", pinyin: "xiè shuǐ", meaning: "把水倒出来" },
@@ -261,7 +964,18 @@ export const phonetics4: Record<string, PhoneticsEntry[]> = {
     { word: "夕张", pinyin: "xī zhāng", meaning: "傍晚陈设帷帐；张：张设" },
     { word: "罾", pinyin: "zēng", meaning: "用竹木做成的渔网" },
     { word: "芷", pinyin: "zhǐ", meaning: "香草，白芷" },
-    { word: "荒忽", pinyin: "huǎng hū", meaning: "心神不定、模糊不清；通“恍惚”", isTongjia: true },
+    {
+      word: "荒忽",
+      pinyin: "huǎng hū",
+      meaning: "心神不定、模糊不清；通“恍惚”",
+      isTongjia: true,
+      tongjiaDetail: {
+        benzi: "恍惚",
+        originalMeaning: "荒凉疏忽",
+        contextMeaning: "同‘恍惚’，指心神不定、远望模糊不清的样子",
+        exampleQuote: "荒忽兮远望"
+      }
+    },
     { word: "潺湲", pinyin: "chán yuán", meaning: "水缓缓流动的样子" }
   ],
   "art_xx_03": [
@@ -274,7 +988,18 @@ export const phonetics4: Record<string, PhoneticsEntry[]> = {
   "art_xx_04": [
     { word: "西阿", pinyin: "xī ē", meaning: "西边的山坳；阿在此读 ē" },
     { word: "素月", pinyin: "sù yuè", meaning: "皎洁的月亮" },
-    { word: "景", pinyin: "jǐng", meaning: "同“影”，指月光；通“影”", isTongjia: true },
+    {
+      word: "景",
+      pinyin: "jǐng",
+      meaning: "同“影”，指月光；通“影”",
+      isTongjia: true,
+      tongjiaDetail: {
+        benzi: "影",
+        originalMeaning: "日光、风景",
+        contextMeaning: "同‘影’，指月光照出的影子（一说指月光）",
+        exampleQuote: "荡荡空中景"
+      }
+    },
     { word: "夕永", pinyin: "xī yǒng", meaning: "夜漫长" },
     { word: "和", pinyin: "hè", meaning: "应和、回应；此读 hè" },
     { word: "骋", pinyin: "chěng", meaning: "施展、放开" },

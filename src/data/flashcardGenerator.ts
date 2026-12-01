@@ -1,7 +1,7 @@
 import { Article } from "./curriculumData";
 import { getCachedArticleUnderstanding } from "./articleUnderstanding";
 import { getCachedArticlePhonetics } from "./articlePhonetics";
-import { PhoneticsEntry } from "./learningContentTypes";
+import { PhoneticsEntry, ClassicalNote } from "./learningContentTypes";
 
 export interface Flashcard {
   id: string;
@@ -60,6 +60,30 @@ export function matchAnnotationsForText(
     }
   }
   return matched.length > 0 ? matched.join("\n") : null;
+}
+
+const PUNCT_STRIP_RE = /[，。？！；：、“”‘’"'《》\s]/g;
+
+/**
+ * Match paragraph classical notes whose quote appears in the target verse/clause.
+ */
+export function matchClassicalNotesForText(
+  notes: readonly ClassicalNote[] | undefined,
+  text: string,
+  limit = 4
+): ClassicalNote[] {
+  if (!notes || notes.length === 0 || !text) return [];
+  const cleanText = text.replace(PUNCT_STRIP_RE, "");
+  if (!cleanText) return [];
+  const matched: ClassicalNote[] = [];
+  for (const note of notes) {
+    const cleanQuote = note.quote.replace(PUNCT_STRIP_RE, "");
+    if (cleanQuote.length >= 2 && cleanText.includes(cleanQuote)) {
+      matched.push(note);
+      if (matched.length >= limit) break;
+    }
+  }
+  return matched;
 }
 
 const END_PUNCTS = new Set(["。", "！", "？", "；"]);

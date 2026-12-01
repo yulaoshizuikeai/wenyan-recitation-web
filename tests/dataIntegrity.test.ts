@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { ALL_ARTICLES, ARTICLE_MAP, MODULES, type Article } from "../src/data/curriculumData";
 import { CORE_GOLDEN_VERSES } from "../src/data/goldenVersesData";
 import { GAOKAO_SCENARIO_QUESTIONS } from "../src/data/scenarioData";
-import { generateFlashcardsForArticle } from "../src/data/flashcardGenerator";
+import { generateFlashcardsForArticle, matchClassicalNotesForText } from "../src/data/flashcardGenerator";
 import { getArticlesForDeck } from "../src/data/ankiDecks";
 import { normalizeClassicalText } from "../src/domain/fsrs/rescueQueue";
 import {
@@ -305,5 +305,67 @@ describe("Data Integrity & Coverage Verification", () => {
     const gaokaoHits = filterArticlesMulti(ARTICLE_INDEX, { searchQuery: "高考72篇" });
     expect(gaokaoHits.length).toBeGreaterThan(0);
     expect(gaokaoHits.every(a => a.isGaoKao72)).toBe(true);
+  });
+
+  it("verifies all 100 articles have aligned paragraphNotes with exact quote substrings", async () => {
+    const allUnderstanding = await loadAllArticleUnderstanding();
+    const errors: string[] = [];
+
+    for (const article of ALL_ARTICLES) {
+      const u = allUnderstanding[article.id];
+      if (!u || !Array.isArray(u.paragraphNotes)) {
+        errors.push(`${article.id}: missing paragraphNotes`);
+        continue;
+      }
+      if (u.paragraphNotes.length !== article.paragraphs.length) {
+        errors.push(`${article.id}: paragraphNotes.length=${u.paragraphNotes.length} !== paragraphs.length=${article.paragraphs.length}`);
+        continue;
+      }
+      u.paragraphNotes.forEach((notes, pIdx) => {
+        const para = article.paragraphs[pIdx];
+        for (const n of notes) {
+          if (!para.includes(n.quote)) {
+            errors.push(`${article.id} p${pIdx}: quote "${n.quote}" not found in paragraph`);
+          }
+          if (!n.explanation || !n.label) {
+            errors.push(`${article.id} p${pIdx}: empty label or explanation`);
+          }
+        }
+      });
+    }
+
+    expect(errors).toEqual([]);
+  });
+
+  it("verifies all isTongjia phonetics entries have complete tongjiaDetail", async () => {
+    const allPhonetics = await loadAllArticlePhonetics();
+    const incomplete: string[] = [];
+
+    for (const article of ALL_ARTICLES) {
+      const list = allPhonetics[article.id] ?? [];
+      for (const entry of list) {
+        if (entry.isTongjia) {
+          const d = entry.tongjiaDetail;
+          if (!d || !d.benzi.trim() || !d.originalMeaning.trim() || !d.contextMeaning.trim()) {
+            incomplete.push(`${article.id}: ${entry.word}`);
+          }
+        }
+      }
+    }
+
+    expect(incomplete).toEqual([]);
+  });
+
+  it("matches classical notes against card verse context ignoring punctuation", () => {
+    const notes = [
+      {
+        category: "词类活用" as const,
+        label: "意动用法",
+        quote: "耻学于师",
+        explanation: "耻：以……为耻，意动用法。"
+      }
+    ];
+    expect(matchClassicalNotesForText(notes, "位卑则足羞，官盛则近谀。嗟乎！师道之不传也久矣！")).toEqual([]);
+    expect(matchClassicalNotesForText(notes, "今之众人，其下圣人也亦远矣，而耻学于师。")).toHaveLength(1);
   });
 });
