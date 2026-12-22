@@ -72,6 +72,21 @@ export const CramReferenceList: React.FC<CramReferenceListProps> = ({
                         72篇
                       </span>
                     )}
+                    {item.examFrequency === "must" && (
+                      <span className="px-1.5 py-0.5 rounded bg-red-600 text-white font-semibold text-[10px]">
+                        超高频
+                      </span>
+                    )}
+                    {item.examFrequency === "high" && (
+                      <span className="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 font-semibold text-[10px]">
+                        高频
+                      </span>
+                    )}
+                    {item.examSource && (
+                      <span className="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 text-[10px]">
+                        {item.examSource}
+                      </span>
+                    )}
                   </div>
 
                   {/* Scenario Clue */}

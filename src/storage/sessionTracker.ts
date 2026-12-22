@@ -29,8 +29,10 @@ export interface SessionExtra {
   totalCards?: number;
   goldenVerseIndex?: number;
   activeModule?: string;
+  onlyMustFreq?: boolean;
   viewStyle?: "card" | "list";
   scenarioQuestionIndex?: number;
+  scenarioModule?: string;
   scrollTop?: number;
   [key: string]: any;
 }

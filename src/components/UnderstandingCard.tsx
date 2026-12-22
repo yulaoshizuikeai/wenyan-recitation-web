@@ -9,6 +9,7 @@ import {
 } from "../data/articleUnderstanding";
 import type { ArticleUnderstanding, ClassicalNoteCategory } from "../data/learningContentTypes";
 import { useRegisterModalOpen } from "../state/StudyAppContext";
+import { ArticleExamGuideSection } from "./ArticleExamGuideSection";
 
 const NOTE_CATEGORY_STYLES: Record<ClassicalNoteCategory, string> = {
   "词类活用": "bg-sky-100 dark:bg-sky-900/40 text-sky-800 dark:text-sky-300 border-sky-200/70 dark:border-sky-800/50",
@@ -238,6 +239,12 @@ export const UnderstandingCard: React.FC<UnderstandingCardProps> = ({
                   })}
                 </ul>
               </section>
+
+              <ArticleExamGuideSection
+                articleId={article.id}
+                onNavigateAway={onClose}
+                compact
+              />
             </>
           )}
         </div>

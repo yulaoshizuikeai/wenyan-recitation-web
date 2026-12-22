@@ -36,6 +36,8 @@ import { NavView } from "../components/Navbar";
 import { useLastSession, LastSessionState, saveLastSession, SessionExtra } from "../storage/sessionTracker";
 import { PickUpCard } from "../components/PickUpCard";
 import { UnderstandingCard } from "../components/UnderstandingCard";
+import { ArticleExamGuideSection } from "../components/ArticleExamGuideSection";
+import { XB2_GUIDE_MAP } from "../data/xb2StudyGuide";
 import { getRecommendedMode } from "../domain/recommend/modeRecommender";
 import { useOptionalStudyApp, useRegisterModalOpen } from "../state/StudyAppContext";
 
@@ -856,12 +858,23 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
                 )}
               </div>
 
-              {readingArticle.translation && (
-                <div className="p-4 rounded-xl bg-zinc-50/50 dark:bg-zinc-800/20 border border-zinc-100 dark:border-zinc-800/40 text-xs text-zinc-600 dark:text-zinc-400 space-y-1">
-                  <div className="font-semibold text-zinc-700 dark:text-zinc-300 font-sans">【白话译文】</div>
-                  <p className="leading-relaxed font-classical">{readingArticle.translation}</p>
-                </div>
-              )}
+              {(() => {
+                const displayTranslation = XB2_GUIDE_MAP[readingArticle.id]?.fullTranslation ?? readingArticle.translation;
+                if (!displayTranslation) return null;
+                return (
+                  <div className="p-4 rounded-xl bg-zinc-50/50 dark:bg-zinc-800/20 border border-zinc-100 dark:border-zinc-800/40 text-xs text-zinc-600 dark:text-zinc-400 space-y-1">
+                    <div className="font-semibold text-zinc-700 dark:text-zinc-300 font-sans">
+                      {XB2_GUIDE_MAP[readingArticle.id]?.fullTranslation ? "【白话译文 · 已补全】" : "【白话译文】"}
+                    </div>
+                    <p className="leading-relaxed font-classical">{displayTranslation}</p>
+                  </div>
+                );
+              })()}
+
+              <ArticleExamGuideSection
+                articleId={readingArticle.id}
+                onNavigateAway={closeReadingModal}
+              />
             </div>
 
             <div className="pt-3 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-end gap-2">

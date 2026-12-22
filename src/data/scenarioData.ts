@@ -8,6 +8,10 @@ export interface GaoKaoScenarioQuestion {
   answer: string;
   keyPoints: string[];
   explanation: string;
+  /** 真题出处或模拟考频来源 */
+  source?: string;
+  /** 考频等级 */
+  frequency?: "超高频" | "高频" | "常考";
 }
 
 export const GAOKAO_SCENARIO_QUESTIONS: GaoKaoScenarioQuestion[] = [
@@ -538,6 +542,8 @@ export const GAOKAO_SCENARIO_QUESTIONS: GaoKaoScenarioQuestion[] = [
     "articleId": "art_xb2_recite_03",
     "articleTitle": "锦瑟",
     "author": "李商隐",
+    "source": "高考/模拟超高频",
+    "frequency": "超高频",
     "prompt": "李商隐在《锦瑟》中巧妙融合庄周化蝶与望帝啼鹃两个神话典故，寄托迷茫执着深情的诗句是：",
     "answer": "庄生晓梦迷蝴蝶，望帝春心托杜鹃。",
     "keyPoints": [
@@ -551,6 +557,8 @@ export const GAOKAO_SCENARIO_QUESTIONS: GaoKaoScenarioQuestion[] = [
     "articleId": "art_xb2_recite_03",
     "articleTitle": "锦瑟",
     "author": "李商隐",
+    "source": "高考/模拟超高频",
+    "frequency": "超高频",
     "prompt": "李商隐在《锦瑟》颈联中运用通感与典故，营造出明月清冷、日暖生烟迷离优美意境的名句是：",
     "answer": "沧海月明珠有泪，蓝田日暖玉生烟。",
     "keyPoints": [
@@ -760,6 +768,8 @@ export const GAOKAO_SCENARIO_QUESTIONS: GaoKaoScenarioQuestion[] = [
     "articleId": "art_xb2_03",
     "articleTitle": "过秦论(上篇)",
     "author": "贾谊",
+    "source": "多省市真题/模拟超高频",
+    "frequency": "超高频",
     "prompt": "贾谊《过秦论》结尾点明强秦迅速覆灭根本原因的主旨句是：",
     "answer": "仁义不施而攻守之势异也。",
     "keyPoints": [
@@ -772,6 +782,8 @@ export const GAOKAO_SCENARIO_QUESTIONS: GaoKaoScenarioQuestion[] = [
     "articleId": "art_xb2_04",
     "articleTitle": "五代史伶官传序",
     "author": "欧阳修",
+    "source": "高考/模拟超高频",
+    "frequency": "超高频",
     "prompt": "欧阳修《五代史伶官传序》末尾警示世人祸患常积于微末、智勇之人往往困于所沉溺之物的名句是：",
     "answer": "夫祸患常积于忽微，而智勇多困于所溺，岂独伶人也哉！",
     "keyPoints": [
@@ -779,5 +791,521 @@ export const GAOKAO_SCENARIO_QUESTIONS: GaoKaoScenarioQuestion[] = [
       "困于所溺 (溺：沉溺)"
     ],
     "explanation": "常考前两句或整句，注意“夫”“而”“也哉”等虚词。"
+  },
+  // ==================== 选必中专项真题与模拟高频汇总 ====================
+  {
+    "id": "gk_quyuan_01",
+    "articleId": "art_xb2_01",
+    "articleTitle": "屈原列传(节选)",
+    "author": "司马迁",
+    "source": "2024·新课标Ⅰ卷真题",
+    "frequency": "超高频",
+    "prompt": "作文课上，老师引用《屈原列传》中两句话，引导学生描写寻常事物以表达宏大意旨、列举浅近事例来传达深远意蕴，这两句是：",
+    "answer": "其称文小而其指极大，举类迩而见义远。",
+    "keyPoints": [
+      "指 (通“旨”，勿写成“旨”)",
+      "迩 (浅近，勿写成“尔”)",
+      "见 (通“现”，显现)"
+    ],
+    "explanation": "2024 年新课标Ⅰ卷原题，直接考查《离骚》微言大义的写法特点，两个通假字“指”“见”最容易丢分。"
+  },
+  {
+    "id": "gk_quyuan_02",
+    "articleId": "art_xb2_01",
+    "articleTitle": "屈原列传(节选)",
+    "author": "司马迁",
+    "source": "省市模拟高频",
+    "frequency": "高频",
+    "prompt": "《屈原列传》中，司马迁用两个被动句直指屈原诚信却遭怀疑、忠心反被诽谤的冤屈遭遇是：",
+    "answer": "信而见疑，忠而被谤，能无怨乎？",
+    "keyPoints": [
+      "信而见疑 (见表被动，勿写“现”)",
+      "忠而被谤 (谤为言字旁)"
+    ],
+    "explanation": "重点掌握“见……”“被……”两个被动标记词，常只截取前两句“信而见疑，忠而被谤”。"
+  },
+  {
+    "id": "gk_quyuan_03",
+    "articleId": "art_xb2_01",
+    "articleTitle": "屈原列传(节选)",
+    "author": "司马迁",
+    "source": "省市模拟高频",
+    "frequency": "超高频",
+    "prompt": "司马迁在《屈原列传》中借动物脱壳作比，写出屈原远离污浊世俗、洁身自好不受尘垢污染的句子是：",
+    "answer": "自疏濯淖污泥之中，蝉蜕于浊秽，以浮游尘埃之外，不获世之滋垢，皭然泥而不滓者也。",
+    "keyPoints": [
+      "濯淖 (zhuó nào)",
+      "蝉蜕于浊秽",
+      "皭然 (jiào rán，洁白)",
+      "泥而不滓 (泥通“涅”，染黑)"
+    ],
+    "explanation": "模拟卷高频长句，常拆考“蝉蜕于浊秽”或“不获世之滋垢，皭然泥而不滓者也”。"
+  },
+  {
+    "id": "gk_quyuan_04",
+    "articleId": "art_xb2_01",
+    "articleTitle": "屈原列传(节选)",
+    "author": "司马迁",
+    "source": "省市模拟高频",
+    "frequency": "高频",
+    "prompt": "《屈原列传》开头交代屈原痛心君王听信谗言、邪恶害公、方正不容而发愤创作《离骚》的句子是：",
+    "answer": "屈平疾王听之不聪也，谗谄之蔽明也，邪曲之害公也，方正之不容也，故忧愁幽思而作《离骚》。",
+    "keyPoints": [
+      "不聪 (勿误写为“不明”)",
+      "谗谄 (注意言字旁)"
+    ],
+    "explanation": "开篇“四也”排比交代作《离骚》缘由，注意不要漏写句末《离骚》。"
+  },
+  {
+    "id": "gk_quyuan_05",
+    "articleId": "art_xb2_01",
+    "articleTitle": "屈原列传(节选)",
+    "author": "司马迁",
+    "source": "省市模拟常考",
+    "frequency": "常考",
+    "prompt": "《屈原列传》中论述人陷入困窘就会追念本源、因此劳苦悲痛时总会呼天呼父母的句子是：",
+    "answer": "人穷则反本，故劳苦倦极，未尝不呼天也；疾痛惨怛，未尝不呼父母也。",
+    "keyPoints": [
+      "反本 (反通“返”)",
+      "倦极 (勿写成“卷”)",
+      "惨怛 (cǎn dá)"
+    ],
+    "explanation": "“穷”指走投无路，“反”通“返”，均为文言高频字形考点。"
+  },
+  {
+    "id": "gk_quyuan_06",
+    "articleId": "art_xb2_01",
+    "articleTitle": "屈原列传(节选)",
+    "author": "司马迁",
+    "source": "省市模拟常考",
+    "frequency": "常考",
+    "prompt": "《屈原列传》中评价《诗经》两大部分表达情爱与讽刺都有分寸，进而引出《离骚》兼而有之的句子是：",
+    "answer": "《国风》好色而不淫，《小雅》怨诽而不乱。",
+    "keyPoints": [
+      "不淫",
+      "怨诽 (诽为言字旁)"
+    ],
+    "explanation": "常用于文学评论情境，注意“怨诽”不是“怨菲”。"
+  },
+  {
+    "id": "gk_quyuan_07",
+    "articleId": "art_xb2_01",
+    "articleTitle": "屈原列传(节选)",
+    "author": "司马迁",
+    "source": "省市模拟常考",
+    "frequency": "常考",
+    "prompt": "司马迁在《屈原列传》选段结尾处，盛赞屈原这种高洁志节可以和日月争辉的句子是：",
+    "answer": "推此志也，虽与日月争光可也。",
+    "keyPoints": [
+      "虽与日月争光可也"
+    ],
+    "explanation": "短句压轴，常与“皭然泥而不滓者也”连出。"
+  },
+  {
+    "id": "gk_guoqinlun_02",
+    "articleId": "art_xb2_03",
+    "articleTitle": "过秦论(上篇)",
+    "author": "贾谊",
+    "source": "高考/模拟超高频",
+    "frequency": "超高频",
+    "prompt": "贾谊在《过秦论》中描写蒙恬北击匈奴七百余里后，取得巨大军事震慑效果的句子是：",
+    "answer": "胡人不敢南下而牧马，士不敢弯弓而报怨。",
+    "keyPoints": [
+      "南下而牧马",
+      "报怨 (怨下为心，勿写“愿”)"
+    ],
+    "explanation": "前接“乃使蒙恬北筑长城而守藩篱，却匈奴七百余里”，考场常单出此两句。"
+  },
+  {
+    "id": "gk_guoqinlun_03",
+    "articleId": "art_xb2_03",
+    "articleTitle": "过秦论(上篇)",
+    "author": "贾谊",
+    "source": "省市模拟高频",
+    "frequency": "高频",
+    "prompt": "《过秦论》中写秦始皇凭借华山作城墙、依靠黄河作护城河，占据天险巩固关中防御的句子是：",
+    "answer": "然后践华为城，因河为池，据亿丈之城，临不测之渊，以为固。",
+    "keyPoints": [
+      "践华为城 (教材统一作“践”)",
+      "因河为池"
+    ],
+    "explanation": "常只考前两句“践华为城，因河为池”，注意“因”是凭借，“池”指护城河。"
+  },
+  {
+    "id": "gk_guoqinlun_04",
+    "articleId": "art_xb2_03",
+    "articleTitle": "过秦论(上篇)",
+    "author": "贾谊",
+    "source": "省市模拟高频",
+    "frequency": "高频",
+    "prompt": "贾谊在《过秦论》结尾先概括秦国靠小小地方发展到万乘强国、排列八州使同列诸侯朝拜且长达百余年的句子是：",
+    "answer": "然秦以区区之地，致万乘之势，序八州而朝同列，百有余年矣；",
+    "keyPoints": [
+      "致万乘之势 (乘shèng)",
+      "序八州而朝同列",
+      "百有余年 (有通“又”)"
+    ],
+    "explanation": "“百有余年”的“有”为通假字，极易误写为“又”。"
+  },
+  {
+    "id": "gk_guoqinlun_05",
+    "articleId": "art_xb2_03",
+    "articleTitle": "过秦论(上篇)",
+    "author": "贾谊",
+    "source": "省市模拟高频",
+    "frequency": "超高频",
+    "prompt": "《过秦论》中以强秦突然被一介平民发难倾覆、身死人手被天下耻笑来发问的句子是：",
+    "answer": "一夫作难而七庙隳，身死人手，为天下笑者，何也？",
+    "keyPoints": [
+      "一夫作难",
+      "七庙隳 (huī，极易写错)"
+    ],
+    "explanation": "“隳”字是《过秦论》最难写字之一，考前务必手写巩固。"
+  },
+  {
+    "id": "gk_guoqinlun_06",
+    "articleId": "art_xb2_03",
+    "articleTitle": "过秦论(上篇)",
+    "author": "贾谊",
+    "source": "省市模拟常考",
+    "frequency": "常考",
+    "prompt": "《过秦论》中写秦始皇采取文化高压、废先王之道并焚毁百家之书以愚弄百姓的句子是：",
+    "answer": "于是废先王之道，焚百家之言，以愚黔首；",
+    "keyPoints": [
+      "愚黔首 (黔：黑色)"
+    ],
+    "explanation": "“愚”为使动用法，“黔首”指秦代普通百姓。"
+  },
+  {
+    "id": "gk_lingguan_02",
+    "articleId": "art_xb2_04",
+    "articleTitle": "五代史伶官传序",
+    "author": "欧阳修",
+    "source": "高考/模拟超高频",
+    "frequency": "超高频",
+    "prompt": "欧阳修《五代史伶官传序》开篇提出中心论点，指出国家兴衰虽说是天命，难道不是取决于人的作为的句子是：",
+    "answer": "盛衰之理，虽曰天命，岂非人事哉！",
+    "keyPoints": [
+      "岂非人事哉 (人事：人的作为)"
+    ],
+    "explanation": "全篇立论句，常与“自然之理也”对照考查。"
+  },
+  {
+    "id": "gk_lingguan_03",
+    "articleId": "art_xb2_04",
+    "articleTitle": "五代史伶官传序",
+    "author": "欧阳修",
+    "source": "高考/模拟超高频",
+    "frequency": "超高频",
+    "prompt": "欧阳修在《五代史伶官传序》中阐明忧劳可使国家兴盛、安逸享乐可使自身败亡这一自然规律的句子是：",
+    "answer": "忧劳可以兴国，逸豫可以亡身，自然之理也。",
+    "keyPoints": [
+      "忧劳 (勿写“优劳”)",
+      "逸豫 (勿写“裕”或“安逸”)"
+    ],
+    "explanation": "考场常只截取前两句“忧劳可以兴国，逸豫可以亡身”。"
+  },
+  {
+    "id": "gk_lingguan_04",
+    "articleId": "art_xb2_04",
+    "articleTitle": "五代史伶官传序",
+    "author": "欧阳修",
+    "source": "省市模拟高频",
+    "frequency": "高频",
+    "prompt": "《五代史伶官传序》中将后唐庄宗极盛时天下豪杰莫能敌与衰败时被数十伶人困住身死国灭作强烈对比的句子是：",
+    "answer": "方其盛也，举天下之豪杰，莫能与之争；及其衰也，数十伶人困之，而身死国灭，为天下笑。",
+    "keyPoints": [
+      "莫能与之争",
+      "数十伶人困之",
+      "为天下笑"
+    ],
+    "explanation": "典型对比论证句，注意两个“也”字的对称停顿。"
+  },
+  {
+    "id": "gk_lingguan_05",
+    "articleId": "art_xb2_04",
+    "articleTitle": "五代史伶官传序",
+    "author": "欧阳修",
+    "source": "省市模拟常考",
+    "frequency": "常考",
+    "prompt": "欧阳修在《五代史伶官传序》中引用《尚书》里的古训，说明自满会招致损害、谦虚能获得益处的句子是：",
+    "answer": "满招损，谦得益。",
+    "keyPoints": [
+      "谦得益 (课文作“得”，勿误写为“受”)"
+    ],
+    "explanation": "《尚书》通行本多作“谦受益”，但欧阳修原文及统编教材作“谦得益”，必须按教材书写。"
+  },
+  {
+    "id": "gk_suwu_01",
+    "articleId": "art_xb2_02",
+    "articleTitle": "苏武传",
+    "author": "班固",
+    "source": "选必中课文拓展（非72篇）",
+    "frequency": "常考",
+    "prompt": "《苏武传》中描写苏武在北海放羊时不论睡起都紧握汉朝符节、连牦牛尾毛都掉光了的句子是：",
+    "answer": "杖汉节牧羊，卧起操持，节旄尽落。",
+    "keyPoints": [
+      "杖 (拄着，名词作动词)",
+      "节旄 (máo)"
+    ],
+    "explanation": "虽非高考 72 篇必背，但期末考及部分省市模拟卷偶有涉及。"
+  },
+  {
+    "id": "gk_suwu_02",
+    "articleId": "art_xb2_02",
+    "articleTitle": "苏武传",
+    "author": "班固",
+    "source": "选必中课文拓展（非72篇）",
+    "frequency": "常考",
+    "prompt": "《苏武传》中描写苏武被囚大窖断水断粮、雪天靠啃雪吞毡毛维生的句子是：",
+    "answer": "天雨雪，武卧啮雪，与旃毛并咽之，数日不死。",
+    "keyPoints": [
+      "雨雪 (yù，下雪)",
+      "啮雪 (niè)",
+      "旃毛 (通“毡”)"
+    ],
+    "explanation": "“旃”通“毡”是易错通假字。"
+  },
+  {
+    "id": "gk_suwu_03",
+    "articleId": "art_xb2_02",
+    "articleTitle": "苏武传",
+    "author": "班固",
+    "source": "选必中课文拓展（非72篇）",
+    "frequency": "常考",
+    "prompt": "《苏武传》结尾概括苏武滞留匈奴十九年、去时壮年而归时须发皆白的句子是：",
+    "answer": "武留匈奴凡十九岁，始以强壮出，及还，须发尽白。",
+    "keyPoints": [
+      "凡 (总共)",
+      "强壮 (古今异义：壮年)",
+      "须发尽白"
+    ],
+    "explanation": "注意原文为“须发尽白”，不要写成“鬓毛皆白”。"
+  },
+  {
+    "id": "gk_yangexing_01",
+    "articleId": "art_xb2_recite_01",
+    "articleTitle": "燕歌行并序",
+    "author": "高适",
+    "source": "高考/模拟超高频",
+    "frequency": "超高频",
+    "prompt": "高适《燕歌行》中以锋利对比揭露军中将帅与士卒苦乐不均、暗示兵败根源的名句是：",
+    "answer": "战士军前半死生，美人帐下犹歌舞！",
+    "keyPoints": [
+      "半死生",
+      "美人帐下犹歌舞"
+    ],
+    "explanation": "《燕歌行》出现频率最高的一联，一字不可差。"
+  },
+  {
+    "id": "gk_yangexing_02",
+    "articleId": "art_xb2_recite_01",
+    "articleTitle": "燕歌行并序",
+    "author": "高适",
+    "source": "模拟超高频",
+    "frequency": "超高频",
+    "prompt": "高适《燕歌行》中渲染深秋大漠边草枯萎、孤城落日下守军兵力锐减之凄凉战景的名句是：",
+    "answer": "大漠穷秋塞草衰，孤城落日斗兵稀。",
+    "keyPoints": [
+      "穷秋 (深秋)",
+      "塞草衰 (部分版本作“腓”)",
+      "斗兵稀"
+    ],
+    "explanation": "注意本库教材原文作“衰”；若所在地区使用作“腓”的版本，请以当地教材为准。"
+  },
+  {
+    "id": "gk_yangexing_03",
+    "articleId": "art_xb2_recite_01",
+    "articleTitle": "燕歌行并序",
+    "author": "高适",
+    "source": "省市模拟高频",
+    "frequency": "高频",
+    "prompt": "高适《燕歌行》中写边地山川萧条、敌军骑兵如风雨压境般进犯的诗句是：",
+    "answer": "山川萧条极边土，胡骑凭陵杂风雨。",
+    "keyPoints": [
+      "极边土",
+      "凭陵 (侵凌)"
+    ],
+    "explanation": "“凭陵”为高频易错字，切勿写作“平凌”或“凭临”。"
+  },
+  {
+    "id": "gk_yangexing_04",
+    "articleId": "art_xb2_recite_01",
+    "articleTitle": "燕歌行并序",
+    "author": "高适",
+    "source": "省市模拟高频",
+    "frequency": "高频",
+    "prompt": "《燕歌行》结尾感叹沙场征战之苦、借怀念汉将李广暗讽当世将帅不恤士卒的诗句是：",
+    "answer": "君不见沙场征战苦，至今犹忆李将军！",
+    "keyPoints": [
+      "犹忆",
+      "李将军"
+    ],
+    "explanation": "全诗点睛收束句，注意“犹忆”不要写成“尤忆”。"
+  },
+  {
+    "id": "gk_yangexing_05",
+    "articleId": "art_xb2_recite_01",
+    "articleTitle": "燕歌行并序",
+    "author": "高适",
+    "source": "省市模拟常考",
+    "frequency": "常考",
+    "prompt": "《燕歌行》中分别从后方思妇与前方征人两地呼应，写尽生离死别之痛的诗句是：",
+    "answer": "少妇城南欲断肠，征人蓟北空回首。",
+    "keyPoints": [
+      "欲断肠",
+      "蓟北 (jì běi，草字头)"
+    ],
+    "explanation": "“蓟北”是高频地名易错字，注意字形。"
+  },
+  {
+    "id": "gk_liping_01",
+    "articleId": "art_xb2_recite_02",
+    "articleTitle": "李凭箜篌引",
+    "author": "李贺",
+    "source": "2023·新课标Ⅰ卷真题",
+    "frequency": "超高频",
+    "prompt": "《旧唐书》记载竖箜篌“二十有二弦”，而李贺《李凭箜篌引》中写弦数另有说法、且声动天帝的两句是：",
+    "answer": "十二门前融冷光，二十三丝动紫皇。",
+    "keyPoints": [
+      "十二门前融冷光",
+      "二十三丝动紫皇"
+    ],
+    "explanation": "2023 年新课标Ⅰ卷真题，融合乐器文化常识与诗意理解。"
+  },
+  {
+    "id": "gk_liping_02",
+    "articleId": "art_xb2_recite_02",
+    "articleTitle": "李凭箜篌引",
+    "author": "李贺",
+    "source": "模拟超高频",
+    "frequency": "超高频",
+    "prompt": "李贺《李凭箜篌引》中运用视听通感，以玉碎、凤鸣、芙蓉泣露、香兰笑描摹箜篌乐声千变万化的名句是：",
+    "answer": "昆山玉碎凤凰叫，芙蓉泣露香兰笑。",
+    "keyPoints": [
+      "昆山玉碎",
+      "芙蓉泣露香兰笑"
+    ],
+    "explanation": "中国古典诗歌“以声写声”巅峰名联。"
+  },
+  {
+    "id": "gk_liping_03",
+    "articleId": "art_xb2_recite_02",
+    "articleTitle": "李凭箜篌引",
+    "author": "李贺",
+    "source": "省市模拟高频",
+    "frequency": "高频",
+    "prompt": "李贺《李凭箜篌引》中借女娲补天神话极写乐声直冲云霄、震碎巨石引下秋雨的诗句是：",
+    "answer": "女娲炼石补天处，石破天惊逗秋雨。",
+    "keyPoints": [
+      "女娲 (wā)",
+      "石破天惊逗秋雨"
+    ],
+    "explanation": "成语“石破天惊”出处，注意动词是“逗”。"
+  },
+  {
+    "id": "gk_liping_04",
+    "articleId": "art_xb2_recite_02",
+    "articleTitle": "李凭箜篌引",
+    "author": "李贺",
+    "source": "省市模拟常考",
+    "frequency": "常考",
+    "prompt": "《李凭箜篌引》中写乐声传入神山、连老鱼与瘦蛟都随乐跳跃起舞的奇幻诗句是：",
+    "answer": "梦入神山教神妪，老鱼跳波瘦蛟舞。",
+    "keyPoints": [
+      "神妪 (yù，勿写“呕”)",
+      "瘦蛟舞 (虫字旁，非“鲛”)"
+    ],
+    "explanation": "“妪”与“蛟”是本联两大字形陷阱。"
+  },
+  {
+    "id": "gk_jinse_03",
+    "articleId": "art_xb2_recite_03",
+    "articleTitle": "锦瑟",
+    "author": "李商隐",
+    "source": "省市模拟高频",
+    "frequency": "高频",
+    "prompt": "李商隐《锦瑟》开篇由绘有华纹的五十弦乐器起兴，引发对青春年华深沉追忆的诗句是：",
+    "answer": "锦瑟无端五十弦，一弦一柱思华年。",
+    "keyPoints": [
+      "无端",
+      "一弦一柱思华年"
+    ],
+    "explanation": "常结合“含数字”或“全诗起兴”角度设题。"
+  },
+  {
+    "id": "gk_jinse_04",
+    "articleId": "art_xb2_recite_03",
+    "articleTitle": "锦瑟",
+    "author": "李商隐",
+    "source": "省市模拟高频",
+    "frequency": "高频",
+    "prompt": "《锦瑟》尾联感叹这份深情哪用等到今天追忆、其实当时就已经迷惘失落的诗句是：",
+    "answer": "此情可待成追忆？只是当时已惘然。",
+    "keyPoints": [
+      "可待 (岂待)",
+      "惘然 (竖心旁)"
+    ],
+    "explanation": "注意问号语气与“惘然”写法。"
+  },
+  {
+    "id": "gk_shufen_01",
+    "articleId": "art_xb2_recite_04",
+    "articleTitle": "书愤",
+    "author": "陆游",
+    "source": "2026·全国Ⅰ卷真题",
+    "frequency": "超高频",
+    "prompt": "在古代诗歌中，风常与雪、雨等对举，如陆游《书愤》中再现宋金水陆两线抗金雄壮场面的两句是：",
+    "answer": "楼船夜雪瓜洲渡，铁马秋风大散关。",
+    "keyPoints": [
+      "瓜洲渡 (三点水“洲”)",
+      "大散关"
+    ],
+    "explanation": "2026 年全国Ⅰ卷真题，纯名词意象并置的名联，注意“瓜洲”不是“瓜州”。"
+  },
+  {
+    "id": "gk_shufen_02",
+    "articleId": "art_xb2_recite_04",
+    "articleTitle": "书愤",
+    "author": "陆游",
+    "source": "省市模拟高频",
+    "frequency": "高频",
+    "prompt": "陆游《书愤》中借檀道济典故自比却抱负落空、对镜感叹两鬓斑白的诗句是：",
+    "answer": "塞上长城空自许，镜中衰鬓已先斑。",
+    "keyPoints": [
+      "空自许",
+      "衰鬓已先斑 (鬓字结构)"
+    ],
+    "explanation": "“衰鬓”不要误写为“白发”或“双鬓”。"
+  },
+  {
+    "id": "gk_shufen_03",
+    "articleId": "art_xb2_recite_04",
+    "articleTitle": "书愤",
+    "author": "陆游",
+    "source": "省市模拟高频",
+    "frequency": "高频",
+    "prompt": "《书愤》结尾盛赞诸葛亮《出师表》名垂千古、千年来无人能与之相提并论的诗句是：",
+    "answer": "出师一表真名世，千载谁堪伯仲间！",
+    "keyPoints": [
+      "千载 (勿写“再”)",
+      "伯仲间"
+    ],
+    "explanation": "注意“名世”和“千载”字形。"
+  },
+  {
+    "id": "gk_shufen_04",
+    "articleId": "art_xb2_recite_04",
+    "articleTitle": "书愤",
+    "author": "陆游",
+    "source": "省市模拟常考",
+    "frequency": "常考",
+    "prompt": "陆游在《书愤》开篇追忆年轻时不懂世事艰难、北望中原豪情如山的诗句是：",
+    "answer": "早岁那知世事艰，中原北望气如山。",
+    "keyPoints": [
+      "那知 (同“哪”)",
+      "气如山"
+    ],
+    "explanation": "统编教材原文作“那知”，默写时切勿习惯性写成“哪知”。"
   }
 ];

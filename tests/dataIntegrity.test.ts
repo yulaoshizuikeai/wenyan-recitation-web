@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { ALL_ARTICLES, ARTICLE_MAP, MODULES, type Article } from "../src/data/curriculumData";
 import { CORE_GOLDEN_VERSES } from "../src/data/goldenVersesData";
 import { GAOKAO_SCENARIO_QUESTIONS } from "../src/data/scenarioData";
+import { XB2_STUDY_GUIDES } from "../src/data/xb2StudyGuide";
 import { generateFlashcardsForArticle, matchClassicalNotesForText } from "../src/data/flashcardGenerator";
 import { getArticlesForDeck } from "../src/data/ankiDecks";
 import { normalizeClassicalText } from "../src/domain/fsrs/rescueQueue";
@@ -367,5 +368,30 @@ describe("Data Integrity & Coverage Verification", () => {
     ];
     expect(matchClassicalNotesForText(notes, "位卑则足羞，官盛则近谀。嗟乎！师道之不传也久矣！")).toEqual([]);
     expect(matchClassicalNotesForText(notes, "今之众人，其下圣人也亦远矣，而耻学于师。")).toHaveLength(1);
+  });
+
+  it("verifies XB2_STUDY_GUIDES covers all 8 选必中 articles and keySentences match fullContent", () => {
+    const xb2Articles = ALL_ARTICLES.filter(a => a.moduleId.startsWith("MODULE_XB_2"));
+    expect(XB2_STUDY_GUIDES).toHaveLength(xb2Articles.length);
+
+    const mismatches: string[] = [];
+    for (const guide of XB2_STUDY_GUIDES) {
+      const art = ARTICLE_MAP[guide.articleId];
+      expect(art, `Missing article ${guide.articleId}`).toBeDefined();
+      const normFull = normalizeClassicalText(art.fullContent);
+      for (const sec of guide.sections ?? []) {
+        for (const s of sec.keySentences) {
+          if (!normFull.includes(normalizeClassicalText(s))) {
+            mismatches.push(`${guide.articleId} [${sec.label}]: ${s}`);
+          }
+        }
+      }
+      for (const line of guide.completePoemLines ?? []) {
+        if (!normFull.includes(normalizeClassicalText(line))) {
+          mismatches.push(`${guide.articleId} [completePoemLines]: ${line}`);
+        }
+      }
+    }
+    expect(mismatches).toEqual([]);
   });
 });

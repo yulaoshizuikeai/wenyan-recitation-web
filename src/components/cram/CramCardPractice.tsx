@@ -61,6 +61,21 @@ export const CramCardPractice: React.FC<CramCardPracticeProps> = ({
               72篇
             </span>
           )}
+          {currentVerse.examFrequency === "must" && (
+            <span className="text-[10px] px-1.5 py-0.5 rounded bg-red-600 text-white font-semibold">
+              超高频
+            </span>
+          )}
+          {currentVerse.examFrequency === "high" && (
+            <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 font-semibold">
+              高频
+            </span>
+          )}
+          {currentVerse.examSource && (
+            <span className="hidden sm:inline text-[10px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400">
+              {currentVerse.examSource}
+            </span>
+          )}
         </div>
 
         <div className="flex items-center gap-2 font-mono">

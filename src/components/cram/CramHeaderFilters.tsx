@@ -34,6 +34,9 @@ interface CramHeaderFiltersProps {
   onlyWeak: boolean;
   onToggleOnlyWeak: () => void;
   weakCount: number;
+  onlyMustFreq?: boolean;
+  onToggleOnlyMustFreq?: () => void;
+  mustFreqCount?: number;
   isShuffled: boolean;
   onToggleShuffle: () => void;
   isListMasked: boolean;
@@ -53,6 +56,9 @@ export const CramHeaderFilters: React.FC<CramHeaderFiltersProps> = ({
   onlyWeak,
   onToggleOnlyWeak,
   weakCount,
+  onlyMustFreq = false,
+  onToggleOnlyMustFreq,
+  mustFreqCount = 0,
   isShuffled,
   onToggleShuffle,
   isListMasked,
@@ -173,7 +179,31 @@ export const CramHeaderFilters: React.FC<CramHeaderFiltersProps> = ({
           )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {onToggleOnlyMustFreq && mustFreqCount > 0 && (
+            <button
+              type="button"
+              onClick={onToggleOnlyMustFreq}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${
+                onlyMustFreq
+                  ? "bg-red-600 text-white shadow-2xs"
+                  : "border border-red-200 dark:border-red-900/60 bg-red-50/60 dark:bg-red-950/30 text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-900/40"
+              }`}
+            >
+              <Flame className="w-3.5 h-3.5" />
+              <span>仅背超高频</span>
+              <span
+                className={`font-mono text-[10px] px-1 rounded-full ${
+                  onlyMustFreq
+                    ? "bg-white/20 text-white"
+                    : "bg-red-100 dark:bg-red-900/60 text-red-700 dark:text-red-200"
+                }`}
+              >
+                {mustFreqCount}
+              </span>
+            </button>
+          )}
+
           <button
             onClick={onToggleOnlyWeak}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${

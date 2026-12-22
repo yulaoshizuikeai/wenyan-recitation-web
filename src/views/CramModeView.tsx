@@ -4,6 +4,9 @@ import {
   getGoldenVerseModules,
   filterGoldenVerses,
 } from "../data/goldenVersesData";
+import { GAOKAO_SCENARIO_QUESTIONS } from "../data/scenarioData";
+import { ARTICLE_INDEX_MAP } from "../data/curriculumIndex";
+import { isXb2Module } from "../data/xb2StudyGuide";
 import { sound } from "../sound/audioSynthesizer";
 import { fireConfetti } from "../components/Confetti";
 import { saveLastSession, SessionExtra } from "../storage/sessionTracker";
@@ -12,7 +15,7 @@ import { useStudyStore, studyStore } from "../storage/studyStore";
 import { CramCardPractice, CramRating } from "../components/cram/CramCardPractice";
 import { CramReferenceList } from "../components/cram/CramReferenceList";
 import { CramHeaderFilters } from "../components/cram/CramHeaderFilters";
-import { BookOpen, RotateCcw, X } from "lucide-react";
+import { BookOpen, RotateCcw, Target, X } from "lucide-react";
 import { useOptionalStudyApp } from "../state/StudyAppContext";
 
 export type { CramRating };
@@ -37,6 +40,13 @@ export const CramModeView: React.FC<CramModeViewProps> = ({
     () => resumeExtra?.viewStyle || initialCramPrefs.viewStyle
   );
   const [onlyWeak, setOnlyWeak] = useState<boolean>(() => initialCramPrefs.onlyWeak);
+  const [onlyMustFreq, setOnlyMustFreq] = useState<boolean>(() => Boolean(resumeExtra?.onlyMustFreq));
+  const [filterArticleId, setFilterArticleId] = useState<string | null>(() => {
+    if (resumeExtra?.filterArticleOnly !== true) return null;
+    const id = appCtx?.activeArticleId;
+    if (!id) return null;
+    return CORE_GOLDEN_VERSES.some((v) => v.articleId === id) ? id : null;
+  });
   const { settings: storeSettings, hydrated: storeHydrated } = useStudyStore();
   const ratings = useMemo<Record<string, CramRating>>(
     () => studyStore.getCramRatings() as Record<string, CramRating>,
@@ -65,7 +75,18 @@ export const CramModeView: React.FC<CramModeViewProps> = ({
     if (resumeExtra?.viewStyle) {
       setViewStyle(resumeExtra.viewStyle);
     }
-  }, [resumeExtra]);
+    if (resumeExtra?.onlyMustFreq !== undefined) {
+      setOnlyMustFreq(Boolean(resumeExtra.onlyMustFreq));
+    }
+    if (resumeExtra?.filterArticleOnly === true) {
+      const id = appCtx?.activeArticleId;
+      if (id && CORE_GOLDEN_VERSES.some((v) => v.articleId === id)) {
+        setFilterArticleId(id);
+      }
+    } else if (resumeExtra && resumeExtra.filterArticleOnly === false) {
+      setFilterArticleId(null);
+    }
+  }, [resumeExtra, appCtx?.activeArticleId]);
 
   const [isFlipped, setIsFlipped] = useState<boolean>(false);
   const [isShuffled, setIsShuffled] = useState<boolean>(() => initialCramPrefs.isShuffled);
@@ -75,8 +96,39 @@ export const CramModeView: React.FC<CramModeViewProps> = ({
 
   const moduleOptions = useMemo(() => getGoldenVerseModules(), []);
 
+  const moduleBaseVerses = useMemo(() => {
+    const base = filterArticleId
+      ? CORE_GOLDEN_VERSES.filter((v) => v.articleId === filterArticleId)
+      : filterGoldenVerses(activeModule, searchQuery, false);
+    if (filterArticleId && searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      return base.filter(
+        (v) =>
+          v.verse.toLowerCase().includes(q) ||
+          v.contextClue.toLowerCase().includes(q) ||
+          v.articleTitle.toLowerCase().includes(q) ||
+          v.author.toLowerCase().includes(q) ||
+          (v.examSource && v.examSource.toLowerCase().includes(q)) ||
+          v.scenarioTags.some((t) => t.toLowerCase().includes(q))
+      );
+    }
+    return base;
+  }, [activeModule, searchQuery, filterArticleId]);
+
+  const mustFreqCount = useMemo(
+    () => moduleBaseVerses.filter((v) => v.examFrequency === "must").length,
+    [moduleBaseVerses]
+  );
+
+  const xb2ScenarioCount = useMemo(
+    () => GAOKAO_SCENARIO_QUESTIONS.filter((q) => isXb2Module(ARTICLE_INDEX_MAP[q.articleId]?.moduleId)).length,
+    []
+  );
+
   const orderedBaseVerses = useMemo(() => {
-    const list = filterGoldenVerses(activeModule, searchQuery);
+    const list = onlyMustFreq
+      ? moduleBaseVerses.filter((v) => v.examFrequency === "must")
+      : moduleBaseVerses;
     if (!isShuffled) return list;
     const arr = [...list];
     let m = arr.length;
@@ -87,7 +139,7 @@ export const CramModeView: React.FC<CramModeViewProps> = ({
       [arr[m], arr[i]] = [arr[i], arr[m]];
     }
     return arr;
-  }, [activeModule, searchQuery, isShuffled, shuffledSeed]);
+  }, [moduleBaseVerses, onlyMustFreq, isShuffled, shuffledSeed]);
 
   const filteredVerses = useMemo(() => {
     if (!onlyWeak) return orderedBaseVerses;
@@ -123,11 +175,13 @@ export const CramModeView: React.FC<CramModeViewProps> = ({
       extra: {
         goldenVerseIndex: currentIndex,
         activeModule,
+        ...(onlyMustFreq ? { onlyMustFreq: true } : {}),
+        ...(filterArticleId ? { filterArticleOnly: true } : {}),
         viewStyle,
         totalCards: filteredVerses.length,
       },
     });
-  }, [currentIndex, activeModule, viewStyle, filteredVerses, currentVerse]);
+  }, [currentIndex, activeModule, onlyMustFreq, filterArticleId, viewStyle, filteredVerses, currentVerse]);
 
   // Persist ratings optimistically via unified StudyStore (+ localStorage mirror)
   const handleRate = useCallback((verseId: string, rating: CramRating) => {
@@ -175,7 +229,7 @@ export const CramModeView: React.FC<CramModeViewProps> = ({
   // Cancel pending auto-advance timer when viewStyle or filters change
   useEffect(() => {
     clearAdvanceTimer();
-  }, [viewStyle, activeModule, searchQuery, onlyWeak, isShuffled, clearAdvanceTimer]);
+  }, [viewStyle, activeModule, searchQuery, onlyWeak, onlyMustFreq, isShuffled, clearAdvanceTimer]);
 
   // Cancel pending timer and speechSynthesis on unmount
   useEffect(() => {
@@ -301,6 +355,8 @@ export const CramModeView: React.FC<CramModeViewProps> = ({
         onSelectModule={(modId) => {
           setActiveModule(modId);
           saveCramFilterPrefs({ activeModule: modId });
+          setFilterArticleId(null);
+          setOnlyMustFreq(false);
           setCurrentIndex(0);
           setIsFlipped(false);
         }}
@@ -321,6 +377,13 @@ export const CramModeView: React.FC<CramModeViewProps> = ({
           setIsFlipped(false);
         }}
         weakCount={weakCount}
+        onlyMustFreq={onlyMustFreq}
+        mustFreqCount={mustFreqCount}
+        onToggleOnlyMustFreq={() => {
+          setOnlyMustFreq((prev) => !prev);
+          setCurrentIndex(0);
+          setIsFlipped(false);
+        }}
         isShuffled={isShuffled}
         onToggleShuffle={handleToggleShuffle}
         isListMasked={isListMasked}
@@ -333,6 +396,47 @@ export const CramModeView: React.FC<CramModeViewProps> = ({
           setRevealedIds(new Set());
         }}
       />
+
+      {filterArticleId && (
+        <div className="bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/50 rounded-xl px-3.5 py-2 flex items-center justify-between gap-3 text-xs text-amber-900 dark:text-amber-200">
+          <span>
+            当前仅背《{ARTICLE_INDEX_MAP[filterArticleId]?.title ?? "本篇"}》高频句（共 {filteredVerses.length} 句）
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setFilterArticleId(null);
+              setOnlyMustFreq(false);
+              setCurrentIndex(0);
+              setIsFlipped(false);
+            }}
+            className="shrink-0 font-semibold text-amber-700 dark:text-amber-300 hover:underline underline-offset-2"
+          >
+            查看全册金句
+          </button>
+        </div>
+      )}
+
+      {!filterArticleId && activeModule === "XB_2" && (
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs">
+          <span className="text-zinc-600 dark:text-zinc-400">
+            各篇长文拆解、补全译文与节选外真题已归入对应篇目的「典库精读 / 理解大意」中。
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              appCtx?.navigateToArticle("art_xb2_01", "scenario", {
+                scenarioModule: "XB_2",
+                scenarioQuestionIndex: 0
+              });
+            }}
+            className="shrink-0 px-3 py-1 rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 font-semibold flex items-center gap-1.5 hover:bg-zinc-800 dark:hover:bg-white transition-colors"
+          >
+            <Target className="w-3.5 h-3.5" />
+            <span>刷选必中真题 ({xb2ScenarioCount})</span>
+          </button>
+        </div>
+      )}
 
       {/* Progress Restored Toast */}
       {hasRestoredNotice && currentIndex > 0 && filteredVerses.length > 0 && (
@@ -380,6 +484,8 @@ export const CramModeView: React.FC<CramModeViewProps> = ({
               setActiveModule("ALL");
               setSearchQuery("");
               setOnlyWeak(false);
+              setOnlyMustFreq(false);
+              setFilterArticleId(null);
               saveCramFilterPrefs({ activeModule: "ALL", onlyWeak: false });
               setCurrentIndex(0);
               setIsFlipped(false);

@@ -62,6 +62,9 @@ export const ScenarioView: React.FC<ScenarioViewProps> = ({ resumeExtra: propRes
 
   const [wrongQuestionIndices, setWrongQuestionIndices] = useState<number[] | null>(null);
   const [isCompleted, setIsCompleted] = useState(false);
+  const [selectedModuleFilter, setSelectedModuleFilter] = useState<string>(() => {
+    return resumeExtra?.scenarioModule || "ALL";
+  });
   const [filterArticleId, setFilterArticleId] = useState<string | null>(() => {
     if (resumeExtra?.filterArticleOnly !== true) return null;
     const id = appCtx?.activeArticleId;
@@ -70,14 +73,39 @@ export const ScenarioView: React.FC<ScenarioViewProps> = ({ resumeExtra: propRes
   });
 
   useEffect(() => {
+    if (resumeExtra?.scenarioModule) {
+      setSelectedModuleFilter(resumeExtra.scenarioModule);
+      setFilterArticleId(null);
+      setWrongQuestionIndices(null);
+      setCurrentIndex(0);
+      setAnsweredMap(new Map());
+      setUserInput("");
+      setIsAnswerRevealed(false);
+      setIsEvaluated(false);
+      setIsCompleted(false);
+    }
     if (resumeExtra?.filterArticleOnly === true) {
       const id = appCtx?.activeArticleId;
       if (id && GAOKAO_SCENARIO_QUESTIONS.some(q => q.articleId === id)) {
         setFilterArticleId(id);
+        setSelectedModuleFilter("ALL");
         setWrongQuestionIndices(null);
       }
     }
   }, [resumeExtra, appCtx?.activeArticleId]);
+
+  const moduleFilterOptions = useMemo(() => {
+    const countByPrefix = (prefix: string) =>
+      GAOKAO_SCENARIO_QUESTIONS.filter(q => ARTICLE_INDEX_MAP[q.articleId]?.moduleId.startsWith(prefix)).length;
+    return [
+      { id: "ALL", label: "全部真题", count: GAOKAO_SCENARIO_QUESTIONS.length },
+      { id: "XB_2", label: "选必中专项", count: countByPrefix("MODULE_XB_2") },
+      { id: "BX_1", label: "必修上", count: countByPrefix("MODULE_BX_1") },
+      { id: "BX_2", label: "必修下", count: countByPrefix("MODULE_BX_2") },
+      { id: "XB_1", label: "选必上", count: countByPrefix("MODULE_XB_1") },
+      { id: "XB_3", label: "选必下", count: countByPrefix("MODULE_XB_3") }
+    ].filter(opt => opt.count > 0);
+  }, []);
 
   const activeQuestions = useMemo(() => {
     if (wrongQuestionIndices) {
@@ -89,8 +117,15 @@ export const ScenarioView: React.FC<ScenarioViewProps> = ({ resumeExtra: propRes
       const filtered = GAOKAO_SCENARIO_QUESTIONS.filter(q => q.articleId === filterArticleId);
       if (filtered.length > 0) return filtered;
     }
+    if (selectedModuleFilter !== "ALL") {
+      const prefix = `MODULE_${selectedModuleFilter}`;
+      const filtered = GAOKAO_SCENARIO_QUESTIONS.filter(q =>
+        ARTICLE_INDEX_MAP[q.articleId]?.moduleId.startsWith(prefix)
+      );
+      if (filtered.length > 0) return filtered;
+    }
     return GAOKAO_SCENARIO_QUESTIONS;
-  }, [wrongQuestionIndices, filterArticleId]);
+  }, [wrongQuestionIndices, filterArticleId, selectedModuleFilter]);
 
   // Keep currentIndex clamped in bounds
   useEffect(() => {
@@ -126,10 +161,11 @@ export const ScenarioView: React.FC<ScenarioViewProps> = ({ resumeExtra: propRes
       extra: {
         scenarioQuestionIndex: currentIndex,
         totalCards: activeQuestions.length,
+        ...(selectedModuleFilter !== "ALL" ? { scenarioModule: selectedModuleFilter } : {}),
         ...(filterArticleId ? { filterArticleOnly: true } : {})
       }
     });
-  }, [currentIndex, currentQ, wrongQuestionIndices, activeQuestions.length, filterArticleId]);
+  }, [currentIndex, currentQ, wrongQuestionIndices, activeQuestions.length, filterArticleId, selectedModuleFilter]);
 
   // Character-by-character LCS / Levenshtein diff evaluation
   const diffSummary = useMemo<DiffSummary | null>(() => {
@@ -409,6 +445,46 @@ export const ScenarioView: React.FC<ScenarioViewProps> = ({ resumeExtra: propRes
         sidebarHint="先自己默写完整，再看逐字比对。红字是错字，黄框「漏」是漏字，紫字「多」是多字，抄一遍比读三遍管用。"
       >
 
+      {!wrongQuestionIndices && !filterArticleId && (
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+          {moduleFilterOptions.map(opt => {
+            const isActive = selectedModuleFilter === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => {
+                  setSelectedModuleFilter(opt.id);
+                  setCurrentIndex(0);
+                  setAnsweredMap(new Map());
+                  setUserInput("");
+                  setIsAnswerRevealed(false);
+                  setIsEvaluated(false);
+                  setIsCompleted(false);
+                  setHasRestoredNotice(false);
+                }}
+                className={`shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs whitespace-nowrap transition-colors ${
+                  isActive
+                    ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 font-semibold shadow-2xs"
+                    : "bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                }`}
+              >
+                <span>{opt.label}</span>
+                <span
+                  className={`font-mono text-[10px] px-1.5 py-0.5 rounded-full ${
+                    isActive
+                      ? "bg-white/20 text-white dark:bg-zinc-900/20 dark:text-zinc-900 font-bold"
+                      : "bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400"
+                  }`}
+                >
+                  {opt.count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {filterArticleId && !wrongQuestionIndices && (
         <div className="bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/50 rounded-xl px-3.5 py-2 flex items-center justify-between gap-3 text-xs text-amber-900 dark:text-amber-200">
           <span>
@@ -472,11 +548,29 @@ export const ScenarioView: React.FC<ScenarioViewProps> = ({ resumeExtra: propRes
       ) : (
       <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 sm:p-7 shadow-xs space-y-5 transition-colors">
         <div>
-          <div className="flex items-center gap-2 text-xs mb-2">
+          <div className="flex flex-wrap items-center gap-2 text-xs mb-2">
             <span className="font-semibold font-classical text-zinc-900 dark:text-zinc-100 px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800">
               《{currentQ.articleTitle}》
             </span>
             <span className="text-zinc-400">{currentQ.author}</span>
+            {currentQ.frequency && (
+              <span
+                className={`text-[10px] px-1.5 py-0.5 rounded font-semibold ${
+                  currentQ.frequency === "超高频"
+                    ? "bg-red-600 text-white"
+                    : currentQ.frequency === "高频"
+                    ? "bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300"
+                    : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400"
+                }`}
+              >
+                {currentQ.frequency}
+              </span>
+            )}
+            {currentQ.source && (
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400">
+                {currentQ.source}
+              </span>
+            )}
           </div>
 
           <h3 className="text-base sm:text-lg font-classical font-medium text-zinc-900 dark:text-zinc-100 leading-relaxed">

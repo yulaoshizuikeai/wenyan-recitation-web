@@ -10,6 +10,12 @@
 
 ### 新增
 
+- **选必中专项（长文拆解、高考真题汇总与高频句单独背诵）**：
+  - **长文拆解与缺损补录（`src/data/xb2StudyGuide.ts`）**：不改动自动生成文件 `curriculumData.ts`，新增独立数据文件覆盖选必中全部 8 篇（4 篇长文 + 4 首诗词）。针对《屈原列传(节选)》《过秦论(上篇)》《五代史伶官传序》《苏武传》按「必背 / 选背 / 理解」分层拆解并补齐准确白话译文（修正原库《过秦论》译文错配为第 1 段、《苏武传》与《五代史伶官传序》译文仅 1 句的问题）；补录原库 `paragraphs` 被截断的《燕歌行并序》《李凭箜篌引》（含 2023 新课标Ⅰ卷真题句）《书愤》（补回首联）完整全诗，并单列库内节选范围外的高考真题（2021 新课标Ⅰ卷《过秦论》「瓮牖绳枢之子，氓隶之人」、2023 新课标Ⅱ卷《五代史伶官传序》「则遣从事以一少牢告庙，请其矢」）。
+  - **理解性默写常考真题汇总（`src/data/scenarioData.ts`）**：为 `GaoKaoScenarioQuestion` 新增 `source` / `frequency` 元数据字段，补齐选必中全部 8 篇共 38 道高考真题与模拟高频情境默写题（含 2024 新课标Ⅰ卷《屈原列传》、2023 新课标Ⅰ卷《李凭箜篌引》、2026 全国Ⅰ卷《书愤》及各篇易错字提示），全部答案与教材 `fullContent` 逐字对齐；《苏武传》3 题明确标注「非72篇拓展」。
+  - **高频句分级与归入对应篇目（`src/data/goldenVersesData.ts` + `src/components/ArticleExamGuideSection.tsx` + `CatalogView` / `UnderstandingCard` / `AnkiDeckHub` / `CramModeView` / `ScenarioView`）**：为 `GoldenVerse` 新增 `examFrequency`（`must` / `high` / `common`）与 `examSource`，扩充并校准选必中 8 篇高频金句共 33 条（其中超高频必背 16 条、高频 10 条、常考 7 条），修复原《过秦论》`gv_gqn_01` 与《五代史伶官传序》`gv_lgc_01` 情境导引张冠李戴的缺陷；将原本放在 `CramModeView` 顶部的集中面板改为可复用的 `ArticleExamGuideSection`，直接嵌入对应篇目的「诗文典库精读弹窗（`CatalogView`）」与「理解大意抽屉（`UnderstandingCard`）」，并在精读弹窗内自动用补全后的准确译文替换原库残缺/错配译文；同时在 `AnkiDeckHub` 展开后的各篇目行新增「高频 X」「真题 Y」直达入口，`CramModeView` 新增按单篇过滤（`filterArticleOnly`）与「仅背超高频」开关，`ScenarioView` 新增选册筛选（可一键只刷选必中专项真题）。
+  - **自动化校验门禁（`tests/dataIntegrity.test.ts`、`tests/articleRepository.test.ts`）**：新增 `XB2_STUDY_GUIDES` 全覆盖及关键句/全诗原文精确子串校验，并将《锦瑟》金句数量断言改为与 `CORE_GOLDEN_VERSES` 动态对齐。
+
 - **全量 100 篇通假词义辨析与逐段文言常识精析**：
   - **数据模型与匹配引擎**：在 `src/data/learningContentTypes.ts` 中新增 `TongjiaDetail`（本字、原义、通假义、原文例句）、`ClassicalNoteCategory`（`词类活用`、`特殊句式`、`古今异义`、`文化常识`）、`ClassicalNote` 与 `ArticleUnderstanding.paragraphNotes`；在 `src/data/flashcardGenerator.ts` 中新增 `matchClassicalNotesForText` 按句段精确匹配文言常识。
   - **全量内容覆盖**：分片补全 `src/data/learningContent/part1.ts` ~ `part5.ts` 共 100 篇古诗文的 `tongjiaDetail`（含补充教材遗漏的通假/破读条目及单字 `context` 限定）与 `paragraphNotes`（涵盖词类活用如使动/意动/名词作状语、特殊句式如判断句/倒装句/被动句、古今异义与文化常识），并在 `tests/dataIntegrity.test.ts` 中新增全量长度对齐、原文精确子串与 `tongjiaDetail` 完整性门禁。

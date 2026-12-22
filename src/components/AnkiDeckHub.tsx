@@ -12,6 +12,8 @@ import {
 import { CardFsrsState } from "../domain/fsrs/fsrsTypes";
 import { SchedulerSettings, DailySchedulePlan } from "../domain/fsrs/ankiScheduler";
 import { buildRescueFlashcardQueue } from "../domain/fsrs/rescueQueue";
+import { CORE_GOLDEN_VERSES } from "../data/goldenVersesData";
+import { GAOKAO_SCENARIO_QUESTIONS } from "../data/scenarioData";
 import { NavView } from "./Navbar";
 import { useStudyStore, studyStore } from "../storage/studyStore";
 import {
@@ -19,7 +21,7 @@ import {
   getAnkiDeckFilterPref,
   saveAnkiDeckFilterPref
 } from "../storage/pickerPreferences";
-import { useRegisterModalOpen } from "../state/StudyAppContext";
+import { useOptionalStudyApp, useRegisterModalOpen } from "../state/StudyAppContext";
 import { useModalFocusTrap } from "../hooks/useModalFocusTrap";
 import { getLocalDateString } from "../utils/date";
 import {
@@ -85,6 +87,7 @@ export const AnkiDeckHub: React.FC<AnkiDeckHubProps> = ({
   activeArticleId,
   activeDeckId
 }) => {
+  const appCtx = useOptionalStudyApp();
   const {
     cards: storeCards,
     dailyRecords: dailyRecordsMap,
@@ -227,6 +230,22 @@ export const AnkiDeckHub: React.FC<AnkiDeckHubProps> = ({
   const allDeckStats = useMemo(() => {
     return computeDeckStats("DECK_ALL", "全套 11 册教材全部名篇", ARTICLE_INDEX, cardStatesMap, now);
   }, [cardStatesMap, now]);
+
+  const articleVerseCounts = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const v of CORE_GOLDEN_VERSES) {
+      map.set(v.articleId, (map.get(v.articleId) ?? 0) + 1);
+    }
+    return map;
+  }, []);
+
+  const articleScenarioCounts = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const q of GAOKAO_SCENARIO_QUESTIONS) {
+      map.set(q.articleId, (map.get(q.articleId) ?? 0) + 1);
+    }
+    return map;
+  }, []);
 
   // Filtered volumes based on top segment tabs
   const displayedVolumeStats = useMemo(() => {
@@ -466,6 +485,24 @@ export const AnkiDeckHub: React.FC<AnkiDeckHubProps> = ({
                         <span className="text-[10px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500 font-mono hidden md:inline">
                           熟记 {maturePercent}%
                         </span>
+                        {volume.id === "VOL_XB2" && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              appCtx?.navigateToArticle("art_xb2_01", "cram", {
+                                activeModule: "XB_2",
+                                onlyMustFreq: true,
+                                viewStyle: "card",
+                                goldenVerseIndex: 0
+                              });
+                            }}
+                            className="text-[10px] px-1.5 py-0.5 rounded bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900/60 text-red-700 dark:text-red-300 font-semibold hover:bg-red-100 dark:hover:bg-red-900/60 transition-colors"
+                            title="跳过长文碎卡，单独背选必中超高频句"
+                          >
+                            只背高频句
+                          </button>
+                        )}
                       </div>
                       <p className="text-[11px] text-zinc-400 dark:text-zinc-500 truncate hidden sm:block">
                         {volume.subtitle}
@@ -499,7 +536,7 @@ export const AnkiDeckHub: React.FC<AnkiDeckHubProps> = ({
                         e.stopPropagation();
                         onStartStudyDeck(volume.id);
                       }}
-                      className="px-2.5 py-1 rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 text-xs font-medium hover:bg-zinc-800 dark:hover:bg-white transition-colors flex items-center gap-1 shadow-2xs"
+                      className="px-2.5 py-1 rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 text-xs font-medium hover:bg-zinc-800 dark:hover:bg-white transition-colors flex items-center gap-1 shadow-2xs whitespace-nowrap"
                     >
                       <Play className="w-3 h-3 fill-current" />
                       <span>背诵本册</span>
@@ -538,6 +575,50 @@ export const AnkiDeckHub: React.FC<AnkiDeckHubProps> = ({
                                 卡壳 {artBottleneckCount}
                               </span>
                             )}
+                            {(() => {
+                              const verseCount = articleVerseCounts.get(art.id) ?? 0;
+                              if (verseCount === 0) return null;
+                              const modKey = volume.id === "VOL_XB2" ? "XB_2" : volume.id.replace("VOL_", "").replace(/^(BX|XB)(\d)$/, "$1_$2");
+                              return (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    appCtx?.navigateToArticle(art.id, "cram", {
+                                      activeModule: modKey,
+                                      filterArticleOnly: true,
+                                      onlyMustFreq: false,
+                                      viewStyle: "card",
+                                      goldenVerseIndex: 0
+                                    });
+                                  }}
+                                  className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-red-50 dark:bg-red-950/50 border border-red-200/80 dark:border-red-900/60 text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-900/60 transition-colors"
+                                  title={`单独背《${art.title}》高频句`}
+                                >
+                                  高频 {verseCount}
+                                </button>
+                              );
+                            })()}
+                            {(() => {
+                              const scenarioCount = articleScenarioCounts.get(art.id) ?? 0;
+                              if (scenarioCount === 0) return null;
+                              return (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    appCtx?.navigateToArticle(art.id, "scenario", {
+                                      filterArticleOnly: true,
+                                      scenarioQuestionIndex: 0
+                                    });
+                                  }}
+                                  className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 border border-zinc-200/80 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors"
+                                  title={`刷《${art.title}》理解性默写题`}
+                                >
+                                  真题 {scenarioCount}
+                                </button>
+                              );
+                            })()}
                           </div>
 
                           {/* Sub-deck numbers */}
