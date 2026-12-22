@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect, useRef } from "react";
 import { ARTICLE_INDEX, type ArticleMeta } from "../data/curriculumIndex";
 import type { Article } from "../data/curriculumTypes";
 import { loadArticleById } from "../data/curriculumLoader";
+import { formatVerseParagraphs, isVerseGenre } from "../domain/cloze/verseLayout";
 import {
   DYNASTY_GROUPS,
   DynastyEra,
@@ -833,9 +834,26 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
 
             <div className="flex-1 overflow-y-auto py-5 space-y-4 pr-1">
               <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-100 dark:border-zinc-800/60">
-                <p className="text-base font-classical text-zinc-800 dark:text-zinc-200 leading-loose whitespace-pre-line text-justify">
-                  {readingArticle.fullContent}
-                </p>
+                {isVerseGenre(readingArticle.genre) ? (
+                  <div className="space-y-4 text-center">
+                    {formatVerseParagraphs(readingArticle.fullContent).map((stanzaLines, sIdx) => (
+                      <div key={sIdx} className="space-y-1">
+                        {stanzaLines.map((line, lIdx) => (
+                          <p
+                            key={lIdx}
+                            className="text-base font-classical text-zinc-800 dark:text-zinc-200 leading-loose tracking-wide"
+                          >
+                            {line}
+                          </p>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-base font-classical text-zinc-800 dark:text-zinc-200 leading-loose whitespace-pre-line text-justify">
+                    {readingArticle.fullContent}
+                  </p>
+                )}
               </div>
 
               {readingArticle.translation && (

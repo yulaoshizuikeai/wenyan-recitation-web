@@ -7,6 +7,11 @@ import {
   tokenizeArticleParagraphs,
   isTokenEffectiveMasked
 } from "../domain/cloze/keywordExtractor";
+import {
+  isVerseGenre,
+  splitParagraphTokensIntoVerseLines,
+  splitVerseLineTokensIntoClauses
+} from "../domain/cloze/verseLayout";
 import { studyStore } from "../storage/studyStore";
 import { isArticlePhoneticsLoaded, loadArticlePhonetics } from "../data/articlePhonetics";
 import { sound } from "../sound/audioSynthesizer";
@@ -181,6 +186,23 @@ export const ClozeView: React.FC<ClozeViewProps> = ({
     return tokenizeArticleParagraphs(currentArticle.fullContent, level, clozeKeywords);
   }, [currentArticle, level, clozeKeywords]);
 
+  const isVerseLayout = isVerseGenre(currentArticle?.genre);
+
+  const verseStanzas = useMemo(() => {
+    if (!isVerseLayout) return null;
+    let nextLineSubId = 200000;
+    let nextClauseSubId = 300000;
+    return paragraphs.map(paraTokens => {
+      const lineRes = splitParagraphTokensIntoVerseLines(paraTokens, nextLineSubId);
+      nextLineSubId = lineRes.nextSubTokenId;
+      return lineRes.lines.map(lineTokens => {
+        const clauseRes = splitVerseLineTokensIntoClauses(lineTokens, nextClauseSubId);
+        nextClauseSubId = clauseRes.nextSubTokenId;
+        return clauseRes.clauses;
+      });
+    });
+  }, [isVerseLayout, paragraphs]);
+
   const maskedTokens = useMemo(
     () => paragraphs.flat().filter((t) => t.isMasked),
     [paragraphs]
@@ -351,6 +373,43 @@ export const ClozeView: React.FC<ClozeViewProps> = ({
     setHasRestoredNotice(false);
     setShowPhonetics(false);
     setShowUnderstanding(false);
+  };
+
+  const renderClozeToken = (token: (typeof paragraphs)[number][number]) => {
+    const isEffectiveMasked = isTokenEffectiveMasked(token, revealedTokenIds, revealAll);
+
+    if (!token.isMasked) {
+      return <span key={token.id}>{token.originalText}</span>;
+    }
+
+    if (isEffectiveMasked) {
+      const isActiveTarget = level === 1 && typingRecallEnabled && activeTypingTokenId === token.id;
+      return (
+        <button
+          key={token.id}
+          onClick={() => handleToggleToken(token.id)}
+          className={`inline box-decoration-clone mx-0.5 px-1 py-0 rounded border-b border-dashed text-transparent select-none cursor-pointer transition-colors ${
+            isActiveTarget
+              ? "border-sky-500 bg-sky-100/90 dark:bg-sky-900/50 ring-2 ring-sky-400/70"
+              : "border-zinc-400 dark:border-zinc-600 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 hover:border-zinc-500"
+          }`}
+          title={isActiveTarget ? "当前手打盲默目标空缺" : "点击刮开查看正解"}
+        >
+          {token.originalText}
+        </button>
+      );
+    }
+
+    return (
+      <button
+        key={token.id}
+        onClick={() => handleToggleToken(token.id)}
+        className="inline box-decoration-clone mx-0.5 px-1 py-0 rounded bg-zinc-100 dark:bg-zinc-800/60 text-zinc-900 dark:text-zinc-100 font-semibold border-b border-zinc-300 dark:border-zinc-700 cursor-pointer transition-colors"
+        title="点击重新遮挡"
+      >
+        {token.originalText}
+      </button>
+    );
   };
 
   return (
@@ -574,52 +633,32 @@ export const ClozeView: React.FC<ClozeViewProps> = ({
           </div>
         )}
 
-        <div className="space-y-5">
+        <div className={isVerseLayout ? "space-y-6" : "space-y-5"}>
           {!currentArticle ? (
             <div className="py-12 text-center text-xs text-zinc-400 dark:text-zinc-500">
               正在加载《{currentArticleMeta.title}》正文...
             </div>
-          ) : paragraphs.map((paraTokens, pIdx) => (
+          ) : verseStanzas ? verseStanzas.map((stanzaLines, sIdx) => (
+            <div key={sIdx} className="space-y-1.5 text-center">
+              {stanzaLines.map((clauses, lIdx) => (
+                <p
+                  key={lIdx}
+                  className={`font-classical text-zinc-900 dark:text-zinc-100 tracking-wide ${fontSizes[fontSizeIndex].className}`}
+                >
+                  {clauses.map((clauseTokens, cIdx) => (
+                    <span key={cIdx} className="inline-block max-w-full">
+                      {clauseTokens.map(renderClozeToken)}
+                    </span>
+                  ))}
+                </p>
+              ))}
+            </div>
+          )) : paragraphs.map((paraTokens, pIdx) => (
             <p
               key={pIdx}
               className={`font-classical indent-8 text-zinc-900 dark:text-zinc-100 tracking-wide ${fontSizes[fontSizeIndex].className}`}
             >
-              {paraTokens.map(token => {
-                const isEffectiveMasked = isTokenEffectiveMasked(token, revealedTokenIds, revealAll);
-
-                if (!token.isMasked) {
-                  return <span key={token.id}>{token.originalText}</span>;
-                }
-
-                if (isEffectiveMasked) {
-                  const isActiveTarget = level === 1 && typingRecallEnabled && activeTypingTokenId === token.id;
-                  return (
-                    <button
-                      key={token.id}
-                      onClick={() => handleToggleToken(token.id)}
-                      className={`inline box-decoration-clone mx-0.5 px-1 py-0 rounded border-b border-dashed text-transparent select-none cursor-pointer transition-colors ${
-                        isActiveTarget
-                          ? "border-sky-500 bg-sky-100/90 dark:bg-sky-900/50 ring-2 ring-sky-400/70"
-                          : "border-zinc-400 dark:border-zinc-600 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 hover:border-zinc-500"
-                      }`}
-                      title={isActiveTarget ? "当前手打盲默目标空缺" : "点击刮开查看正解"}
-                    >
-                      {token.originalText}
-                    </button>
-                  );
-                }
-
-                return (
-                  <button
-                    key={token.id}
-                    onClick={() => handleToggleToken(token.id)}
-                    className="inline box-decoration-clone mx-0.5 px-1 py-0 rounded bg-zinc-100 dark:bg-zinc-800/60 text-zinc-900 dark:text-zinc-100 font-semibold border-b border-zinc-300 dark:border-zinc-700 cursor-pointer transition-colors"
-                    title="点击重新遮挡"
-                  >
-                    {token.originalText}
-                  </button>
-                );
-              })}
+              {paraTokens.map(renderClozeToken)}
             </p>
           ))}
         </div>
