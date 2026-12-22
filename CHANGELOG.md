@@ -16,6 +16,9 @@
   - **高频句分级与归入对应篇目（`src/data/goldenVersesData.ts` + `src/components/ArticleExamGuideSection.tsx` + `CatalogView` / `UnderstandingCard` / `AnkiDeckHub` / `CramModeView` / `ScenarioView`）**：为 `GoldenVerse` 新增 `examFrequency`（`must` / `high` / `common`）与 `examSource`，扩充并校准选必中 8 篇高频金句共 33 条（其中超高频必背 16 条、高频 10 条、常考 7 条），修复原《过秦论》`gv_gqn_01` 与《五代史伶官传序》`gv_lgc_01` 情境导引张冠李戴的缺陷；将原本放在 `CramModeView` 顶部的集中面板改为可复用的 `ArticleExamGuideSection`，直接嵌入对应篇目的「诗文典库精读弹窗（`CatalogView`）」与「理解大意抽屉（`UnderstandingCard`）」，并在精读弹窗内自动用补全后的准确译文替换原库残缺/错配译文；同时在 `AnkiDeckHub` 展开后的各篇目行新增「高频 X」「真题 Y」直达入口，`CramModeView` 新增按单篇过滤（`filterArticleOnly`）与「仅背超高频」开关，`ScenarioView` 新增选册筛选（可一键只刷选必中专项真题）。
   - **自动化校验门禁（`tests/dataIntegrity.test.ts`、`tests/articleRepository.test.ts`）**：新增 `XB2_STUDY_GUIDES` 全覆盖及关键句/全诗原文精确子串校验，并将《锦瑟》金句数量断言改为与 `CORE_GOLDEN_VERSES` 动态对齐。
 
+- **独立个人海报工作室**：在 `poster-site/` 新增纯静态网站，提供「午夜收音机 / 纸上漂流 / 拒绝定义 / 昼夜之间」四版个人介绍海报，加入 ENTP/ENTJ 与 P/J 切换、性取向留白、文学与音乐品味等可切换文案；内置 Lorde、Sufjan Stevens、Lana Del Rey、Rosalía 的本地专辑封面，支持标准至 3 倍清晰度 PNG 导出，用于快速制作并保存个人介绍海报，导出过程不依赖外网。
+- **海报文案精简与署名统一**：按反馈将四版海报及站点署名统一为 `EliasYu`，删除解释性长句，只保留名字、ENTP/ENTJ、P/J、音乐风格、艺人名与一句短宣言，让封面和视觉成为主角。
+
 - **全量 100 篇通假词义辨析与逐段文言常识精析**：
   - **数据模型与匹配引擎**：在 `src/data/learningContentTypes.ts` 中新增 `TongjiaDetail`（本字、原义、通假义、原文例句）、`ClassicalNoteCategory`（`词类活用`、`特殊句式`、`古今异义`、`文化常识`）、`ClassicalNote` 与 `ArticleUnderstanding.paragraphNotes`；在 `src/data/flashcardGenerator.ts` 中新增 `matchClassicalNotesForText` 按句段精确匹配文言常识。
   - **全量内容覆盖**：分片补全 `src/data/learningContent/part1.ts` ~ `part5.ts` 共 100 篇古诗文的 `tongjiaDetail`（含补充教材遗漏的通假/破读条目及单字 `context` 限定）与 `paragraphNotes`（涵盖词类活用如使动/意动/名词作状语、特殊句式如判断句/倒装句/被动句、古今异义与文化常识），并在 `tests/dataIntegrity.test.ts` 中新增全量长度对齐、原文精确子串与 `tongjiaDetail` 完整性门禁。
@@ -26,6 +29,9 @@
 
 ### 变更
 
+- **个人海报工作室补充个人资料、支持最多 8 张封面**：默认文案换成「鱼老师，就是你老师 / Elias Yu / 08.04 · LEO / Pansexual · 在光谱上流动 / Pop · Alt-Pop · Rock · Dance / 粥 · 模拟经营 · 开放沙盒 · 保卫萝卜 · VRChat」；新增 Charli xcx《Wuthering Heights》封面作为第 5 张默认封面；封面上限由 4 张放宽到 8 张，增加加号格子用于追加、移除按钮用于删除单张，四套构图按封面数量自动重排（铺底上下两排均分、迷雾叠层扩展散点、杂志右侧自适应分栏、胶片超过 4 张时改双排斜切）；修复 Canvas 封面未按格子裁剪、拼贴越界压到文字区的问题。
+- **海报工作室改用 Canvas 渲染、修正字体与搜索、重做自适应布局**：把 `code_artifact.html` 逐字拼 SVG 的方式换成 Canvas 2D 绘制，统一预览与导出 PNG 的字体；接入 Fraunces（英文与数字）、ZCOOL XiaoWei（中文标题）、Noto Sans SC 与 Space Grotesk（界面），解决中文落到宋体、数字用系统默认字体的问题；修复专辑搜索因 `country=cn` 让中文关键词返回 0 条的问题，改用 JSONP 请求并在失败时回退 fetch，同时限制结果列表高度；重做响应式排版：海报按视口高度限制尺寸、矮屏取消吸顶避免底部裁切、窄屏与平板改单列并把预览放在最前、平板下缩略图改四列、预览外框贴合海报、移动端收紧内边距并消除横向溢出。
+- **个人海报工作室产物优化**：修复桌面端 `code_artifact.html` 中封面渲染、搜索、上传等函数缺失导致页面无法完整运行的问题；改为本地 SVG 实时渲染与原生 Canvas PNG 导出，内置四张默认封面，补齐专辑搜索、本地替换、清空与重置功能；重做深色编辑台、移动端优先预览、画幅与清晰度切换、焦点状态和操作提示，让文件可直接打开使用并减少第三方依赖。
 - **全量语料索引化与主包瘦身**：彻底剥离主包对全量语料的静态引入，将名句检索索引抽离为按需加载的 `src/data/goldenVerseMatcher.ts`，并在 `ArticlePickerModal.tsx` 与 `CommandPalette.tsx` 打开弹窗时异步导入；生产构建主包 `dist/assets/index-*.js` 由 `475.63 kB`（gzip `152.10 kB`）降至 `302.57 kB`（gzip `90.47 kB`）。
 - **GitHub 开发风热力图重构与主页极简精简**：重写 `src/components/Heatmap.tsx`，改为 53 周紧凑型小方格（`13px` 方块、`3px` 间距、`2px` 圆角、GitHub 经典绿阶与内描边、`Less / More` 图例及 `Mon/Wed/Fri` 缩写标尺），解决原 26 周被拉伸成稀疏大方块的版式问题，并移除无交互日期格的 `cursor-pointer`；同时精简 `src/views/DashboardView.tsx` 中的修饰性长句与副标题（如急救队列、选册牌组、重点长篇与 KPI 卡片冗余说明），让主页更干净利落。
 - **极简去重与热力图/字体回退精简**：保留原有黑白灰极简视觉基调，移除 `.font-classical` 中易发虚的 `SimSun` 回退（无思源宋体/苹方宋体时平滑回退至现代无衬线并启用 `text-autospace: normal`）；`StudyToolbar.tsx` 与 `FlipCardBody.tsx` 在 `xl` 宽屏自动隐藏与 `StudySidebar` 重复的进度条及注音/大意入口；`Heatmap.tsx` 去除与首页 KPI 重复的统计胶囊并扩展为按星期对齐的 26 周自适应网格。

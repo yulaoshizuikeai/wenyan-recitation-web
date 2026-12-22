@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#eeede7" />
+  <title>EliasYu · Poster Studio</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="回到海报工作室">
+      <span class="brand-mark">E.</span>
+      <span>EliasYu<span class="brand-sub">POSTER STUDIO</span></span>
+    </a>
+    <div class="top-note"><span class="live-dot"></span> 本地生成 · 无需上传</div>
+  </header>
+
+  <main class="workspace">
+    <aside class="style-panel" aria-label="海报方案">
+      <div class="panel-heading">
+        <p class="eyebrow">SELECT A MOOD</p>
+        <h1>选一版，导出。</h1>
+        <p class="intro">四版海报，四种心情。</p>
+      </div>
+      <div class="style-list" id="styleList"></div>
+      <div class="little-note">
+        <span>✦</span>
+        <p>喜欢不是一道单选题。<br />人也不是。</p>
+      </div>
+    </aside>
+
+    <section class="preview-panel" aria-label="海报预览">
+      <div class="preview-meta">
+        <span id="editionLabel">EDITION 01 / 04</span>
+        <span id="posterTitle">午夜收音机</span>
+      </div>
+      <div class="poster-stage" id="posterStage"></div>
+      <div class="preview-caption">
+        <span id="posterDescription"></span>
+        <span class="size-note">900 × 1200 PX</span>
+      </div>
+    </section>
+
+    <aside class="control-panel" aria-label="导出设置">
+      <div class="control-block">
+        <p class="eyebrow">MAKE IT YOURS</p>
+        <h2>导出设置</h2>
+      </div>
+      <div class="control-block">
+        <label class="control-label" for="exportScale">清晰度</label>
+        <div class="segmented" id="scaleControl">
+          <button type="button" data-scale="1">标准</button>
+          <button type="button" data-scale="2" class="active">高清 <span>2×</span></button>
+          <button type="button" data-scale="3">超清 <span>3×</span></button>
+        </div>
+        <p class="hint" id="scaleHint">1800 × 2400 px · 适合分享</p>
+      </div>
+      <div class="control-block">
+        <label class="control-label" for="copyTone">海报短句</label>
+        <select id="copyTone">
+          <option value="soft">NO LABEL. JUST LOVE.</option>
+          <option value="direct">ONLY IF I LIKE YOU.</option>
+        </select>
+      </div>
+      <div class="control-block">
+        <span class="control-label">专辑封面</span>
+        <div class="album-options" id="albumOptions"></div>
+        <p class="hint">至少保留一张，让音乐替你说话。</p>
+      </div>
+      <div class="control-block export-block">
+        <button class="export-button" id="exportButton" type="button">
+          <span>导出我的海报</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 16v4h14v-4" /></svg>
+        </button>
+        <p class="export-note" id="exportNote" aria-live="polite">PNG 格式 · 在浏览器本地完成</p>
+      </div>
+      <div class="credits">
+        <p>封面仅作为个人音乐品味的展示。</p>
+        <p>音乐、文学，以及所有无法归类的心动。</p>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <span>ELIASYU © 2026</span>
+    <span>MADE OF MUSIC, WORDS &amp; IN-BETWEEN.</span>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
