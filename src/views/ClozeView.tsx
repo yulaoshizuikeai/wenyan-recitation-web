@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useRef } from "react";
+import React, { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import type { Article } from "../data/curriculumTypes";
 import { ARTICLE_INDEX, ARTICLE_INDEX_MAP } from "../data/curriculumIndex";
 import { getCachedArticleById, loadArticleById } from "../data/curriculumLoader";
@@ -31,7 +31,7 @@ interface ClozeViewProps {
   onOpenArticleInView?: (articleId: string, view: NavViewName) => void;
 }
 
-type NavViewName = "snowball" | "cloze" | "flipcard" | "catalog";
+type NavViewName = "snowball" | "cloze" | "catalog";
 
 export const ClozeView: React.FC<ClozeViewProps> = ({
   initialArticleId: propInitialArticleId,
@@ -98,6 +98,7 @@ export const ClozeView: React.FC<ClozeViewProps> = ({
   }, [fontSizeIndex]);
   const [revealAll, setRevealAll] = useState<boolean>(false);
   const [revealedTokenIds, setRevealedTokenIds] = useState<Set<number>>(new Set());
+  const revealedOrderRef = useRef<number[]>([]);
   const [showArticlePicker, setShowArticlePicker] = useState<boolean>(false);
   const [showPhonetics, setShowPhonetics] = useState<boolean>(false);
   const [showUnderstanding, setShowUnderstanding] = useState<boolean>(false);
@@ -111,6 +112,7 @@ export const ClozeView: React.FC<ClozeViewProps> = ({
     if (prevArticleIdRef.current !== selectedArticleId) {
       prevArticleIdRef.current = selectedArticleId;
       setRevealedTokenIds(new Set());
+      revealedOrderRef.current = [];
       setRevealAll(false);
       setHasRestoredNotice(false);
       setShowPhonetics(false);
@@ -270,8 +272,13 @@ export const ClozeView: React.FC<ClozeViewProps> = ({
     const next = new Set(revealedTokenIds);
     if (next.has(tokenId)) {
       next.delete(tokenId);
+      revealedOrderRef.current = revealedOrderRef.current.filter((id) => id !== tokenId);
     } else {
       next.add(tokenId);
+      revealedOrderRef.current = [
+        ...revealedOrderRef.current.filter((id) => id !== tokenId),
+        tokenId
+      ];
     }
     setRevealedTokenIds(next);
   };
@@ -280,6 +287,10 @@ export const ClozeView: React.FC<ClozeViewProps> = ({
     if (!activeTypingToken) return;
     const next = new Set(revealedTokenIds);
     next.add(activeTypingToken.id);
+    revealedOrderRef.current = [
+      ...revealedOrderRef.current.filter((id) => id !== activeTypingToken.id),
+      activeTypingToken.id
+    ];
     setRevealedTokenIds(next);
     const nextUnrevealed = maskedTokens.find(
       (t) => t.id !== activeTypingToken.id && !next.has(t.id)
@@ -319,16 +330,17 @@ export const ClozeView: React.FC<ClozeViewProps> = ({
     sound.playCorrect();
   };
 
-  const handleLevelChange = (lvl: number) => {
+  const handleLevelChange = useCallback((lvl: number) => {
     setLevel(lvl);
     setRevealedTokenIds(new Set());
+    revealedOrderRef.current = [];
     setRevealAll(false);
     setHasRestoredNotice(false);
-  };
+  }, []);
 
   const isGlobalModalOpen = Boolean(appCtx?.showCommandPalette || appCtx?.showShortcuts);
 
-  // PC 键盘操作：←/→ 调整遮挡等级，R 全览切换
+  // PC 键盘操作：Space 逐空揭晓，Z/Backspace 盖回，0-4 直达等级，←/→ 升降等级，R 全览切换
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.isComposing || e.keyCode === 229) return;
@@ -347,12 +359,62 @@ export const ClozeView: React.FC<ClozeViewProps> = ({
       }
       if (e.altKey || e.ctrlKey || e.metaKey) return;
 
-      if (e.code === "ArrowLeft") {
+      if (e.code === "Space") {
+        if (level > 0 && !revealAll) {
+          e.preventDefault();
+          const nextToken = maskedTokens.find((t) => !revealedTokenIds.has(t.id));
+          if (nextToken) {
+            sound.playReveal();
+            setRevealedTokenIds((prev) => {
+              const next = new Set(prev);
+              next.add(nextToken.id);
+              return next;
+            });
+            revealedOrderRef.current = [
+              ...revealedOrderRef.current.filter((id) => id !== nextToken.id),
+              nextToken.id
+            ];
+            document
+              .querySelector(`[data-cloze-token-id="${nextToken.id}"]`)
+              ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+          }
+        }
+      } else if (e.key === "z" || e.key === "Z" || e.key === "Backspace") {
+        if (level > 0 && !revealAll && revealedTokenIds.size > 0) {
+          e.preventDefault();
+          let targetId: number | undefined;
+          while (revealedOrderRef.current.length > 0) {
+            const candidate = revealedOrderRef.current.pop();
+            if (candidate !== undefined && revealedTokenIds.has(candidate)) {
+              targetId = candidate;
+              break;
+            }
+          }
+          if (targetId === undefined) {
+            const revealedArr = Array.from(revealedTokenIds);
+            targetId = revealedArr[revealedArr.length - 1];
+          }
+          if (targetId !== undefined) {
+            const idToHide = targetId;
+            setRevealedTokenIds((prev) => {
+              const next = new Set(prev);
+              next.delete(idToHide);
+              return next;
+            });
+            document
+              .querySelector(`[data-cloze-token-id="${idToHide}"]`)
+              ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+          }
+        }
+      } else if (!e.repeat && (e.key === "0" || e.key === "1" || e.key === "2" || e.key === "3" || e.key === "4")) {
+        e.preventDefault();
+        handleLevelChange(Number(e.key));
+      } else if (e.code === "ArrowLeft") {
         e.preventDefault();
         handleLevelChange(Math.max(0, level - 1));
       } else if (e.code === "ArrowRight") {
         e.preventDefault();
-        handleLevelChange(Math.min(levelsConfig.length - 1, level + 1));
+        handleLevelChange(Math.min(4, level + 1));
       } else if (e.key === "r" || e.key === "R") {
         e.preventDefault();
         setRevealAll(prev => !prev);
@@ -361,7 +423,17 @@ export const ClozeView: React.FC<ClozeViewProps> = ({
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [level, isGlobalModalOpen, showArticlePicker, showPhonetics, showUnderstanding]);
+  }, [
+    level,
+    revealAll,
+    maskedTokens,
+    revealedTokenIds,
+    handleLevelChange,
+    isGlobalModalOpen,
+    showArticlePicker,
+    showPhonetics,
+    showUnderstanding
+  ]);
 
   const handleSelectArticleFromPicker = (articleId: string) => {
     setSelectedArticleId(articleId);
@@ -369,6 +441,7 @@ export const ClozeView: React.FC<ClozeViewProps> = ({
     appCtx?.setResumeExtra(undefined);
     setShowArticlePicker(false);
     setRevealedTokenIds(new Set());
+    revealedOrderRef.current = [];
     setRevealAll(false);
     setHasRestoredNotice(false);
     setShowPhonetics(false);
@@ -387,6 +460,7 @@ export const ClozeView: React.FC<ClozeViewProps> = ({
       return (
         <button
           key={token.id}
+          data-cloze-token-id={token.id}
           onClick={() => handleToggleToken(token.id)}
           className={`inline box-decoration-clone mx-0.5 px-1 py-0 rounded border-b border-dashed text-transparent select-none cursor-pointer transition-colors ${
             isActiveTarget
@@ -403,6 +477,7 @@ export const ClozeView: React.FC<ClozeViewProps> = ({
     return (
       <button
         key={token.id}
+        data-cloze-token-id={token.id}
         onClick={() => handleToggleToken(token.id)}
         className="inline box-decoration-clone mx-0.5 px-1 py-0 rounded bg-zinc-100 dark:bg-zinc-800/60 text-zinc-900 dark:text-zinc-100 font-semibold border-b border-zinc-300 dark:border-zinc-700 cursor-pointer transition-colors"
         title="点击重新遮挡"
@@ -527,7 +602,9 @@ export const ClozeView: React.FC<ClozeViewProps> = ({
       sidebarProgressLabel={`遮挡等级 ${levelsConfig[level].name}`}
       sidebarProgressPercent={((level + 1) / levelsConfig.length) * 100}
       sidebarShortcuts={[
-        { keys: "← / →", label: "降低 / 提高遮挡" },
+        { keys: "Space", label: "逐空揭晓下一个" },
+        { keys: "Z / Backspace", label: "盖回最近揭晓" },
+        { keys: "0–4 / ← →", label: "切换遮挡等级" },
         { keys: "R", label: "全览 / 恢复遮挡" }
       ]}
       sidebarHint="先按当前梯度整段默背，卡住再点虚线框刮开单字。连续两档都能顺畅背完，就可以升一档。"
@@ -591,6 +668,9 @@ export const ClozeView: React.FC<ClozeViewProps> = ({
               ? "点击任意虚线空缺选中，在下方输入关键词并按 Enter 核对"
               : "轻触虚线下划线框即可刮开核对，再次轻触可重新遮挡"}
           </p>
+          <p className="hidden sm:flex items-center justify-center text-[11px] text-zinc-400 dark:text-zinc-500 mt-1.5">
+            Space 逐空揭晓 · Z 盖回 · 0-4 切级 · R 全览
+          </p>
         </div>
 
         {/* L1 Typing Recall Bar (Track L2.3) */}
@@ -609,6 +689,10 @@ export const ClozeView: React.FC<ClozeViewProps> = ({
                     onClick={() => {
                       const next = new Set(revealedTokenIds);
                       next.add(activeTypingToken.id);
+                      revealedOrderRef.current = [
+                        ...revealedOrderRef.current.filter((id) => id !== activeTypingToken.id),
+                        activeTypingToken.id
+                      ];
                       setRevealedTokenIds(next);
                     }}
                     className="text-[11px] text-sky-600 dark:text-sky-400 hover:underline"

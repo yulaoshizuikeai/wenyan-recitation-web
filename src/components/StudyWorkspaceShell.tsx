@@ -35,7 +35,7 @@ export interface StudyWorkspaceShellProps {
   /** 主画布列自定义样式类（默认 `min-w-0 space-y-4`） */
   mainClassName?: string;
 
-  /** 是否隐藏右侧边栏（例如 FlipCardView 在牌组选册页时） */
+  /** 是否隐藏右侧边栏 */
   hideSidebar?: boolean;
 
   // ── Toolbar ──

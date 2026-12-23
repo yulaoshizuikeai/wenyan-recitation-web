@@ -4,7 +4,6 @@ import {
   VolumeX,
   BookOpen,
   Layers,
-  Sparkles,
   HelpCircle,
   Settings as SettingsIcon,
   Menu,
@@ -32,12 +31,11 @@ export type { NavView };
 export const NAV_SHORTCUT_ORDER: { view: NavView; key: string; label: string }[] = [
   { view: "dashboard", key: "1", label: "概览" },
   { view: "snowball", key: "2", label: "长卷滚雪球" },
-  { view: "flipcard", key: "3", label: "牌组闪卡" },
-  { view: "cloze", key: "4", label: "渐进遮挡" },
-  { view: "cram", key: "5", label: "考前抱佛脚" },
-  { view: "scenario", key: "6", label: "高考默写" },
-  { view: "catalog", key: "7", label: "诗文典库" },
-  { view: "settings", key: "8", label: "设置" }
+  { view: "cloze", key: "3", label: "渐进遮挡" },
+  { view: "cram", key: "4", label: "考前抱佛脚" },
+  { view: "scenario", key: "5", label: "高考默写" },
+  { view: "catalog", key: "6", label: "诗文典库" },
+  { view: "settings", key: "7", label: "设置" }
 ];
 
 const VOL_SCOPE_LABELS: Record<string, string> = {
@@ -192,14 +190,12 @@ export const Navbar: React.FC<NavbarProps> = ({
   // PC 顶栏导航：4 个一级支柱（概览 / 背诵模式组 / 冲刺默写组 / 诗文典库）
   const isStudyView =
     currentView === "snowball" ||
-    currentView === "flipcard" ||
     currentView === "cloze" ||
     currentView === "cram" ||
     currentView === "scenario";
 
   const studyItems: { id: NavView; label: string; icon: React.ReactNode }[] = [
     { id: "snowball", label: "滚雪球", icon: <Layers className="w-3.5 h-3.5" /> },
-    { id: "flipcard", label: "牌组闪卡", icon: <Sparkles className="w-3.5 h-3.5" /> },
     { id: "cloze", label: "渐进遮挡", icon: <Eye className="w-3.5 h-3.5" /> }
   ];
 
@@ -345,7 +341,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       ? "text-zinc-900 dark:text-zinc-100 bg-zinc-100 dark:bg-zinc-800"
                       : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800"
                   }`}
-                  title="设置（Alt + 8）"
+                  title="设置（Alt + 7）"
                   aria-label="设置"
                 >
                   <SettingsIcon className="w-4 h-4" />
@@ -457,7 +453,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               {[
                 { id: "dashboard" as NavView, label: "研习概览", icon: <BarChart2 className="w-4 h-4" /> },
                 { id: "snowball" as NavView, label: "长卷滚雪球", icon: <Layers className="w-4 h-4" /> },
-                { id: "flipcard" as NavView, label: "牌组闪卡", icon: <Sparkles className="w-4 h-4" /> },
                 { id: "cloze" as NavView, label: "渐进遮挡背诵", icon: <Eye className="w-4 h-4" />, badge: "L0-L4", badgeClass: "bg-zinc-100 dark:bg-zinc-800 text-zinc-500 font-medium" },
                 { id: "cram" as NavView, label: "考前抱佛脚", icon: <Flame className="w-4 h-4 text-red-500" /> },
                 { id: "scenario" as NavView, label: "高考情境默写真题", icon: <HelpCircle className="w-4 h-4" />, badge: "真题库", badgeClass: "bg-red-100 dark:bg-red-950 text-red-700 dark:text-red-300 font-semibold" },
@@ -514,7 +509,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   选择背诵教材范围
                 </h3>
                 <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                  设定当前滚雪球、翻转闪卡与遮挡背诵的目标教材分册
+                  设定当前滚雪球与渐进遮挡的目标教材分册
                 </p>
               </div>
               <button

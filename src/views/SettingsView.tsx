@@ -3,7 +3,6 @@ import { sound } from "../sound/audioSynthesizer";
 import { resetAllProgress, getSetting, exportAllProgress, importAllProgress, BackupData } from "../storage/db";
 import { studyStore } from "../storage/studyStore";
 import { getFsrsSettings, saveFsrsSettings } from "../domain/fsrs/fsrsEngine";
-import { ankiScheduler } from "../domain/fsrs/ankiScheduler";
 import { getLocalDateString } from "../utils/date";
 import { AppTheme, toggleTheme } from "../utils/theme";
 import { useLastSession, formatRelativeTime } from "../storage/sessionTracker";
@@ -37,8 +36,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const onThemeChange = propOnThemeChange ?? appCtx?.setTheme;
   const [retention, setRetention] = useState<number>(0.93);
   const [factor, setFactor] = useState<number>(0.72);
-  const [dailyNewLimitInput, setDailyNewLimitInput] = useState<string>("20");
-  const [dailyReviewLimitInput, setDailyReviewLimitInput] = useState<string>("100");
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [autoResume, setAutoResume] = useState<boolean>(false);
@@ -50,12 +47,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
   useRegisterModalOpen(showResetConfirm);
 
-  const parseAndClampInt = (raw: string, fallback: number, min: number, max: number): number => {
-    const parsed = Number.parseInt(raw, 10);
-    if (!Number.isFinite(parsed)) return fallback;
-    return Math.min(max, Math.max(min, parsed));
-  };
-
   useEffect(() => {
     isMountedRef.current = true;
     let cancelled = false;
@@ -66,12 +57,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       if (!cancelled) {
         setRetention(s.requestRetention);
         setFactor(s.recitationStabilityFactor);
-      }
-    });
-    ankiScheduler.getSettings().then(s => {
-      if (!cancelled) {
-        setDailyNewLimitInput(String(s.dailyNewLimit));
-        setDailyReviewLimitInput(String(s.dailyReviewLimit));
       }
     });
     return () => {
@@ -102,20 +87,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   };
 
   const handleSaveSettings = async () => {
-    const clampedNewLimit = parseAndClampInt(dailyNewLimitInput, 20, 5, 100);
-    const clampedReviewLimit = parseAndClampInt(dailyReviewLimitInput, 100, 20, 500);
-    setDailyNewLimitInput(String(clampedNewLimit));
-    setDailyReviewLimitInput(String(clampedReviewLimit));
-
     await saveFsrsSettings({
       requestRetention: retention,
       recitationStabilityFactor: factor
-    });
-    const existing = await ankiScheduler.getSettings();
-    await ankiScheduler.saveSettings({
-      ...existing,
-      dailyNewLimit: clampedNewLimit,
-      dailyReviewLimit: clampedReviewLimit
     });
 
     if (!isMountedRef.current) return;
@@ -162,12 +136,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         if (isMountedRef.current) {
           setRetention(s.requestRetention);
           setFactor(s.recitationStabilityFactor);
-        }
-      });
-      ankiScheduler.getSettings().then(s => {
-        if (isMountedRef.current) {
-          setDailyNewLimitInput(String(s.dailyNewLimit));
-          setDailyReviewLimitInput(String(s.dailyReviewLimit));
         }
       });
 
@@ -380,45 +348,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <p className="text-[11px] text-zinc-400 mt-0.5">
               推荐 0.72。针对古文起承转合长篇背诵特征的衰减曲线补偿参数。
             </p>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 pt-2">
-            <div>
-              <label htmlFor="settings-daily-new-limit" className="font-medium text-zinc-800 dark:text-zinc-200 block mb-1">
-                每日新学句数上限
-              </label>
-              <input
-                id="settings-daily-new-limit"
-                type="number"
-                min={5}
-                max={100}
-                value={dailyNewLimitInput}
-                onChange={e => setDailyNewLimitInput(e.target.value)}
-                onBlur={() =>
-                  setDailyNewLimitInput(String(parseAndClampInt(dailyNewLimitInput, 20, 5, 100)))
-                }
-                aria-label="每日新学句数上限"
-                className="w-full px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800 text-xs font-mono text-zinc-900 dark:text-zinc-100"
-              />
-            </div>
-            <div>
-              <label htmlFor="settings-daily-review-limit" className="font-medium text-zinc-800 dark:text-zinc-200 block mb-1">
-                每日温习上限
-              </label>
-              <input
-                id="settings-daily-review-limit"
-                type="number"
-                min={20}
-                max={500}
-                value={dailyReviewLimitInput}
-                onChange={e => setDailyReviewLimitInput(e.target.value)}
-                onBlur={() =>
-                  setDailyReviewLimitInput(String(parseAndClampInt(dailyReviewLimitInput, 100, 20, 500)))
-                }
-                aria-label="每日温习上限"
-                className="w-full px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800 text-xs font-mono text-zinc-900 dark:text-zinc-100"
-              />
-            </div>
           </div>
 
           <button

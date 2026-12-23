@@ -7,7 +7,6 @@ import {
   Clock,
   ArrowRight,
   Layers,
-  Sparkles,
   Eye,
   Flame,
   BookOpen,
@@ -20,8 +19,6 @@ export function getModeIcon(view: NavView, className = "w-4 h-4") {
   switch (view) {
     case "snowball":
       return <Layers className={className} />;
-    case "flipcard":
-      return <Sparkles className={className} />;
     case "cloze":
       return <Eye className={className} />;
     case "cram":

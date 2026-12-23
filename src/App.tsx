@@ -8,7 +8,6 @@ import { StudyAppProvider, useStudyApp } from "./state/StudyAppContext";
 import { useWorkspaceShortcuts } from "./hooks/useWorkspaceShortcuts";
 
 const SnowballView = React.lazy(() => import("./views/SnowballView").then(m => ({ default: m.SnowballView })));
-const FlipCardView = React.lazy(() => import("./views/FlipCardView").then(m => ({ default: m.FlipCardView })));
 const ClozeView = React.lazy(() => import("./views/ClozeView").then(m => ({ default: m.ClozeView })));
 const ScenarioView = React.lazy(() => import("./views/ScenarioView").then(m => ({ default: m.ScenarioView })));
 const CramModeView = React.lazy(() => import("./views/CramModeView").then(m => ({ default: m.CramModeView })));
@@ -112,7 +111,7 @@ function AppShell() {
     navigateToArticle,
   } = useStudyApp();
 
-  // 全局统一快捷键调度：? 快捷键帮助、Cmd/Ctrl + K 命令面板、Alt + 1~8 视图切换
+  // 全局统一快捷键调度：? 快捷键帮助、Cmd/Ctrl + K 命令面板、Alt + 1~7 视图切换
   useWorkspaceShortcuts({
     onToggleShortcuts: toggleShortcuts,
     onToggleCommandPalette: toggleCommandPalette,
@@ -134,7 +133,6 @@ function AppShell() {
           <Suspense fallback={<ViewLoadingFallback />}>
             {currentView === "cram" && <CramModeView />}
             {currentView === "snowball" && <SnowballView />}
-            {currentView === "flipcard" && <FlipCardView />}
             {currentView === "cloze" && <ClozeView />}
             {currentView === "scenario" && <ScenarioView />}
             {currentView === "catalog" && <CatalogView />}

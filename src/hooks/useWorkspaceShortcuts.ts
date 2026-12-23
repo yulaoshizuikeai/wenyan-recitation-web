@@ -8,7 +8,7 @@
  *   2. 弹窗打开时冻结快捷键（仅保留 Esc 关闭弹窗）
  *   3. `?` 切换快捷键帮助面板
  *   4. `Cmd/Ctrl + K` 切换命令面板
- *   5. `Alt + 1~8` 切换视图（与修饰键隔离，不与 Ctrl / Cmd 冲突）
+ *   5. `Alt + 1~7` 切换视图（与修饰键隔离，不与 Ctrl / Cmd 冲突）
  *
  * @example
  * ```tsx
@@ -28,12 +28,11 @@ import type { NavView } from "../storage/sessionTracker";
 const ALT_DIGIT_TO_VIEW: Record<string, NavView> = {
   "1": "dashboard",
   "2": "snowball",
-  "3": "flipcard",
-  "4": "cloze",
-  "5": "cram",
-  "6": "scenario",
-  "7": "catalog",
-  "8": "settings",
+  "3": "cloze",
+  "4": "cram",
+  "5": "scenario",
+  "6": "catalog",
+  "7": "settings",
 };
 
 export interface UseWorkspaceShortcutsOptions {
@@ -41,7 +40,7 @@ export interface UseWorkspaceShortcutsOptions {
   onToggleShortcuts: () => void;
   /** 切换命令面板 */
   onToggleCommandPalette: () => void;
-  /** 切换视图（Alt + 1~8） */
+  /** 切换视图（Alt + 1~7） */
   onSwitchView: (view: NavView) => void;
   /**
    * 任意弹窗/模态框是否处于打开状态。

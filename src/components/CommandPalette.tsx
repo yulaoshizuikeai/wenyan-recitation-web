@@ -3,7 +3,7 @@
  *
  * 支持在全站任意页面一键呼出，完成：
  *   1. 秒搜全部 100 篇古诗文（按篇名、作者、朝代、所属教材分册、体裁检索）
- *   2. 直达 5 种学习模式与全部 8 个视图（概览、滚雪球、闪卡、渐进遮挡、抱佛脚、高考默写、典库、设置）
+ *   2. 直达 4 种学习模式与全部 7 个视图（概览、滚雪球、渐进遮挡、抱佛脚、高考默写、典库、设置）
  *   3. 快速切换教材范围（selectedScope：高考 72 篇、全 11 册、必修、选必、分册等）
  *   4. 快速切换主题（浅色 / 深色）与编钟音效
  *
@@ -17,7 +17,6 @@ import {
   X,
   BarChart2,
   Layers,
-  Sparkles,
   Eye,
   Flame,
   HelpCircle,
@@ -107,18 +106,10 @@ const VIEW_DEFINITIONS: ViewMeta[] = [
     isStudyMode: true,
   },
   {
-    view: "flipcard",
-    label: "牌组闪卡",
-    description: "FSRS-5 间隔重复与正反双向挖空记忆",
-    shortcut: "Alt + 3",
-    keywords: "flipcard 闪卡 anki 复习 模式",
-    isStudyMode: true,
-  },
-  {
     view: "cloze",
     label: "渐进遮挡",
     description: "L0-L4 分级刻漏字遮挡自测",
-    shortcut: "Alt + 4",
+    shortcut: "Alt + 3",
     keywords: "cloze 渐进遮挡 刻漏字 填空 模式",
     isStudyMode: true,
   },
@@ -126,7 +117,7 @@ const VIEW_DEFINITIONS: ViewMeta[] = [
     view: "cram",
     label: "考前抱佛脚",
     description: "72 篇名句高频考点速刷与卡壳标记",
-    shortcut: "Alt + 5",
+    shortcut: "Alt + 4",
     keywords: "cram 考前抱佛脚 名句 金句 突击 模式",
     isStudyMode: true,
   },
@@ -134,7 +125,7 @@ const VIEW_DEFINITIONS: ViewMeta[] = [
     view: "scenario",
     label: "高考默写",
     description: "理解性情境默写真题与逐字批改",
-    shortcut: "Alt + 6",
+    shortcut: "Alt + 5",
     keywords: "scenario 高考默写 情境 真题 模式",
     isStudyMode: true,
   },
@@ -142,19 +133,19 @@ const VIEW_DEFINITIONS: ViewMeta[] = [
     view: "catalog",
     label: "诗文典库",
     description: "全 100 篇古诗文精读、注释、译文与注音",
-    shortcut: "Alt + 7",
+    shortcut: "Alt + 6",
     keywords: "catalog 典库 目录 精读 原文",
   },
   {
     view: "settings",
     label: "系统设置",
-    description: "FSRS 参数、每日配额、主题与备份导入导出",
-    shortcut: "Alt + 8",
+    description: "FSRS 参数、主题与备份导入导出",
+    shortcut: "Alt + 7",
     keywords: "settings 设置 参数 备份",
   },
 ];
 
-const ARTICLE_TARGET_VIEWS = new Set<NavView>(["snowball", "flipcard", "cloze", "catalog"]);
+const ARTICLE_TARGET_VIEWS = new Set<NavView>(["snowball", "cloze", "catalog"]);
 
 function getViewIcon(view: NavView) {
   switch (view) {
@@ -162,8 +153,6 @@ function getViewIcon(view: NavView) {
       return <BarChart2 className="w-4 h-4" />;
     case "snowball":
       return <Layers className="w-4 h-4" />;
-    case "flipcard":
-      return <Sparkles className="w-4 h-4" />;
     case "cloze":
       return <Eye className="w-4 h-4" />;
     case "cram":
@@ -358,11 +347,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         isActive: a.id === activeArticleId,
         onExecute: executeAndClose(() => {
           const extra: SessionExtra | undefined =
-            targetArticleView === "flipcard"
-              ? { queueMode: "article", autoStart: true }
-              : targetArticleView === "catalog"
-                ? { openReader: true }
-                : undefined;
+            targetArticleView === "catalog"
+              ? { openReader: true }
+              : undefined;
           onSelectArticle(a.id, targetArticleView, extra);
         }),
       };

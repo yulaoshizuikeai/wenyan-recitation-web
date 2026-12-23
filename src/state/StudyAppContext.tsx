@@ -51,7 +51,6 @@ export interface HashRoute {
 const VIEW_TO_SEGMENT: Record<NavView, string> = {
   dashboard: "dashboard",
   snowball: "snowball",
-  flipcard: "flipcard",
   cloze: "cloze",
   cram: "cram",
   scenario: "scenario",
@@ -64,7 +63,7 @@ const SEGMENT_TO_VIEW: Record<string, NavView> = Object.fromEntries(
 );
 
 /** 需要 articleId 的视图 */
-const ARTICLE_VIEWS = new Set<NavView>(["snowball", "cloze", "flipcard", "catalog"]);
+const ARTICLE_VIEWS = new Set<NavView>(["snowball", "cloze", "catalog"]);
 
 /** 验证 articleId 是否存在于数据集中（惰性缓存） */
 let _articleIdSet: Set<string> | null = null;
@@ -80,11 +79,12 @@ function isValidArticleId(id: string): boolean {
  * 纯函数，可独立单测。
  *
  * @param hash — `location.hash`，例如 `"#/snowball/art_bx1_12"` 或 `""` 或 `"#/dashboard"`
- * @returns 解析出的 `HashRoute`；不合法时降级为 `{ view: "dashboard" }`
+ * @returns 解析出的 `HashRoute`；不合法（或旧的 `#/flipcard...`）时降级为 `{ view: "dashboard" }`
  *
  * @example
  * parseHashRoute("#/snowball/art_bx1_12") // { view: "snowball", articleId: "art_bx1_12" }
  * parseHashRoute("#/cram")                // { view: "cram" }
+ * parseHashRoute("#/flipcard/art_bx1_12") // { view: "dashboard" }
  * parseHashRoute("")                      // { view: "dashboard" }
  * parseHashRoute("#/unknown")             // { view: "dashboard" }
  */
@@ -176,8 +176,6 @@ export interface StudyAppActions {
   navigateToArticle: (articleId: string, view: NavView, extra?: SessionExtra) => void;
   /** 注册/注销局部模态框打开状态，用于屏蔽全局快捷键 */
   registerModalOpen: (id: string, isOpen: boolean) => void;
-  /** 一键进入闪卡高频卡壳急救队列 */
-  startRescueFlipCard: () => void;
   /** 恢复上次学习会话 */
   resumeSession: (session: LastSessionState) => void;
 }
@@ -410,13 +408,6 @@ export const StudyAppProvider: React.FC<StudyAppProviderProps> = ({ children }) 
     }
   }, []);
 
-  const startRescueFlipCard = useCallback(() => {
-    userNavigatedRef.current = true;
-    setResumeExtra({ queueMode: "rescue" });
-    setCurrentViewRaw("flipcard");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, []);
-
   // ── Context Value ──
   const value = useMemo<StudyAppContextValue>(() => ({
     // State
@@ -442,7 +433,6 @@ export const StudyAppProvider: React.FC<StudyAppProviderProps> = ({ children }) 
     setShowCommandPalette,
     navigateToArticle,
     registerModalOpen,
-    startRescueFlipCard,
     resumeSession,
   }), [
     currentView,
@@ -463,7 +453,6 @@ export const StudyAppProvider: React.FC<StudyAppProviderProps> = ({ children }) 
     toggleCommandPalette,
     navigateToArticle,
     registerModalOpen,
-    startRescueFlipCard,
     resumeSession,
   ]);
 

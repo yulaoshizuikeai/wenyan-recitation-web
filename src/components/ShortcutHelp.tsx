@@ -20,25 +20,24 @@ const MODE_SHORTCUTS: { group: string; items: { keys: string; label: string }[] 
     ]
   },
   {
-    group: "牌组闪卡",
-    items: [
-      { keys: "Space", label: "翻卡" },
-      { keys: "1 / 2 / 3 / 4", label: "评分（重来 / 困难 / 良好 / 简单）" }
-    ]
-  },
-  {
     group: "渐进遮挡",
     items: [
-      { keys: "← / →", label: "降低 / 提高遮挡等级" },
+      { keys: "Space", label: "逐词揭晓下一空" },
+      { keys: "Z / Backspace", label: "重新盖上上一空" },
+      { keys: "0–4", label: "直切遮挡等级" },
+      { keys: "← / →", label: "降低 / 提高等级" },
       { keys: "R", label: "全览 / 恢复遮挡" }
     ]
   },
   {
     group: "考前抱佛脚",
     items: [
-      { keys: "Space", label: "翻句" },
-      { keys: "← / →", label: "上一条 / 下一条" },
-      { keys: "1 / 2 / 3", label: "卡壳 / 存疑 / 已过关" }
+      { keys: "Space", label: "翻句 / 显隐当前句" },
+      { keys: "↑↓ / J K", label: "移动光标（列表遮挡）" },
+      { keys: "M", label: "开关列表遮挡" },
+      { keys: "← / →", label: "上一条 / 下一条（卡片）" },
+      { keys: "R", label: "全部显隐" },
+      { keys: "1 / 2 / 3", label: "标记卡壳 / 存疑 / 已过关" }
     ]
   },
   {

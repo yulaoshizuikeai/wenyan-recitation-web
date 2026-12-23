@@ -1,5 +1,5 @@
 /**
- * TypingRecallInput — Track L2.3 reusable typing recall input for FlipCard & Cloze L1.
+ * TypingRecallInput — Track L2.3 reusable typing recall input for Cloze L1.
  * Normalizes punctuation/whitespace, handles Chinese IME composition cleanly,
  * isolates keyboard events from global shortcuts, and renders per-character feedback.
  */

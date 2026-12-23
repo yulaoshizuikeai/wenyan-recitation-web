@@ -1,9 +1,9 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { ARTICLE_INDEX, ARTICLE_INDEX_MAP } from "../data/curriculumIndex";
-import { VOLUME_DECKS, computeDeckStats } from "../data/ankiDecks";
-import { filterArticlesByScope } from "../data/articleTaxonomy";
-import type { Flashcard } from "../data/flashcardGenerator";
+import React, { useMemo, useState } from "react";
+import { ARTICLE_INDEX_MAP } from "../data/curriculumIndex";
+import { CORE_GOLDEN_VERSES } from "../data/goldenVersesData";
+import { GAOKAO_SCENARIO_QUESTIONS } from "../data/scenarioData";
 import { Heatmap } from "../components/Heatmap";
+import { getCramModuleKey } from "../components/ArticleExamGuideSection";
 import { useStudyStore, studyStore } from "../storage/studyStore";
 import { NavView } from "../components/Navbar";
 import { useLastSession, LastSessionState, SessionExtra } from "../storage/sessionTracker";
@@ -12,17 +12,15 @@ import { getLocalDateString } from "../utils/date";
 import { useOptionalStudyApp } from "../state/StudyAppContext";
 import {
   Layers,
-  Sparkles,
-  BookOpen,
   ChevronRight,
+  ChevronDown,
+  ChevronUp,
   Flame,
-  Clock,
-  CheckCircle,
-  BarChart,
-  Play,
+  CheckCircle2,
+  BarChart3,
   Eye,
   HelpCircle,
-  ShieldAlert
+  AlertCircle
 } from "lucide-react";
 
 interface DashboardViewProps {
@@ -32,53 +30,57 @@ interface DashboardViewProps {
   selectedScope?: string;
 }
 
+type WeakItem =
+  | {
+      kind: "bottleneck";
+      id: string;
+      articleId: string;
+      articleTitle: string;
+      count: number;
+    }
+  | {
+      kind: "cram";
+      id: string;
+      articleId: string;
+      articleTitle: string;
+      moduleId: string;
+      summary: string;
+    }
+  | {
+      kind: "scenario";
+      id: string;
+      articleId: string;
+      articleTitle: string;
+      summary: string;
+    };
+
+const GOLDEN_VERSE_MAP = new Map(CORE_GOLDEN_VERSES.map(v => [v.id, v]));
+const SCENARIO_QUESTION_MAP = new Map(GAOKAO_SCENARIO_QUESTIONS.map(q => [q.id, q]));
+
 export const DashboardView: React.FC<DashboardViewProps> = ({
   onNavigate: propOnNavigate,
   onOpenArticleInView: propOnOpenArticleInView,
-  onResumeSession: propOnResumeSession,
-  selectedScope: propSelectedScope
+  onResumeSession: propOnResumeSession
 }) => {
   const appCtx = useOptionalStudyApp();
   const onNavigate = propOnNavigate ?? appCtx?.setCurrentView ?? (() => {});
   const onOpenArticleInView = propOnOpenArticleInView ?? appCtx?.navigateToArticle ?? (() => {});
   const onResumeSession = propOnResumeSession ?? appCtx?.resumeSession;
-  const selectedScope = propSelectedScope ?? appCtx?.selectedScope ?? "ALL";
 
-  const { cards: cardStatesMap, dailyRecords: dailyRecordsMap, bottlenecks, settings: storeSettings } = useStudyStore();
+  const {
+    cards: cardStatesMap,
+    dailyRecords: dailyRecordsMap,
+    bottlenecks,
+    settings: storeSettings,
+    hydrated: storeHydrated
+  } = useStudyStore();
   const { lastSession, clearSession } = useLastSession();
 
-  const [rescueCards, setRescueCards] = useState<Flashcard[]>([]);
-
-  useEffect(() => {
-    const cramRatings = studyStore.getCramRatings();
-    const scenarioWrongItems = studyStore.getScenarioWrongItems();
-    const hasCramStuck = Object.values(cramRatings).some(r => r === "stuck");
-
-    if (bottlenecks.size === 0 && !hasCramStuck && scenarioWrongItems.length === 0) {
-      setRescueCards([]);
-      return;
-    }
-
-    let cancelled = false;
-    import("../domain/fsrs/rescueQueue").then(({ buildRescueFlashcardQueue }) => {
-      if (cancelled) return;
-      setRescueCards(
-        buildRescueFlashcardQueue({
-          bottlenecks,
-          cramRatings,
-          scenarioWrongItems,
-          cardStatesMap
-        })
-      );
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [bottlenecks, storeSettings, cardStatesMap]);
+  const [showAllWeak, setShowAllWeak] = useState(false);
 
   const cardStates = useMemo(() => Array.from(cardStatesMap.values()), [cardStatesMap]);
   const dailyRecords = useMemo(() => Array.from(dailyRecordsMap.values()), [dailyRecordsMap]);
+
   const totalBottlenecks = useMemo(() => {
     let count = 0;
     for (const indices of bottlenecks.values()) {
@@ -87,15 +89,69 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     return count;
   }, [bottlenecks]);
 
+  // Aggregate the 3 real weak signals directly from studyStore
+  const weakItems = useMemo<WeakItem[]>(() => {
+    const items: WeakItem[] = [];
+
+    // 1. 滚雪球卡壳
+    for (const [articleId, indices] of bottlenecks.entries()) {
+      if (!indices || indices.length === 0) continue;
+      const meta = ARTICLE_INDEX_MAP[articleId];
+      if (!meta) continue;
+      items.push({
+        kind: "bottleneck",
+        id: `bn_${articleId}`,
+        articleId,
+        articleTitle: meta.title,
+        count: indices.length
+      });
+    }
+
+    // 2. 抱佛脚标红
+    const cramRatings = studyStore.getCramRatings();
+    for (const [verseId, rating] of Object.entries(cramRatings)) {
+      if (rating !== "stuck") continue;
+      const verse = GOLDEN_VERSE_MAP.get(verseId);
+      if (!verse) continue;
+      items.push({
+        kind: "cram",
+        id: `cram_${verseId}`,
+        articleId: verse.articleId,
+        articleTitle: verse.articleTitle,
+        moduleId: verse.moduleId,
+        summary: verse.verse || verse.contextClue
+      });
+    }
+
+    // 3. 高考默写错题
+    const scenarioWrongItems = studyStore.getScenarioWrongItems();
+    for (const wrong of scenarioWrongItems) {
+      const question = SCENARIO_QUESTION_MAP.get(wrong.questionId);
+      if (!question) continue;
+      const promptClean = question.prompt.replace(/\s+/g, " ").trim();
+      const summary = promptClean.length > 42 ? `${promptClean.slice(0, 42)}…` : promptClean;
+      items.push({
+        kind: "scenario",
+        id: `sc_${wrong.questionId}`,
+        articleId: question.articleId,
+        articleTitle: question.articleTitle,
+        summary
+      });
+    }
+
+    return items;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bottlenecks, storeSettings, storeHydrated]);
+
+  const visibleWeakItems = showAllWeak ? weakItems : weakItems.slice(0, 6);
+
   const handleResume = (session: LastSessionState) => {
     if (onResumeSession) {
       onResumeSession(session);
+    } else if (session.articleId) {
+      onOpenArticleInView(session.articleId, session.view);
     } else {
-      if (session.articleId) {
-        onOpenArticleInView(session.articleId, session.view);
-      } else {
-        onNavigate(session.view);
-      }
+      onNavigate(session.view);
     }
   };
 
@@ -118,10 +174,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     });
   };
 
-  const handleDismiss = () => {
-    clearSession();
-  };
-
   const totalReviews = useMemo(() => {
     return dailyRecords.reduce((acc, r) => acc + r.count, 0);
   }, [dailyRecords]);
@@ -137,33 +189,21 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
     const hasToday = sorted.some(r => r.date === todayStr && r.count > 0);
     const hasYest = sorted.some(r => r.date === yestStr && r.count > 0);
-
     if (!hasToday && !hasYest) return 0;
 
     let count = 0;
-    let checkDate = new Date();
+    const checkDate = new Date();
     if (!hasToday) {
       checkDate.setDate(checkDate.getDate() - 1);
     }
 
     const set = new Set(sorted.filter(r => r.count > 0).map(r => r.date));
-    while (true) {
-      const dStr = getLocalDateString(checkDate);
-      if (set.has(dStr)) {
-        count++;
-        checkDate.setDate(checkDate.getDate() - 1);
-      } else {
-        break;
-      }
+    while (set.has(getLocalDateString(checkDate))) {
+      count++;
+      checkDate.setDate(checkDate.getDate() - 1);
     }
     return count;
   }, [dailyRecords]);
-
-  // Due cards count
-  const dueCardsCount = useMemo(() => {
-    const now = Date.now();
-    return cardStates.filter(c => c.dueTime <= now && c.state !== 0).length;
-  }, [cardStates]);
 
   // Mature cards (stability >= 21 days)
   const matureCardsCount = useMemo(() => {
@@ -175,40 +215,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     return Math.min(100, Math.round((matureCardsCount / cardStates.length) * 100));
   }, [cardStates.length, matureCardsCount]);
 
-  // High-frequency classical articles recommended for today
-  const recommendedArticles = useMemo(() => {
-    return [
-      ARTICLE_INDEX_MAP["art_bx1_12"], // 劝学
-      ARTICLE_INDEX_MAP["art_bx1_13"], // 师说
-      ARTICLE_INDEX_MAP["art_bx1_14"], // 赤壁赋
-      ARTICLE_INDEX_MAP["art_bx1_08"], // 琵琶行并序
-      ARTICLE_INDEX_MAP["art_xb1_07"], // 离骚
-      ARTICLE_INDEX_MAP["art_xb3_11"]  // 阿房宫赋
-    ].filter(Boolean);
-  }, []);
-
-  const scopedArticleIndex = useMemo(
-    () => filterArticlesByScope(ARTICLE_INDEX, selectedScope),
-    [selectedScope]
-  );
-
-  const volumeDeckSummaries = useMemo(() => {
-    const now = Date.now();
-    const list = VOLUME_DECKS.map(vol => {
-      const arts = scopedArticleIndex.filter(a => vol.moduleIds.includes(a.moduleId));
-      const stats = computeDeckStats(vol.id, vol.name, arts, cardStatesMap, now);
-      return {
-        volume: vol,
-        articles: arts,
-        stats
-      };
-    });
-    return selectedScope === "ALL" ? list : list.filter(item => item.articles.length > 0);
-  }, [scopedArticleIndex, selectedScope, cardStatesMap]);
+  const scrollToWeakSection = () => {
+    const el = document.getElementById("weak-items-section");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
 
   return (
-    <div className="max-w-6xl mx-auto px-6 py-6 space-y-5 animate-fade-slide-up">
-      {/* Top Minimalist Launcher: Left = Primary Continue / Start, Right = 2x2 Key Metrics */}
+    <div className="max-w-5xl mx-auto px-5 sm:px-6 py-7 space-y-6 animate-fade-slide-up">
+      {/* ① 顶部主卡 + 2×2 精简指标 */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         <div className="lg:col-span-7 flex flex-col">
           {lastSession ? (
@@ -217,320 +233,338 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               session={lastSession}
               onResume={handleResume}
               onRestart={handleRestart}
-              onDismiss={handleDismiss}
+              onDismiss={clearSession}
               className="flex-1 flex flex-col justify-between"
             />
           ) : (
-            <div className="flex-1 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 shadow-xs flex flex-col justify-between">
-              <div className="space-y-1.5">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-[11px] font-mono text-zinc-600 dark:text-zinc-400">
-                  <span>11 册 · 100 篇 · FSRS-5</span>
-                </div>
-                <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+            <div className="flex-1 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
+              <div className="space-y-2">
+                <p className="text-[11px] font-mono tracking-wider text-zinc-400 dark:text-zinc-500">
+                  11 册教材 · 100 篇古诗文
+                </p>
+                <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
                   今日研习
                 </h1>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed max-w-md">
+                  先挑一篇重点长篇做逐联滚雪球，或用渐进遮挡排查容易漏写、写错的字句。
+                </p>
               </div>
-              <div className="pt-5 flex flex-wrap gap-2.5">
+              <div className="pt-6 flex flex-wrap gap-2.5">
                 <button
                   onClick={() => onNavigate("snowball")}
-                  className="py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold flex items-center gap-1.5 transition-all active:scale-[0.98] shadow-2xs"
+                  className="py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold flex items-center gap-1.5 transition-all active:scale-[0.98]"
                 >
                   <Layers className="w-4 h-4" />
                   <span>长卷滚雪球</span>
                 </button>
                 <button
-                  onClick={() => onNavigate("flipcard")}
+                  onClick={() => onNavigate("cloze")}
                   className="py-2.5 px-4 rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 text-xs font-semibold flex items-center gap-1.5 hover:bg-zinc-800 dark:hover:bg-white transition-all active:scale-[0.98]"
                 >
-                  <Sparkles className="w-4 h-4" />
-                  <span>牌组闪卡</span>
-                  {dueCardsCount > 0 && (
-                    <span className="font-mono text-[10px] px-1.5 py-0.5 rounded-full bg-red-500 text-white font-bold">
-                      {dueCardsCount}
-                    </span>
-                  )}
+                  <Eye className="w-4 h-4" />
+                  <span>渐进遮挡</span>
                 </button>
               </div>
             </div>
           )}
         </div>
 
-        {/* Right: Compact 2x2 Metric Grid */}
+        {/* Right: Clean 2x2 Metric Grid */}
         <div className="lg:col-span-5 grid grid-cols-2 gap-3">
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-2xs flex flex-col justify-between">
-            <div className="flex items-center justify-between text-xs text-zinc-400">
+          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+            <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
               <span>连续坚持</span>
-              <Flame className="w-4 h-4 text-red-500/80" />
+              <Flame className="w-4 h-4 text-zinc-300 dark:text-zinc-600" />
             </div>
-            <div className="mt-2">
-              <div className="text-2xl font-bold font-mono text-zinc-900 dark:text-zinc-100">
-                {streak} <span className="text-xs font-sans font-normal text-zinc-400">天</span>
-              </div>
+            <div className="mt-4 text-3xl font-semibold font-mono tracking-tight text-zinc-900 dark:text-zinc-100">
+              {streak}
+              <span className="text-xs font-sans font-normal text-zinc-400 ml-1">天</span>
             </div>
           </div>
 
-          <div
-            onClick={() => onNavigate("flipcard")}
-            role="button"
-            tabIndex={0}
-            onKeyDown={e => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                onNavigate("flipcard");
-              }
-            }}
-            className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 rounded-2xl p-4 shadow-2xs flex flex-col justify-between cursor-pointer transition-colors group"
+          <button
+            type="button"
+            onClick={scrollToWeakSection}
+            className="text-left bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-red-300 dark:hover:border-red-900/70 rounded-2xl p-4 sm:p-5 flex flex-col justify-between transition-colors group"
           >
-            <div className="flex items-center justify-between text-xs text-zinc-400">
-              <span>到期待复习</span>
-              <Clock className="w-4 h-4 text-zinc-400 group-hover:text-red-500 transition-colors" />
+            <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400 w-full">
+              <span>待攻克薄弱项</span>
+              <AlertCircle
+                className={`w-4 h-4 transition-colors ${
+                  weakItems.length > 0
+                    ? "text-red-500"
+                    : "text-zinc-300 dark:text-zinc-600 group-hover:text-red-500"
+                }`}
+              />
             </div>
-            <div className="mt-2">
-              <div className="text-2xl font-bold font-mono text-zinc-900 dark:text-zinc-100">
-                {dueCardsCount} <span className="text-xs font-sans font-normal text-zinc-400">句</span>
-              </div>
+            <div className="mt-4 flex items-baseline gap-1">
+              <span
+                className={`text-3xl font-semibold font-mono tracking-tight ${
+                  weakItems.length > 0
+                    ? "text-red-600 dark:text-red-400"
+                    : "text-zinc-900 dark:text-zinc-100"
+                }`}
+              >
+                {weakItems.length}
+              </span>
+              <span className="text-xs font-sans font-normal text-zinc-400">项</span>
             </div>
-          </div>
+          </button>
 
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-2xs flex flex-col justify-between">
-            <div className="flex items-center justify-between text-xs text-zinc-400">
+          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+            <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
               <span>熟读成诵率</span>
-              <CheckCircle className="w-4 h-4 text-emerald-500/80" />
+              <CheckCircle2 className="w-4 h-4 text-zinc-300 dark:text-zinc-600" />
             </div>
-            <div className="mt-2">
-              <div className="text-2xl font-bold font-mono text-zinc-900 dark:text-zinc-100">
-                {masteryPercent}%
+            <div className="mt-4">
+              <div className="text-3xl font-semibold font-mono tracking-tight text-zinc-900 dark:text-zinc-100">
+                {masteryPercent}
+                <span className="text-sm font-normal text-zinc-400 ml-0.5">%</span>
               </div>
-              <p className="text-[11px] font-mono text-zinc-400 dark:text-zinc-500 mt-0.5">{matureCardsCount} 句已牢固</p>
+              <p className="text-[11px] text-zinc-400 dark:text-zinc-500 mt-1">
+                {matureCardsCount} 句已牢固
+              </p>
             </div>
           </div>
 
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-2xs flex flex-col justify-between">
-            <div className="flex items-center justify-between text-xs text-zinc-400">
+          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+            <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
               <span>累计复习</span>
-              <BarChart className="w-4 h-4 text-zinc-400" />
+              <BarChart3 className="w-4 h-4 text-zinc-300 dark:text-zinc-600" />
             </div>
-            <div className="mt-2">
-              <div className="text-2xl font-bold font-mono text-zinc-900 dark:text-zinc-100">
-                {totalReviews} <span className="text-xs font-sans font-normal text-zinc-400">次</span>
-              </div>
+            <div className="mt-4 text-3xl font-semibold font-mono tracking-tight text-zinc-900 dark:text-zinc-100">
+              {totalReviews}
+              <span className="text-xs font-sans font-normal text-zinc-400 ml-1">次</span>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Quick Mode Launcher Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
+      {/* ② 4 大核心模式卡 */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[
-          { id: "snowball" as const, title: "长卷滚雪球", desc: totalBottlenecks > 0 ? `逐联串联 · 含 ${totalBottlenecks} 处卡壳` : "逐联递推串联长篇", icon: <Layers className="w-4 h-4" /> },
-          { id: "flipcard" as const, title: "牌组闪卡", desc: "FSRS 间隔重复", icon: <Sparkles className="w-4 h-4" />, badge: dueCardsCount > 0 ? dueCardsCount : undefined },
-          { id: "cloze" as const, title: "渐进遮挡", desc: "L0-L4 挖空自测", icon: <Eye className="w-4 h-4" /> },
-          { id: "cram" as const, title: "考前抱佛脚", desc: "高频金句突击", icon: <Flame className="w-4 h-4 text-red-500" /> },
-          { id: "scenario" as const, title: "高考默写", desc: "情境真题逐字比对", icon: <HelpCircle className="w-4 h-4" /> }
+          {
+            id: "snowball" as const,
+            title: "长卷滚雪球",
+            desc: totalBottlenecks > 0 ? `逐联串联 · 卡壳 ${totalBottlenecks} 处` : "逐联递推串联长篇",
+            icon: <Layers className="w-4 h-4" />
+          },
+          {
+            id: "cloze" as const,
+            title: "渐进遮挡",
+            desc: "L0–L4 挖空自测",
+            icon: <Eye className="w-4 h-4" />
+          },
+          {
+            id: "cram" as const,
+            title: "考前抱佛脚",
+            desc: "高频考句集中过一遍",
+            icon: <Flame className="w-4 h-4 text-red-500" />
+          },
+          {
+            id: "scenario" as const,
+            title: "高考默写",
+            desc: "情境真题逐字比对",
+            icon: <HelpCircle className="w-4 h-4" />
+          }
         ].map(mode => (
           <button
             key={mode.id}
             onClick={() => onNavigate(mode.id)}
-            className="text-left p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 hover:shadow-2xs active:scale-[0.99] transition-all group"
+            className="text-left p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 active:scale-[0.99] transition-all group flex flex-col justify-between"
           >
-            <div className="flex items-center justify-between mb-1.5">
-              <span className="p-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 group-hover:bg-zinc-900 group-hover:text-white dark:group-hover:bg-zinc-100 dark:group-hover:text-zinc-950 transition-colors">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-zinc-700 dark:text-zinc-300 group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors">
                 {mode.icon}
               </span>
-              {mode.badge !== undefined && (
-                <span className="font-mono text-[10px] px-1.5 py-0.5 rounded-full bg-red-600 text-white font-semibold">
-                  {mode.badge}
-                </span>
-              )}
+              <ChevronRight className="w-3.5 h-3.5 text-zinc-300 dark:text-zinc-600 group-hover:text-zinc-700 dark:group-hover:text-zinc-200 group-hover:translate-x-0.5 transition-all" />
             </div>
-            <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 flex items-center justify-between">
-              <span>{mode.title}</span>
-              <ChevronRight className="w-3.5 h-3.5 text-zinc-300 dark:text-zinc-600 group-hover:text-zinc-600 dark:group-hover:text-zinc-300 group-hover:translate-x-0.5 transition-all" />
+            <div>
+              <div className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                {mode.title}
+              </div>
+              <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1 truncate">
+                {mode.desc}
+              </p>
             </div>
-            <p className="text-[11px] text-zinc-400 dark:text-zinc-500 mt-0.5 truncate">{mode.desc}</p>
           </button>
         ))}
       </div>
 
-      {/* High-Frequency Bottleneck Rescue Pack */}
-      <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl px-4 py-3 shadow-2xs flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <span className={`p-1.5 rounded-lg shrink-0 ${
-            rescueCards.length > 0
-              ? "bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400"
-              : "bg-zinc-100 dark:bg-zinc-800 text-zinc-400"
-          }`}>
-            <ShieldAlert className="w-4 h-4" />
-          </span>
-          <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-            <span>卡壳急救队列</span>
-            <span className={`font-mono text-[10px] px-1.5 py-0.5 rounded-full whitespace-nowrap ${
-              rescueCards.length > 0
-                ? "bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 font-bold"
-                : "bg-zinc-100 dark:bg-zinc-800 text-zinc-500"
-            }`}>
-              {rescueCards.length} 张
-            </span>
+      {/* ③ 待攻克薄弱项清单 */}
+      <section
+        id="weak-items-section"
+        className="scroll-mt-20 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden"
+      >
+        <div className="px-5 py-4 flex items-center justify-between gap-2 border-b border-zinc-100 dark:border-zinc-800">
+          <div className="flex items-baseline gap-2">
+            <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+              待攻克薄弱项
+            </h2>
+            {weakItems.length > 0 && (
+              <span className="text-xs font-mono text-red-600 dark:text-red-400 font-medium">
+                {weakItems.length} 项
+              </span>
+            )}
           </div>
-        </div>
-        <button
-          onClick={() => {
-            if (appCtx?.startRescueFlipCard) {
-              appCtx.startRescueFlipCard();
-            } else {
-              onNavigate("flipcard");
-            }
-          }}
-          disabled={rescueCards.length === 0}
-          className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all shrink-0 whitespace-nowrap ${
-            rescueCards.length > 0
-              ? "bg-red-600 hover:bg-red-700 text-white active:scale-[0.98] shadow-2xs"
-              : "bg-zinc-100 dark:bg-zinc-800 text-zinc-400 dark:text-zinc-600 cursor-not-allowed"
-          }`}
-        >
-          <Play className="w-3.5 h-3.5 fill-current" />
-          <span>立即急救 ({rescueCards.length})</span>
-        </button>
-      </div>
-
-      {/* Recitation Heatmap */}
-      <Heatmap records={dailyRecords} streak={streak} totalReviews={totalReviews} />
-
-      {/* Anki Volume Decks Progress Overview */}
-      <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 shadow-xs transition-colors">
-        <div className="flex items-center justify-between gap-2 mb-3">
-          <h2 className="text-xs font-mono font-semibold text-zinc-700 dark:text-zinc-300 uppercase tracking-wide">
-            选册牌组
-          </h2>
-          <button
-            onClick={() => onNavigate("flipcard")}
-            className="text-xs font-medium text-sky-600 dark:text-sky-400 hover:underline flex items-center gap-0.5 whitespace-nowrap"
-          >
-            <span>牌组主控台</span>
-            <ChevronRight className="w-3.5 h-3.5" />
-          </button>
+          {weakItems.length > 0 && (
+            <span className="text-[11px] text-zinc-400 dark:text-zinc-500">
+              汇总卡壳联、标红考句与默写错题
+            </span>
+          )}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          {volumeDeckSummaries.map(({ volume, articles, stats }) => {
-            const maturePct = stats.totalCards > 0 ? Math.round((stats.matureCount / stats.totalCards) * 100) : 0;
-            return (
-              <div
-                key={volume.id}
-                role="button"
-                tabIndex={0}
-                onClick={() =>
-                  onOpenArticleInView(articles[0]?.id || "art_bx1_12", "flipcard", {
-                    queueMode: "deck",
-                    deckId: volume.id,
-                    autoStart: true
-                  })
+        {weakItems.length === 0 ? (
+          <div className="px-5 py-10 text-center space-y-1.5">
+            <p className="text-sm font-medium text-zinc-600 dark:text-zinc-300">
+              暂无待攻克薄弱项
+            </p>
+            <p className="text-xs text-zinc-400 dark:text-zinc-500">
+              滚雪球标出的卡壳联、抱佛脚标红考句、高考默写错题会自动出现在这里。
+            </p>
+          </div>
+        ) : (
+          <>
+            <ul className="divide-y divide-zinc-100 dark:divide-zinc-800/80">
+              {visibleWeakItems.map(item => {
+                if (item.kind === "bottleneck") {
+                  return (
+                    <li
+                      key={item.id}
+                      className="px-5 py-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 hover:bg-zinc-50/70 dark:hover:bg-zinc-800/30 transition-colors"
+                    >
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <div className="flex items-center gap-2">
+                          <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-400 shrink-0">
+                            滚雪球卡壳
+                          </span>
+                          <span className="text-sm font-classical font-semibold text-zinc-900 dark:text-zinc-100 truncate">
+                            《{item.articleTitle}》
+                          </span>
+                          <span className="text-xs font-mono text-zinc-400 shrink-0">
+                            · 卡壳 {item.count} 处
+                          </span>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => onOpenArticleInView(item.articleId, "snowball")}
+                          className="px-3 py-1.5 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-medium hover:bg-zinc-800 dark:hover:bg-white transition-colors"
+                        >
+                          滚雪球
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onOpenArticleInView(item.articleId, "cloze")}
+                          className="px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 text-xs font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+                        >
+                          遮挡
+                        </button>
+                      </div>
+                    </li>
+                  );
                 }
-                onKeyDown={e => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    onOpenArticleInView(articles[0]?.id || "art_bx1_12", "flipcard", {
-                      queueMode: "deck",
-                      deckId: volume.id,
-                      autoStart: true
-                    });
-                  }
-                }}
-                className="p-3.5 rounded-xl border border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-50/50 dark:bg-zinc-800/30 hover:border-zinc-300 dark:hover:border-zinc-700 hover:bg-white dark:hover:bg-zinc-800/60 hover:shadow-2xs active:scale-[0.995] cursor-pointer transition-all flex flex-col justify-between group"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="font-semibold text-xs text-zinc-900 dark:text-zinc-100 group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
-                      {volume.name}
-                    </span>
-                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">
-                      {volume.badge} · {articles.length}篇
-                    </span>
-                  </div>
 
-                  <div className="flex items-center gap-2 text-xs font-mono my-2.5 flex-wrap">
-                    <span className="text-[11px] px-1.5 py-0.5 rounded bg-sky-100/70 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 whitespace-nowrap">
-                      新卡 {stats.newCount}
-                    </span>
-                    <span className="text-[11px] px-1.5 py-0.5 rounded bg-red-100/70 dark:bg-red-950/40 text-red-700 dark:text-red-300 whitespace-nowrap">
-                      学习 {stats.learningCount}
-                    </span>
-                    <span className="text-[11px] px-1.5 py-0.5 rounded bg-emerald-100/70 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 whitespace-nowrap">
-                      复习 {stats.dueCount}
-                    </span>
-                  </div>
-                </div>
+                if (item.kind === "cram") {
+                  return (
+                    <li
+                      key={item.id}
+                      className="px-5 py-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 hover:bg-zinc-50/70 dark:hover:bg-zinc-800/30 transition-colors"
+                    >
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <div className="flex items-center gap-2">
+                          <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-400 shrink-0">
+                            抱佛脚标红
+                          </span>
+                          <span className="text-sm font-classical font-semibold text-zinc-900 dark:text-zinc-100 truncate">
+                            《{item.articleTitle}》
+                          </span>
+                        </div>
+                        <p className="text-xs font-classical text-zinc-500 dark:text-zinc-400 truncate">
+                          {item.summary}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onOpenArticleInView(item.articleId, "cram", {
+                            activeModule: getCramModuleKey(item.moduleId),
+                            filterArticleOnly: true,
+                            viewStyle: "card",
+                            goldenVerseIndex: 0
+                          })
+                        }
+                        className="px-3 py-1.5 rounded-lg border border-red-200 dark:border-red-900/60 text-red-600 dark:text-red-400 text-xs font-medium hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors shrink-0"
+                      >
+                        重背考句
+                      </button>
+                    </li>
+                  );
+                }
 
-                <div className="pt-2 border-t border-zinc-200/60 dark:border-zinc-800/60 flex items-center justify-between text-[11px]">
-                  <div className="text-zinc-400">
-                    熟记度 <strong className="text-zinc-700 dark:text-zinc-300 font-mono">{maturePct}%</strong>
-                  </div>
-                  <span className="text-sky-600 dark:text-sky-400 font-medium flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
-                    <span>背诵</span>
-                    <Play className="w-3 h-3 fill-current" />
-                  </span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
+                return (
+                  <li
+                    key={item.id}
+                    className="px-5 py-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 hover:bg-zinc-50/70 dark:hover:bg-zinc-800/30 transition-colors"
+                  >
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 shrink-0">
+                          默写错题
+                        </span>
+                        <span className="text-sm font-classical font-semibold text-zinc-900 dark:text-zinc-100 truncate">
+                          《{item.articleTitle}》
+                        </span>
+                      </div>
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
+                        {item.summary}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onOpenArticleInView(item.articleId, "scenario", {
+                          filterArticleOnly: true,
+                          scenarioQuestionIndex: 0
+                        })
+                      }
+                      className="px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 text-xs font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors shrink-0"
+                    >
+                      再练真题
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
 
-      {/* Recommended Core Articles for Snowball Recitation */}
-      <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 shadow-xs transition-colors">
-        <div className="flex items-center justify-between gap-2 mb-3">
-          <h2 className="text-xs font-mono font-semibold text-zinc-700 dark:text-zinc-300 uppercase tracking-wide">
-            重点长篇
-          </h2>
-          <button
-            onClick={() => onNavigate("catalog")}
-            className="text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 flex items-center gap-0.5 whitespace-nowrap"
-          >
-            <span>全部 100 篇</span>
-            <ChevronRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          {recommendedArticles.map(article => (
-            <div
-              key={article.id}
-              className="p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-800/30 hover:border-zinc-300 dark:hover:border-zinc-700 hover:bg-white dark:hover:bg-zinc-800/60 hover:shadow-2xs focus-within:border-zinc-400 dark:focus-within:border-zinc-600 transition-all flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex items-center justify-between text-[11px] text-zinc-400 mb-1">
-                  <span>〔{article.dynasty}〕{article.author}</span>
-                  <span className="text-[10px] font-mono px-1.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-medium whitespace-nowrap shrink-0">
-                    高考72篇
-                  </span>
-                </div>
-                <h3 className="text-sm font-classical font-semibold text-zinc-900 dark:text-zinc-100 mb-1">
-                  《{article.title}》
-                </h3>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-3">
-                  {article.book} · {article.genre} · {article.charCount} 字
-                </p>
-              </div>
-
-              <div className="flex items-center gap-1.5 pt-2 border-t border-zinc-200/60 dark:border-zinc-800/60 text-xs">
+            {weakItems.length > 6 && (
+              <div className="border-t border-zinc-100 dark:border-zinc-800 px-5 py-2.5 text-center">
                 <button
-                  onClick={() => onOpenArticleInView(article.id, "snowball")}
-                  className="flex-1 py-1 px-2 rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 font-medium flex items-center justify-center gap-1 transition-colors"
+                  type="button"
+                  onClick={() => setShowAllWeak(prev => !prev)}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
                 >
-                  <Layers className="w-3 h-3" />
-                  <span>滚雪球</span>
-                </button>
-                <button
-                  onClick={() => onOpenArticleInView(article.id, "cloze")}
-                  className="py-1 px-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
-                >
-                  遮挡
+                  {showAllWeak ? (
+                    <>
+                      <span>收起</span>
+                      <ChevronUp className="w-3.5 h-3.5" />
+                    </>
+                  ) : (
+                    <>
+                      <span>展开全部 ({weakItems.length})</span>
+                      <ChevronDown className="w-3.5 h-3.5" />
+                    </>
+                  )}
                 </button>
               </div>
-            </div>
-          ))}
-        </div>
-      </div>
+            )}
+          </>
+        )}
+      </section>
+
+      {/* ④ 学习热力图 */}
+      <Heatmap records={dailyRecords} streak={streak} totalReviews={totalReviews} />
     </div>
   );
 };

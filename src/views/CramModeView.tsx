@@ -93,6 +93,8 @@ export const CramModeView: React.FC<CramModeViewProps> = ({
   const [shuffledSeed, setShuffledSeed] = useState<number>(0);
   const [isListMasked, setIsListMasked] = useState<boolean>(() => initialCramPrefs.isListMasked);
   const [revealedIds, setRevealedIds] = useState<Set<string>>(new Set());
+  const [focusedListIndex, setFocusedListIndex] = useState<number>(0);
+  const [listKeyboardActive, setListKeyboardActive] = useState<boolean>(false);
 
   const moduleOptions = useMemo(() => getGoldenVerseModules(), []);
 
@@ -153,6 +155,24 @@ export const CramModeView: React.FC<CramModeViewProps> = ({
     }
     setIsFlipped(false);
   }, [filteredVerses.length, currentIndex]);
+
+  // Keep focusedListIndex in bounds when filter conditions or view change
+  useEffect(() => {
+    if (filteredVerses.length === 0) {
+      setFocusedListIndex(0);
+    } else if (focusedListIndex >= filteredVerses.length) {
+      setFocusedListIndex(filteredVerses.length - 1);
+    }
+  }, [
+    filteredVerses.length,
+    focusedListIndex,
+    activeModule,
+    searchQuery,
+    onlyWeak,
+    onlyMustFreq,
+    filterArticleId,
+    viewStyle,
+  ]);
 
   const currentVerse = filteredVerses[currentIndex] || null;
 
@@ -275,6 +295,7 @@ export const CramModeView: React.FC<CramModeViewProps> = ({
     });
     setShuffledSeed(Date.now());
     setCurrentIndex(0);
+    setFocusedListIndex(0);
     setIsFlipped(false);
   };
 
@@ -289,14 +310,23 @@ export const CramModeView: React.FC<CramModeViewProps> = ({
     }
   };
 
-  const handleToggleReveal = (verseId: string) => {
+  const handleToggleReveal = useCallback((verseId: string) => {
     setRevealedIds((prev) => {
       const next = new Set(prev);
       if (next.has(verseId)) next.delete(verseId);
       else next.add(verseId);
       return next;
     });
-  };
+  }, []);
+
+  const handleToggleListMasked = useCallback(() => {
+    setIsListMasked((prev) => {
+      const next = !prev;
+      saveCramFilterPrefs({ isListMasked: next });
+      return next;
+    });
+    setRevealedIds(new Set());
+  }, []);
 
   // Keyboard shortcut handler for card view
   const isGlobalModalOpen = Boolean(appCtx?.showCommandPalette || appCtx?.showShortcuts);
@@ -330,6 +360,97 @@ export const CramModeView: React.FC<CramModeViewProps> = ({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [viewStyle, isGlobalModalOpen, currentVerse, handleFlip, handleNext, handlePrev, handleRateAndAdvance]);
 
+  // Keyboard shortcut handler for list reference / mask view
+  useEffect(() => {
+    if (viewStyle !== "list" || isGlobalModalOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.isComposing || e.keyCode === 229) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "BUTTON" ||
+          target.tagName === "A" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable ||
+          Boolean(target.closest('[role="button"]')))
+      ) {
+        return;
+      }
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+
+      if (e.code === "ArrowDown" || e.key === "j" || e.key === "J") {
+        if (filteredVerses.length === 0) return;
+        e.preventDefault();
+        const nextIdx = !listKeyboardActive
+          ? Math.min(focusedListIndex, filteredVerses.length - 1)
+          : Math.min(filteredVerses.length - 1, focusedListIndex + 1);
+        setListKeyboardActive(true);
+        setFocusedListIndex(nextIdx);
+        document
+          .querySelector(`[data-cram-index="${nextIdx}"]`)
+          ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      } else if (e.code === "ArrowUp" || e.key === "k" || e.key === "K") {
+        if (filteredVerses.length === 0) return;
+        e.preventDefault();
+        const nextIdx = !listKeyboardActive
+          ? Math.min(focusedListIndex, filteredVerses.length - 1)
+          : Math.max(0, focusedListIndex - 1);
+        setListKeyboardActive(true);
+        setFocusedListIndex(nextIdx);
+        document
+          .querySelector(`[data-cram-index="${nextIdx}"]`)
+          ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      } else if (e.code === "Space") {
+        if (isListMasked && filteredVerses.length > 0) {
+          e.preventDefault();
+          const idx = Math.min(focusedListIndex, filteredVerses.length - 1);
+          const targetVerse = filteredVerses[idx];
+          if (targetVerse) {
+            setListKeyboardActive(true);
+            handleToggleReveal(targetVerse.id);
+            sound.playReveal();
+          }
+        }
+      } else if (e.key === "m" || e.key === "M") {
+        e.preventDefault();
+        handleToggleListMasked();
+      } else if (e.key === "r" || e.key === "R") {
+        if (isListMasked) {
+          e.preventDefault();
+          setRevealedIds((prev) => {
+            const allRevealed =
+              filteredVerses.length > 0 && filteredVerses.every((v) => prev.has(v.id));
+            return allRevealed ? new Set() : new Set(filteredVerses.map((v) => v.id));
+          });
+        }
+      } else if (!e.repeat && (e.key === "1" || e.key === "2" || e.key === "3")) {
+        if (filteredVerses.length === 0) return;
+        const idx = Math.min(focusedListIndex, filteredVerses.length - 1);
+        const targetVerse = filteredVerses[idx];
+        if (!targetVerse) return;
+        e.preventDefault();
+        setListKeyboardActive(true);
+        const rating: CramRating =
+          e.key === "1" ? "stuck" : e.key === "2" ? "doubt" : "mastered";
+        handleRate(targetVerse.id, rating);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [
+    viewStyle,
+    isGlobalModalOpen,
+    filteredVerses,
+    focusedListIndex,
+    listKeyboardActive,
+    isListMasked,
+    handleToggleReveal,
+    handleToggleListMasked,
+    handleRate,
+  ]);
+
   const totalVersesCount = CORE_GOLDEN_VERSES.length;
   const masteredCount = useMemo(
     () => Object.values(ratings).filter((r) => r === "mastered").length,
@@ -346,6 +467,7 @@ export const CramModeView: React.FC<CramModeViewProps> = ({
         viewStyle={viewStyle}
         onChangeViewStyle={(nextStyle) => {
           setViewStyle(nextStyle);
+          setListKeyboardActive(false);
           saveCramFilterPrefs({ viewStyle: nextStyle });
         }}
         masteredCount={masteredCount}
@@ -358,12 +480,14 @@ export const CramModeView: React.FC<CramModeViewProps> = ({
           setFilterArticleId(null);
           setOnlyMustFreq(false);
           setCurrentIndex(0);
+          setFocusedListIndex(0);
           setIsFlipped(false);
         }}
         searchQuery={searchQuery}
         onSearchChange={(q) => {
           setSearchQuery(q);
           setCurrentIndex(0);
+          setFocusedListIndex(0);
           setIsFlipped(false);
         }}
         onlyWeak={onlyWeak}
@@ -374,6 +498,7 @@ export const CramModeView: React.FC<CramModeViewProps> = ({
             return next;
           });
           setCurrentIndex(0);
+          setFocusedListIndex(0);
           setIsFlipped(false);
         }}
         weakCount={weakCount}
@@ -382,19 +507,13 @@ export const CramModeView: React.FC<CramModeViewProps> = ({
         onToggleOnlyMustFreq={() => {
           setOnlyMustFreq((prev) => !prev);
           setCurrentIndex(0);
+          setFocusedListIndex(0);
           setIsFlipped(false);
         }}
         isShuffled={isShuffled}
         onToggleShuffle={handleToggleShuffle}
         isListMasked={isListMasked}
-        onToggleListMasked={() => {
-          setIsListMasked((prev) => {
-            const next = !prev;
-            saveCramFilterPrefs({ isListMasked: next });
-            return next;
-          });
-          setRevealedIds(new Set());
-        }}
+        onToggleListMasked={handleToggleListMasked}
       />
 
       {filterArticleId && (
@@ -408,6 +527,7 @@ export const CramModeView: React.FC<CramModeViewProps> = ({
               setFilterArticleId(null);
               setOnlyMustFreq(false);
               setCurrentIndex(0);
+              setFocusedListIndex(0);
               setIsFlipped(false);
             }}
             className="shrink-0 font-semibold text-amber-700 dark:text-amber-300 hover:underline underline-offset-2"
@@ -488,6 +608,7 @@ export const CramModeView: React.FC<CramModeViewProps> = ({
               setFilterArticleId(null);
               saveCramFilterPrefs({ activeModule: "ALL", onlyWeak: false });
               setCurrentIndex(0);
+              setFocusedListIndex(0);
               setIsFlipped(false);
             }}
             className="text-xs text-red-600 dark:text-red-400 hover:underline"
@@ -517,6 +638,12 @@ export const CramModeView: React.FC<CramModeViewProps> = ({
           onToggleReveal={handleToggleReveal}
           onRate={handleRate}
           onSpeak={handleSpeak}
+          focusedIndex={focusedListIndex}
+          isKeyboardActive={listKeyboardActive}
+          onFocusIndex={(idx) => {
+            setFocusedListIndex(idx);
+            setListKeyboardActive(true);
+          }}
         />
       )}
     </div>

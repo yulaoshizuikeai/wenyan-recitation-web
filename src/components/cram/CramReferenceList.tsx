@@ -22,6 +22,9 @@ interface CramReferenceListProps {
   onToggleReveal: (verseId: string) => void;
   onRate: (verseId: string, rating: CramRating) => void;
   onSpeak: (text: string, e?: React.MouseEvent) => void;
+  focusedIndex?: number;
+  isKeyboardActive?: boolean;
+  onFocusIndex?: (index: number) => void;
 }
 
 export const CramReferenceList: React.FC<CramReferenceListProps> = ({
@@ -32,30 +35,51 @@ export const CramReferenceList: React.FC<CramReferenceListProps> = ({
   onToggleReveal,
   onRate,
   onSpeak,
+  focusedIndex,
+  isKeyboardActive = false,
+  onFocusIndex,
 }) => {
   return (
     <div className="space-y-3">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-1 text-xs text-zinc-400">
-        <span className="whitespace-nowrap">
-          共收录 <strong>{verses.length}</strong> 句核心金句
-        </span>
-        {isListMasked && (
-          <span className="text-[11px] text-amber-600 dark:text-amber-400">
-            提示：自测模式已开启，悬浮或点击金句区域即可揭晓
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span className="whitespace-nowrap">
+            共收录 <strong>{verses.length}</strong> 句核心金句
           </span>
-        )}
+          {isListMasked && (
+            <span className="text-[11px] text-amber-600 dark:text-amber-400">
+              提示：自测模式已开启，悬浮或点击金句区域即可揭晓
+            </span>
+          )}
+        </div>
+        <span className="hidden sm:inline text-[11px] text-zinc-400 dark:text-zinc-500 whitespace-nowrap">
+          ↑↓ / J K 移动 · Space 显隐 · M 遮挡 · R 全显 · 1-3 标记
+        </span>
       </div>
 
       <div className="space-y-2.5">
-        {verses.map((item) => {
+        {verses.map((item, idx) => {
           const currentRating = ratings[item.id];
           const isRevealed = !isListMasked || revealedIds.has(item.id);
+          const isFocused = Boolean(isKeyboardActive && focusedIndex === idx);
 
           return (
             <div
               key={item.id}
-              className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-2xs hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors"
+              data-cram-index={idx}
+              onClick={() => onFocusIndex?.(idx)}
+              className={`relative border rounded-2xl p-4 sm:p-5 shadow-2xs transition-colors ${
+                isFocused
+                  ? "bg-zinc-50/70 dark:bg-zinc-800/40 border-zinc-900 dark:border-zinc-100 ring-1 ring-zinc-900/10 dark:ring-zinc-100/15"
+                  : "bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700"
+              }`}
             >
+              {isFocused && (
+                <span
+                  aria-hidden="true"
+                  className="absolute left-0 top-3.5 bottom-3.5 w-1 rounded-r-full bg-zinc-900 dark:bg-zinc-100"
+                />
+              )}
               <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
                 {/* Left: Article info & Scenario Clue */}
                 <div className="space-y-2 lg:max-w-md">
@@ -111,6 +135,7 @@ export const CramReferenceList: React.FC<CramReferenceListProps> = ({
                 <div className="flex-1 space-y-2">
                   <div
                     onClick={() => {
+                      onFocusIndex?.(idx);
                       if (isListMasked) {
                         onToggleReveal(item.id);
                       }

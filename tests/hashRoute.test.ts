@@ -28,13 +28,16 @@ describe("URL Hash Route Synchronization (parseHashRoute & formatHashRoute)", ()
         view: "cloze",
         articleId: validArticleId
       });
-      expect(parseHashRoute(`#/flipcard/${validArticleId}`)).toEqual({
-        view: "flipcard",
-        articleId: validArticleId
-      });
       expect(parseHashRoute(`#/catalog/${validArticleId}`)).toEqual({
         view: "catalog",
         articleId: validArticleId
+      });
+    });
+
+    it("degrades legacy #/flipcard routes safely to dashboard", () => {
+      expect(parseHashRoute("#/flipcard")).toEqual({ view: "dashboard" });
+      expect(parseHashRoute(`#/flipcard/${validArticleId}`)).toEqual({
+        view: "dashboard"
       });
     });
 
@@ -88,7 +91,6 @@ describe("URL Hash Route Synchronization (parseHashRoute & formatHashRoute)", ()
     it("formats view routes with articleId for article-centric views", () => {
       expect(formatHashRoute("snowball", validArticleId)).toBe(`#/snowball/${validArticleId}`);
       expect(formatHashRoute("cloze", validArticleId)).toBe(`#/cloze/${validArticleId}`);
-      expect(formatHashRoute("flipcard", validArticleId)).toBe(`#/flipcard/${validArticleId}`);
       expect(formatHashRoute("catalog", validArticleId)).toBe(`#/catalog/${validArticleId}`);
     });
 
@@ -104,7 +106,6 @@ describe("URL Hash Route Synchronization (parseHashRoute & formatHashRoute)", ()
         { view: "dashboard" },
         { view: "snowball", articleId: validArticleId },
         { view: "cloze", articleId: validArticleId },
-        { view: "flipcard", articleId: validArticleId },
         { view: "cram" },
         { view: "scenario" },
         { view: "catalog", articleId: validArticleId },
@@ -181,11 +182,11 @@ describe("URL Hash Route Synchronization (parseHashRoute & formatHashRoute)", ()
       };
 
       saveLastSession({
-        view: "flipcard",
+        view: "snowball",
         articleId: validArticleId,
-        modeName: "翻转闪卡",
-        progressText: "选册排程 · 卡片 4 / 20",
-        progressPercent: 20,
+        modeName: "长卷滚雪球",
+        progressText: "第 2 / 6 联",
+        progressPercent: 33,
         updatedAt: 1770000000000,
         extra
       });
@@ -195,6 +196,21 @@ describe("URL Hash Route Synchronization (parseHashRoute & formatHashRoute)", ()
       expect(loaded?.extra).toEqual(extra);
 
       clearLastSession();
+      expect(getLastSession()).toBeNull();
+    });
+
+    it("returns null from getLastSession for legacy flipcard session records", () => {
+      localStorage.setItem(
+        "wenyan_last_session",
+        JSON.stringify({
+          view: "flipcard",
+          articleId: validArticleId,
+          modeName: "翻转闪卡",
+          progressText: "卡片 4 / 20",
+          progressPercent: 20,
+          updatedAt: 1770000000000
+        })
+      );
       expect(getLastSession()).toBeNull();
     });
   });

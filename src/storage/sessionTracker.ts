@@ -1,13 +1,12 @@
 import { useState, useEffect, useCallback } from "react";
 import { setSetting, getSetting } from "./db";
 
-export type NavView = "dashboard" | "cram" | "snowball" | "flipcard" | "cloze" | "scenario" | "catalog" | "settings";
+export type NavView = "dashboard" | "cram" | "snowball" | "cloze" | "scenario" | "catalog" | "settings";
 
 export const VALID_NAV_VIEWS = new Set<string>([
   "dashboard",
   "cram",
   "snowball",
-  "flipcard",
   "cloze",
   "scenario",
   "catalog",
@@ -60,7 +59,7 @@ export function getLastSession(): LastSessionState | null {
     const raw = localStorage.getItem(SESSION_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object" || !parsed.view || !VALID_NAV_VIEWS.has(parsed.view)) {
+    if (!parsed || typeof parsed !== "object" || !parsed.view || parsed.view === "flipcard" || !VALID_NAV_VIEWS.has(parsed.view)) {
       return null;
     }
     return parsed as LastSessionState;
@@ -145,8 +144,6 @@ export function getModeDisplayName(view: NavView): string {
   switch (view) {
     case "snowball":
       return "长卷滚雪球";
-    case "flipcard":
-      return "翻转闪卡";
     case "cloze":
       return "渐进遮挡";
     case "cram":

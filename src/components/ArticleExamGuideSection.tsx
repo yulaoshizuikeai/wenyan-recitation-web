@@ -15,18 +15,18 @@ interface ArticleExamGuideSectionProps {
 }
 
 const PRIORITY_STYLE: Record<Xb2ParagraphPriority, string> = {
-  "必背": "bg-red-100 dark:bg-red-950/60 text-red-700 dark:text-red-300 border-red-200 dark:border-red-900/60",
-  "选背": "bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-900/60",
-  "理解": "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-700"
+  "必背": "bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 border-red-200/80 dark:border-red-900/60",
+  "选背": "bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700",
+  "理解": "bg-transparent text-zinc-500 dark:text-zinc-400 border-zinc-200/80 dark:border-zinc-700/80"
 };
 
 const FREQ_LABEL: Record<ExamFrequencyTier, { text: string; cls: string }> = {
   must: { text: "超高频", cls: "bg-red-600 text-white" },
-  high: { text: "高频", cls: "bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300" },
-  common: { text: "常考", cls: "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400" }
+  high: { text: "高频", cls: "bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900" },
+  common: { text: "常考", cls: "bg-zinc-200/80 dark:bg-zinc-700/80 text-zinc-600 dark:text-zinc-300" }
 };
 
-function getCramModuleKey(moduleId?: string): string {
+export function getCramModuleKey(moduleId?: string): string {
   if (!moduleId) return "ALL";
   if (moduleId.startsWith("MODULE_BX_1")) return "BX_1";
   if (moduleId.startsWith("MODULE_BX_2")) return "BX_2";
@@ -75,44 +75,55 @@ export const ArticleExamGuideSection: React.FC<ArticleExamGuideSectionProps> = (
   };
 
   return (
-    <div className={compact ? "space-y-4 pt-4 border-t border-zinc-200 dark:border-zinc-800" : "space-y-3"}>
+    <section
+      aria-label="本篇备考重点"
+      className={
+        compact
+          ? "space-y-4 pt-4 border-t border-zinc-200 dark:border-zinc-800"
+          : "rounded-2xl bg-zinc-50/70 dark:bg-zinc-800/30 border border-zinc-200/80 dark:border-zinc-800 p-4 sm:p-5 space-y-4"
+      }
+    >
       {/* Header & Quick Actions */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-          <BookOpenText className="w-3.5 h-3.5 text-red-600 dark:text-red-400 shrink-0" />
-          <span>本篇备考重点</span>
-          {verses.length > 0 && (
-            <span className="text-[10px] font-mono font-normal px-1.5 py-0.5 rounded bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300">
-              {mustCount > 0 ? `超高频 ${mustCount} / 共 ${verses.length} 句` : `高频 ${verses.length} 句`}
-            </span>
-          )}
-          {scenarios.length > 0 && (
-            <span className="text-[10px] font-mono font-normal px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">
-              真题 {scenarios.length}
-            </span>
-          )}
+      <div className={`flex flex-wrap items-center justify-between gap-2.5 ${compact ? "" : "pb-3 border-b border-zinc-200/70 dark:border-zinc-800"}`}>
+        <div className="flex flex-wrap items-center gap-2 min-w-0">
+          <div className="flex items-center gap-1.5 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+            <BookOpenText className="w-4 h-4 text-red-600 dark:text-red-500 shrink-0" />
+            <span>本篇备考重点</span>
+          </div>
+          <div className="flex items-center gap-1.5 text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+            {scenarios.length > 0 && (
+              <span className="px-1.5 py-0.5 rounded bg-zinc-200/60 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
+                真题 {scenarios.length}
+              </span>
+            )}
+            {verses.length > 0 && (
+              <span className="px-1.5 py-0.5 rounded bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300">
+                {mustCount > 0 ? `高频 ${verses.length} · 超高频 ${mustCount}` : `考句 ${verses.length}`}
+              </span>
+            )}
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          {verses.length > 0 && (
-            <button
-              type="button"
-              onClick={handleOpenVerses}
-              className="px-2.5 py-1 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-red-700 dark:text-red-300 text-[11px] font-semibold flex items-center gap-1 hover:bg-red-100 dark:hover:bg-red-900/50 transition-colors"
-            >
-              <Flame className="w-3 h-3" />
-              <span>单背本篇高频句</span>
-              <ArrowRight className="w-3 h-3" />
-            </button>
-          )}
           {scenarios.length > 0 && (
             <button
               type="button"
               onClick={handleOpenScenarios}
-              className="px-2.5 py-1 rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 text-[11px] font-semibold flex items-center gap-1 hover:bg-zinc-800 dark:hover:bg-white transition-colors"
+              className="px-2.5 py-1.5 rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 text-[11px] font-semibold flex items-center gap-1 hover:bg-zinc-800 dark:hover:bg-white transition-colors"
             >
               <Target className="w-3 h-3" />
               <span>刷本篇真题 ({scenarios.length})</span>
+            </button>
+          )}
+          {verses.length > 0 && (
+            <button
+              type="button"
+              onClick={handleOpenVerses}
+              className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-red-200 dark:border-red-900/60 text-red-600 dark:text-red-400 text-[11px] font-semibold flex items-center gap-1 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
+            >
+              <Flame className="w-3 h-3" />
+              <span>单背高频句</span>
+              <ArrowRight className="w-3 h-3" />
             </button>
           )}
         </div>
@@ -120,32 +131,32 @@ export const ArticleExamGuideSection: React.FC<ArticleExamGuideSectionProps> = (
 
       {/* Strategy & Notes */}
       {guide && (
-        <div className="space-y-2.5 text-xs">
-          <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200/70 dark:border-zinc-700/60 text-zinc-700 dark:text-zinc-300 leading-relaxed">
-            <span className="font-semibold text-zinc-900 dark:text-zinc-100 mr-1">背诵策略：</span>
+        <div className="space-y-3 text-xs">
+          <p className="text-zinc-700 dark:text-zinc-300 leading-relaxed pl-3 border-l-2 border-red-500/80">
+            <span className="font-semibold text-zinc-900 dark:text-zinc-100 mr-1">背诵策略</span>
             {guide.strategy}
-          </div>
+          </p>
 
           {guide.dataFixNote && (
-            <div className="px-3 py-2 rounded-xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-900/40 text-amber-900 dark:text-amber-200 flex items-start gap-2 text-[11px] leading-relaxed">
-              <AlertCircle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+            <div className="px-3 py-2 rounded-xl bg-white dark:bg-zinc-900/70 border border-zinc-200/80 dark:border-zinc-700/70 text-zinc-700 dark:text-zinc-300 flex items-start gap-2 text-[11px] leading-relaxed">
+              <AlertCircle className="w-3.5 h-3.5 text-red-500 shrink-0 mt-0.5" />
               <span>{guide.dataFixNote}</span>
             </div>
           )}
 
           {guide.variantNote && (
-            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 px-1">
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
               异文提示：{guide.variantNote}
             </p>
           )}
 
           {/* Paragraph Breakdown */}
           {guide.sections && guide.sections.length > 0 && (
-            <div className={compact ? "space-y-2" : "grid grid-cols-1 sm:grid-cols-2 gap-2"}>
+            <div className={compact ? "space-y-2" : "grid grid-cols-1 sm:grid-cols-2 gap-2.5"}>
               {guide.sections.map((sec, idx) => (
                 <div
                   key={idx}
-                  className="p-3 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 space-y-1.5"
+                  className="p-3 rounded-xl bg-white dark:bg-zinc-900/70 border border-zinc-200/60 dark:border-zinc-800 space-y-1.5"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-semibold text-zinc-900 dark:text-zinc-100 text-[11px]">
@@ -165,7 +176,7 @@ export const ArticleExamGuideSection: React.FC<ArticleExamGuideSectionProps> = (
                       <li key={sIdx}>{s}</li>
                     ))}
                   </ul>
-                  <p className="text-[11px] text-amber-700 dark:text-amber-300/90 leading-snug">
+                  <p className="text-[11px] text-zinc-600 dark:text-zinc-400 leading-snug pt-0.5">
                     {sec.tip}
                   </p>
                 </div>
@@ -175,7 +186,7 @@ export const ArticleExamGuideSection: React.FC<ArticleExamGuideSectionProps> = (
 
           {/* Complete Poem Lines (only shown in compact drawer where fullContent isn't already displayed) */}
           {compact && guide.completePoemLines && guide.completePoemLines.length > 0 && (
-            <div className="p-3 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/40 dark:bg-zinc-800/30 space-y-1.5">
+            <div className="p-3 rounded-xl bg-zinc-50/60 dark:bg-zinc-800/30 border border-zinc-200/80 dark:border-zinc-800 space-y-1.5">
               <div className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
                 <FileText className="w-3.5 h-3.5" />
                 <span>完整全诗对照</span>
@@ -204,36 +215,34 @@ export const ArticleExamGuideSection: React.FC<ArticleExamGuideSectionProps> = (
 
       {/* Per-article High-Frequency Verses */}
       {verses.length > 0 && (
-        <div className="space-y-1.5">
-          <div className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
-            本篇高频考句（直接背这些就够了）
+        <div className="space-y-2">
+          <div className="flex items-center justify-between text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+            <span>高频考句</span>
+            <span className="font-mono">{verses.length} 句</span>
           </div>
-          <div className="space-y-1.5">
+          <div className="divide-y divide-zinc-200/70 dark:divide-zinc-800 rounded-xl bg-white dark:bg-zinc-900/70 border border-zinc-200/60 dark:border-zinc-800 overflow-hidden">
             {verses.map(v => {
               const freqBadge = v.examFrequency ? FREQ_LABEL[v.examFrequency] : null;
               return (
-                <div
-                  key={v.id}
-                  className="p-2.5 rounded-xl border border-zinc-200/70 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-800/30 space-y-1"
-                >
-                  <div className="flex flex-wrap items-center gap-1.5">
+                <div key={v.id} className="px-3.5 py-2.5 space-y-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="font-classical text-[13px] sm:text-sm font-medium text-zinc-900 dark:text-zinc-100 leading-relaxed">
+                      {v.verse}
+                    </p>
                     {freqBadge && (
-                      <span className={`text-[10px] px-1.5 py-0.5 rounded font-semibold ${freqBadge.cls}`}>
+                      <span className={`text-[10px] px-1.5 py-0.5 rounded font-semibold shrink-0 mt-0.5 ${freqBadge.cls}`}>
                         {freqBadge.text}
                       </span>
                     )}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-zinc-500 dark:text-zinc-400 leading-snug">
+                    <span>{v.contextClue}</span>
                     {v.examSource && (
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-zinc-200/70 dark:bg-zinc-700/70 text-zinc-600 dark:text-zinc-300">
-                        {v.examSource}
+                      <span className="font-mono text-[10px] text-zinc-400 dark:text-zinc-500">
+                        · {v.examSource}
                       </span>
                     )}
                   </div>
-                  <p className="font-classical text-xs sm:text-sm font-medium text-zinc-900 dark:text-zinc-100 leading-relaxed">
-                    {v.verse}
-                  </p>
-                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-snug">
-                    {v.contextClue}
-                  </p>
                 </div>
               );
             })}
@@ -243,14 +252,14 @@ export const ArticleExamGuideSection: React.FC<ArticleExamGuideSectionProps> = (
 
       {/* Outside-excerpt real Gaokao questions */}
       {guide?.outsideExcerptExams && guide.outsideExcerptExams.length > 0 && (
-        <div className="p-3 rounded-xl border border-red-200/70 dark:border-red-900/50 bg-red-50/40 dark:bg-red-950/20 space-y-2">
+        <div className="p-3.5 rounded-xl border border-red-200/70 dark:border-red-900/50 bg-red-50/40 dark:bg-red-950/20 space-y-2.5">
           <div className="text-[11px] font-semibold text-red-700 dark:text-red-300 flex items-center gap-1.5">
             <Target className="w-3.5 h-3.5" />
             <span>节选范围外的高考真题补充</span>
           </div>
-          <div className="space-y-2">
+          <div className="divide-y divide-red-200/50 dark:divide-red-900/40 space-y-2">
             {guide.outsideExcerptExams.map((ex, idx) => (
-              <div key={idx} className="text-xs space-y-0.5">
+              <div key={idx} className="text-xs space-y-0.5 pt-2 first:pt-0">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className="px-1.5 py-0.5 rounded bg-red-100 dark:bg-red-900/50 text-red-700 dark:text-red-200 text-[10px] font-semibold">
                     {ex.source}
@@ -269,13 +278,15 @@ export const ArticleExamGuideSection: React.FC<ArticleExamGuideSectionProps> = (
 
       {/* Collapsed list of in-article scenario questions */}
       {scenarios.length > 0 && (
-        <details className="rounded-xl border border-zinc-200/70 dark:border-zinc-800 px-3 py-2">
-          <summary className="cursor-pointer text-[11px] font-semibold text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 select-none">
-            展开查看本篇 {scenarios.length} 道理解性默写常考题
+        <details className="rounded-xl bg-white dark:bg-zinc-900/70 border border-zinc-200/60 dark:border-zinc-800 px-3.5 py-2.5 group">
+          <summary className="cursor-pointer text-[11px] font-semibold text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 select-none flex items-center justify-between gap-2">
+            <span>理解性默写常考题（{scenarios.length} 道）</span>
+            <span className="text-[10px] font-normal text-zinc-400 group-open:hidden">展开</span>
+            <span className="text-[10px] font-normal text-zinc-400 hidden group-open:inline">收起</span>
           </summary>
-          <div className="mt-2.5 space-y-2.5">
+          <div className="mt-2.5 divide-y divide-zinc-100 dark:divide-zinc-800/80">
             {scenarios.map((q, idx) => (
-              <div key={q.id} className="text-xs space-y-1 pb-2 border-b border-zinc-100 dark:border-zinc-800/70 last:border-b-0 last:pb-0">
+              <div key={q.id} className="text-xs space-y-1 py-2.5 first:pt-1 last:pb-0">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className="font-mono text-[10px] text-zinc-400">#{idx + 1}</span>
                   {q.frequency && (
@@ -284,7 +295,7 @@ export const ArticleExamGuideSection: React.FC<ArticleExamGuideSectionProps> = (
                         q.frequency === "超高频"
                           ? "bg-red-600 text-white"
                           : q.frequency === "高频"
-                          ? "bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300"
+                          ? "bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900"
                           : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400"
                       }`}
                     >
@@ -292,7 +303,7 @@ export const ArticleExamGuideSection: React.FC<ArticleExamGuideSectionProps> = (
                     </span>
                   )}
                   {q.source && (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400">
+                    <span className="text-[10px] font-mono text-zinc-400 dark:text-zinc-500">
                       {q.source}
                     </span>
                   )}
@@ -308,6 +319,6 @@ export const ArticleExamGuideSection: React.FC<ArticleExamGuideSectionProps> = (
           </div>
         </details>
       )}
-    </div>
+    </section>
   );
 };
