@@ -1,6 +1,6 @@
 import React from "react";
 import { AlertCircle, Flame, Target, FileText, ArrowRight, BookOpenText } from "lucide-react";
-import { XB2_GUIDE_MAP, type Xb2ParagraphPriority } from "../data/xb2StudyGuide";
+import { XB2_GUIDE_MAP, type Xb2ArticleGuide, type Xb2ParagraphPriority } from "../data/xb2StudyGuide";
 import { CORE_GOLDEN_VERSES, type ExamFrequencyTier } from "../data/goldenVersesData";
 import { GAOKAO_SCENARIO_QUESTIONS } from "../data/scenarioData";
 import { ARTICLE_INDEX_MAP } from "../data/curriculumIndex";
@@ -37,13 +37,43 @@ export function getCramModuleKey(moduleId?: string): string {
   return "ALL";
 }
 
+const EXTRA_EXAM_NOTES: Readonly<Record<string, Xb2ArticleGuide>> = {
+  art_xb3_11: {
+    articleId: "art_xb3_11",
+    title: "归去来兮辞并序",
+    author: "陶渊明",
+    isGaoKao72: true,
+    strategy:
+      "除库内节选必背句外，务必补背 2024 新课标Ⅱ卷考过的「木欣欣以向荣，泉涓涓而始流」。",
+    dataFixNote:
+      "当前库内正文从「景翳翳以将入」直跳「已矣乎！」，未收录第 3 段尾至第 4 段初（含 2024 新课标Ⅱ卷真题句），已在下方单列补充。",
+    outsideExcerptExams: [
+      {
+        source: "2024·新课标Ⅱ卷真题",
+        prompt:
+          "陶渊明在《归去来兮辞并序》中描写春天树木繁荣、泉水开始流动的生机景象的两句是：",
+        answer: "木欣欣以向荣，泉涓涓而始流",
+        note: "注意「欣欣」「涓涓」叠词写法，以及虚词「以」「而」不要混用。"
+      }
+    ]
+  },
+  art_bx1_recite_01: {
+    articleId: "art_bx1_recite_01",
+    title: "静女",
+    author: "诗经",
+    isGaoKao72: true,
+    strategy: "全诗三章短小易背，重点攻克通假与生僻字：见（通现）、踟蹰、炜、说怿、女（通汝）、荑、洵、贻。",
+    variantNote: "库内底本第二章作「静女其恋」，通行统编版教材作「静女其娈」（luán，美好），考场请写「娈」。"
+  }
+};
+
 export const ArticleExamGuideSection: React.FC<ArticleExamGuideSectionProps> = ({
   articleId,
   onNavigateAway,
   compact = false
 }) => {
   const appCtx = useOptionalStudyApp();
-  const guide = XB2_GUIDE_MAP[articleId];
+  const guide = XB2_GUIDE_MAP[articleId] ?? EXTRA_EXAM_NOTES[articleId];
   const meta = ARTICLE_INDEX_MAP[articleId];
   const verses = CORE_GOLDEN_VERSES.filter(v => v.articleId === articleId);
   const scenarios = GAOKAO_SCENARIO_QUESTIONS.filter(q => q.articleId === articleId);

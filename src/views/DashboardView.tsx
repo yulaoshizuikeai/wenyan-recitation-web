@@ -1,9 +1,8 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { ARTICLE_INDEX_MAP } from "../data/curriculumIndex";
-import { CORE_GOLDEN_VERSES } from "../data/goldenVersesData";
-import { GAOKAO_SCENARIO_QUESTIONS } from "../data/scenarioData";
+import type { GoldenVerse } from "../data/goldenVersesData";
+import type { GaoKaoScenarioQuestion } from "../data/scenarioData";
 import { Heatmap } from "../components/Heatmap";
-import { getCramModuleKey } from "../components/ArticleExamGuideSection";
 import { useStudyStore, studyStore } from "../storage/studyStore";
 import { NavView } from "../components/Navbar";
 import { useLastSession, LastSessionState, SessionExtra } from "../storage/sessionTracker";
@@ -54,8 +53,16 @@ type WeakItem =
       summary: string;
     };
 
-const GOLDEN_VERSE_MAP = new Map(CORE_GOLDEN_VERSES.map(v => [v.id, v]));
-const SCENARIO_QUESTION_MAP = new Map(GAOKAO_SCENARIO_QUESTIONS.map(q => [q.id, q]));
+function getCramModuleKey(moduleId?: string): string {
+  if (!moduleId) return "ALL";
+  if (moduleId.startsWith("MODULE_BX_1")) return "BX_1";
+  if (moduleId.startsWith("MODULE_BX_2")) return "BX_2";
+  if (moduleId.startsWith("MODULE_XB_1")) return "XB_1";
+  if (moduleId.startsWith("MODULE_XB_2")) return "XB_2";
+  if (moduleId.startsWith("MODULE_XB_3")) return "XB_3";
+  if (moduleId.startsWith("MODULE_XX")) return "XX";
+  return "ALL";
+}
 
 export const DashboardView: React.FC<DashboardViewProps> = ({
   onNavigate: propOnNavigate,
@@ -77,6 +84,50 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const { lastSession, clearSession } = useLastSession();
 
   const [showAllWeak, setShowAllWeak] = useState(false);
+  const [weakLookup, setWeakLookup] = useState<{
+    verses: Map<string, GoldenVerse> | null;
+    scenarios: Map<string, GaoKaoScenarioQuestion> | null;
+  }>({ verses: null, scenarios: null });
+
+  const cramRatings = useMemo(() => {
+    void storeSettings;
+    void storeHydrated;
+    return studyStore.getCramRatings();
+  }, [storeSettings, storeHydrated]);
+
+  const scenarioWrongItems = useMemo(() => {
+    void storeSettings;
+    void storeHydrated;
+    return studyStore.getScenarioWrongItems();
+  }, [storeSettings, storeHydrated]);
+
+  const hasCramStuck = useMemo(
+    () => Object.values(cramRatings).some(r => r === "stuck"),
+    [cramRatings]
+  );
+
+  // Lazy-load exam corpora only when there are stuck verses or wrong scenario items
+  useEffect(() => {
+    const needVerses = hasCramStuck && !weakLookup.verses;
+    const needScenarios = scenarioWrongItems.length > 0 && !weakLookup.scenarios;
+    if (!needVerses && !needScenarios) return;
+
+    let cancelled = false;
+    Promise.all([
+      needVerses ? import("../data/goldenVersesData").then(m => new Map(m.CORE_GOLDEN_VERSES.map(v => [v.id, v]))) : null,
+      needScenarios ? import("../data/scenarioData").then(m => new Map(m.GAOKAO_SCENARIO_QUESTIONS.map(q => [q.id, q]))) : null
+    ]).then(([versesMap, scenariosMap]) => {
+      if (cancelled) return;
+      setWeakLookup(prev => ({
+        verses: versesMap ?? prev.verses,
+        scenarios: scenariosMap ?? prev.scenarios
+      }));
+    }).catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, [hasCramStuck, scenarioWrongItems.length, weakLookup.verses, weakLookup.scenarios]);
 
   const cardStates = useMemo(() => Array.from(cardStatesMap.values()), [cardStatesMap]);
   const dailyRecords = useMemo(() => Array.from(dailyRecordsMap.values()), [dailyRecordsMap]);
@@ -108,40 +159,41 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     }
 
     // 2. 抱佛脚标红
-    const cramRatings = studyStore.getCramRatings();
-    for (const [verseId, rating] of Object.entries(cramRatings)) {
-      if (rating !== "stuck") continue;
-      const verse = GOLDEN_VERSE_MAP.get(verseId);
-      if (!verse) continue;
-      items.push({
-        kind: "cram",
-        id: `cram_${verseId}`,
-        articleId: verse.articleId,
-        articleTitle: verse.articleTitle,
-        moduleId: verse.moduleId,
-        summary: verse.verse || verse.contextClue
-      });
+    if (weakLookup.verses) {
+      for (const [verseId, rating] of Object.entries(cramRatings)) {
+        if (rating !== "stuck") continue;
+        const verse = weakLookup.verses.get(verseId);
+        if (!verse) continue;
+        items.push({
+          kind: "cram",
+          id: `cram_${verseId}`,
+          articleId: verse.articleId,
+          articleTitle: verse.articleTitle,
+          moduleId: verse.moduleId,
+          summary: verse.verse || verse.contextClue
+        });
+      }
     }
 
     // 3. 高考默写错题
-    const scenarioWrongItems = studyStore.getScenarioWrongItems();
-    for (const wrong of scenarioWrongItems) {
-      const question = SCENARIO_QUESTION_MAP.get(wrong.questionId);
-      if (!question) continue;
-      const promptClean = question.prompt.replace(/\s+/g, " ").trim();
-      const summary = promptClean.length > 42 ? `${promptClean.slice(0, 42)}…` : promptClean;
-      items.push({
-        kind: "scenario",
-        id: `sc_${wrong.questionId}`,
-        articleId: question.articleId,
-        articleTitle: question.articleTitle,
-        summary
-      });
+    if (weakLookup.scenarios) {
+      for (const wrong of scenarioWrongItems) {
+        const question = weakLookup.scenarios.get(wrong.questionId);
+        if (!question) continue;
+        const promptClean = question.prompt.replace(/\s+/g, " ").trim();
+        const summary = promptClean.length > 42 ? `${promptClean.slice(0, 42)}…` : promptClean;
+        items.push({
+          kind: "scenario",
+          id: `sc_${wrong.questionId}`,
+          articleId: question.articleId,
+          articleTitle: question.articleTitle,
+          summary
+        });
+      }
     }
 
     return items;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bottlenecks, storeSettings, storeHydrated]);
+  }, [bottlenecks, cramRatings, scenarioWrongItems, weakLookup]);
 
   const visibleWeakItems = showAllWeak ? weakItems : weakItems.slice(0, 6);
 

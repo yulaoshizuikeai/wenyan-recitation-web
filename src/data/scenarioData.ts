@@ -86,6 +86,8 @@ export const GAOKAO_SCENARIO_QUESTIONS: GaoKaoScenarioQuestion[] = [
     "articleId": "art_bx1_13",
     "articleTitle": "师说",
     "author": "韩愈",
+    "source": "2025·新课标Ⅰ卷",
+    "frequency": "超高频",
     "prompt": "韩愈在《师说》中阐释师生辩证关系，提出弟子不必不如师的深刻见解的句子是：",
     "answer": "是故弟子不必不如师，师不必贤于弟子，闻道有先后，术业有专攻，如是而已。",
     "keyPoints": [
@@ -1925,5 +1927,1119 @@ export const GAOKAO_SCENARIO_QUESTIONS: GaoKaoScenarioQuestion[] = [
       "李渤之陋 (渤bó)"
     ],
     "explanation": "注意人名“郦元”（郦道元）和“李渤”的正确字形。"
+  },
+  // ==================== 缺口篇目补齐与近年新课标真题汇总 ====================
+  {
+    "id": "gk_jingnv_01",
+    "articleId": "art_bx1_recite_01",
+    "articleTitle": "静女",
+    "author": "诗经",
+    "source": "高考高频考点",
+    "frequency": "高频",
+    "prompt": "《静女》开篇写娴静美好的姑娘约在城墙角落相见，却调皮躲起来，让小伙子急得抓耳挠腮、来回徘徊的句子是：",
+    "answer": "爱而不见，搔首踟蹰。",
+    "keyPoints": [
+      "爱 (通“薆”，隐藏)",
+      "见 (通“现”，出现)",
+      "踟蹰 (chíchú，均为足字旁)"
+    ],
+    "explanation": "两个通假字“爱”“见”和叠韵词“踟蹰”是默写易错点。"
+  },
+  {
+    "id": "gk_jingnv_02",
+    "articleId": "art_bx1_recite_01",
+    "articleTitle": "静女",
+    "author": "诗经",
+    "source": "教材核心必背",
+    "frequency": "常考",
+    "prompt": "《静女》中写姑娘送来红彤彤的彤管，小伙子看到它光彩鲜亮，心里格外喜爱的句子是：",
+    "answer": "彤管有炜，说怿女美。",
+    "keyPoints": [
+      "彤管有炜 (炜wěi，光彩鲜明)",
+      "说 (通“悦”，喜爱)",
+      "怿 (yì，竖心旁)",
+      "女 (通“汝”，指彤管)"
+    ],
+    "explanation": "“说怿女美”连续出现“说”“女”两个通假字，注意不要误写成“悦”“汝”。"
+  },
+  {
+    "id": "gk_jingnv_03",
+    "articleId": "art_bx1_recite_01",
+    "articleTitle": "静女",
+    "author": "诗经",
+    "source": "高考高频考点",
+    "frequency": "超高频",
+    "prompt": "《静女》末尾解释为什么普通茅草显得珍贵，点明不是茅草本身美，而是因为它是心上人所送的句子是：",
+    "answer": "匪女之为美，美人之贻。",
+    "keyPoints": [
+      "匪 (通“非”，不是)",
+      "女 (通“汝”，指荑草)",
+      "贻 (yí，赠送，贝字旁)"
+    ],
+    "explanation": "全诗点睛句，“匪”“女”都是通假字，“贻”字易错。"
+  },
+  {
+    "id": "gk_shejiang_01",
+    "articleId": "art_bx1_recite_02",
+    "articleTitle": "涉江采芙蓉",
+    "author": "古诗十九首",
+    "source": "高考高频考点",
+    "frequency": "高频",
+    "prompt": "《涉江采芙蓉》中采摘完荷花后自问要送给谁，随即点出心上人远在天边的句子是：",
+    "answer": "采之欲遗谁？所思在远道。",
+    "keyPoints": [
+      "遗 (wèi，赠送)",
+      "所思在远道"
+    ],
+    "explanation": "“遗”在此处读wèi，是赠送的意思，全句点出远方思念的对象。"
+  },
+  {
+    "id": "gk_shejiang_02",
+    "articleId": "art_bx1_recite_02",
+    "articleTitle": "涉江采芙蓉",
+    "author": "古诗十九首",
+    "source": "教材核心必背",
+    "frequency": "常考",
+    "prompt": "《涉江采芙蓉》中写回头遥望故乡，只见路途遥远无边、望不到尽头的句子是：",
+    "answer": "还顾望旧乡，长路漫浩浩。",
+    "keyPoints": [
+      "还顾 (回头看)",
+      "长路漫浩浩 (漫，无边无际)"
+    ],
+    "explanation": "注意“漫浩浩”的叠字写法，不要写成“慢”。"
+  },
+  {
+    "id": "gk_shejiang_03",
+    "articleId": "art_bx1_recite_02",
+    "articleTitle": "涉江采芙蓉",
+    "author": "古诗十九首",
+    "source": "高考高频考点",
+    "frequency": "超高频",
+    "prompt": "《涉江采芙蓉》结尾直接道出相爱的人却两地分居，只能在忧伤中度过一生的句子是：",
+    "answer": "同心而离居，忧伤以终老。",
+    "keyPoints": [
+      "同心而离居",
+      "忧伤以终老 (不要写成“终生”)"
+    ],
+    "explanation": "全诗情感落脚点，重点记忆“以终老”的虚词“以”和“老”字。"
+  },
+  {
+    "id": "gk_queqiaoxian_01",
+    "articleId": "art_bx1_recite_04",
+    "articleTitle": "鹊桥仙·纤云弄巧",
+    "author": "秦观",
+    "source": "高考高频考点",
+    "frequency": "超高频",
+    "prompt": "秦观《鹊桥仙·纤云弄巧》中写牛郎织女虽一年才见一面，但这次重逢胜过人间无数寻常欢聚的句子是：",
+    "answer": "金风玉露一相逢，便胜却人间无数。",
+    "keyPoints": [
+      "金风玉露 (秋风白露)",
+      "胜却 (不要写成“胜似”)"
+    ],
+    "explanation": "以“一”与“无数”形成数量对比，突出真挚相逢的可贵。"
+  },
+  {
+    "id": "gk_queqiaoxian_02",
+    "articleId": "art_bx1_recite_04",
+    "articleTitle": "鹊桥仙·纤云弄巧",
+    "author": "秦观",
+    "source": "教材核心必背",
+    "frequency": "常考",
+    "prompt": "秦观《鹊桥仙·纤云弄巧》中写重逢时光像流水般温柔、像梦境般短暂，让人不忍心回头看归路的句子是：",
+    "answer": "柔情似水，佳期如梦，忍顾鹊桥归路！",
+    "keyPoints": [
+      "佳期如梦",
+      "忍顾 (怎么忍心回头看)"
+    ],
+    "explanation": "注意下片开头三句的感叹语气和“忍顾”的字形。"
+  },
+  {
+    "id": "gk_queqiaoxian_03",
+    "articleId": "art_bx1_recite_04",
+    "articleTitle": "鹊桥仙·纤云弄巧",
+    "author": "秦观",
+    "source": "2025·新课标Ⅰ卷",
+    "frequency": "超高频",
+    "prompt": "秦观《鹊桥仙·纤云弄巧》中打破传统悲愁基调，指出只要双方感情长久，就不必计较是否天天相守的句子是：",
+    "answer": "两情若是久长时，又岂在朝朝暮暮。",
+    "keyPoints": [
+      "久长时 (不要写成“长久时”)",
+      "又岂在朝朝暮暮"
+    ],
+    "explanation": "2025年新课标Ⅰ卷真题，“久长”顺序最容易写反。"
+  },
+  {
+    "id": "gk_shizuo_01",
+    "articleId": "art_bx2_01",
+    "articleTitle": "子路、曾皙、冉有、公西华侍坐",
+    "author": "论语",
+    "source": "教材核心必背",
+    "frequency": "常考",
+    "prompt": "《子路、曾皙、冉有、公西华侍坐》中，曾皙停下弹瑟、站起身回答自己志愿之前，先谦虚说明自己志向与前三人不同的动作和话语是：",
+    "answer": "鼓瑟希，铿尔，舍瑟而作，对曰：“异乎三子者之撰。”",
+    "keyPoints": [
+      "希 (通“稀”，稀疏)",
+      "铿尔 (拟声词)",
+      "舍瑟而作 (起身)",
+      "撰 (才能、志向，提手旁)"
+    ],
+    "explanation": "“希”通“稀”，“撰”指为政的才能或志向，均为文言常考点。"
+  },
+  {
+    "id": "gk_shizuo_02",
+    "articleId": "art_bx2_01",
+    "articleTitle": "子路、曾皙、冉有、公西华侍坐",
+    "author": "论语",
+    "source": "高考高频考点",
+    "frequency": "超高频",
+    "prompt": "《子路、曾皙、冉有、公西华侍坐》中，曾皙描绘暮春时节换好春装、大人孩子结伴去沂水洗澡、到舞雩台上吹风、唱着歌回来的理想画面的句子是：",
+    "answer": "莫春者，春服既成，冠者五六人，童子六七人，浴乎沂，风乎舞雩，咏而归。",
+    "keyPoints": [
+      "莫 (通“暮”)",
+      "浴乎沂 (沂yí)",
+      "风乎舞雩 (雩yú，雨字头)"
+    ],
+    "explanation": "核心必背段，重点防错“莫”通“暮”以及“沂”“雩”两字字形。"
+  },
+  {
+    "id": "gk_shizuo_03",
+    "articleId": "art_bx2_01",
+    "articleTitle": "子路、曾皙、冉有、公西华侍坐",
+    "author": "论语",
+    "source": "高考高频考点",
+    "frequency": "高频",
+    "prompt": "《子路、曾皙、冉有、公西华侍坐》中，孔子听完曾皙的志向后长叹一声，明确表示赞同的句子是：",
+    "answer": "夫子喟然叹曰：“吾与点也！”",
+    "keyPoints": [
+      "喟然 (kuì，口字旁)",
+      "与 (赞同)"
+    ],
+    "explanation": "“喟然”描写长叹的神态，“与”在此处是赞同、赞许的意思。"
+  },
+  {
+    "id": "gk_jianzhuke_01",
+    "articleId": "art_bx2_07",
+    "articleTitle": "谏逐客书",
+    "author": "李斯",
+    "source": "高考高频考点",
+    "frequency": "超高频",
+    "prompt": "李斯在《谏逐客书》中用泰山、河海作比，说明君主不排斥百姓和人才才能彰显美德的排比句是：",
+    "answer": "是以泰山不让土壤，故能成其大；河海不择细流，故能就其深；王者不却众庶，故能明其德。",
+    "keyPoints": [
+      "不让 (不推辞、不拒绝)",
+      "不择 (通“释”，舍弃)",
+      "不却 (不拒绝)",
+      "众庶"
+    ],
+    "explanation": "三句排比层层推进，“让”“择”“却”三个动词各不相同，切勿混写。"
+  },
+  {
+    "id": "gk_jianzhuke_02",
+    "articleId": "art_bx2_07",
+    "articleTitle": "谏逐客书",
+    "author": "李斯",
+    "source": "模拟高频",
+    "frequency": "高频",
+    "prompt": "李斯在《谏逐客书》中批评驱逐客卿的做法，指出这样等于把秦国百姓送去资助敌国、把人才赶去成就他国的句子是：",
+    "answer": "今乃弃黔首以资敌国，却宾客以业诸侯",
+    "keyPoints": [
+      "黔首 (qián，代指百姓)",
+      "资敌国",
+      "业诸侯 (使动，使……成就霸业)"
+    ],
+    "explanation": "注意“黔首”指百姓，“业”为使动用法。"
+  },
+  {
+    "id": "gk_jianzhuke_03",
+    "articleId": "art_bx2_07",
+    "articleTitle": "谏逐客书",
+    "author": "李斯",
+    "source": "高考高频考点",
+    "frequency": "高频",
+    "prompt": "李斯在《谏逐客书》中用“借给强盗兵器、送给盗贼粮食”这一比喻，直指逐客政策害秦利敌的句子是：",
+    "answer": "使天下之士退而不敢西向，裹足不入秦，此所谓‘藉寇兵而赍盗粮’者也。",
+    "keyPoints": [
+      "裹足 (guǒ)",
+      "藉 (jiè，借给，草字头)",
+      "赍 (jī，赠送，贝字底)"
+    ],
+    "explanation": "“藉”和“赍”是本篇最易写错的两个生僻字。"
+  },
+  {
+    "id": "gk_guodongting_01",
+    "articleId": "art_bx2_recite_03",
+    "articleTitle": "念奴娇·过洞庭",
+    "author": "张孝祥",
+    "source": "高考高频考点",
+    "frequency": "超高频",
+    "prompt": "张孝祥《念奴娇·过洞庭》中把中秋月下的洞庭湖比作三万顷玉镜琼田，突出湖面宽阔而小舟渺小的句子是：",
+    "answer": "玉鉴琼田三万顷，着我扁舟一叶。",
+    "keyPoints": [
+      "玉鉴琼田 (鉴：镜子)",
+      "着 (放置)",
+      "扁舟 (扁piān)"
+    ],
+    "explanation": "上句阔大、下句渺小，构成强烈的空间反差。"
+  },
+  {
+    "id": "gk_guodongting_02",
+    "articleId": "art_bx2_recite_03",
+    "articleTitle": "念奴娇·过洞庭",
+    "author": "张孝祥",
+    "source": "高考高频考点",
+    "frequency": "高频",
+    "prompt": "张孝祥《念奴娇·过洞庭》中写月光与银河倒映湖中，湖面上下内外一片澄明清澈的句子是：",
+    "answer": "素月分辉，明河共影，表里俱澄澈。",
+    "keyPoints": [
+      "素月分辉",
+      "明河共影 (明河：银河)",
+      "表里俱澄澈 (澈：三点水)"
+    ],
+    "explanation": "既写湖景水天交融的澄净，也暗写词人内心的光明坦荡。"
+  },
+  {
+    "id": "gk_guodongting_03",
+    "articleId": "art_bx2_recite_03",
+    "articleTitle": "念奴娇·过洞庭",
+    "author": "张孝祥",
+    "source": "模拟高频",
+    "frequency": "高频",
+    "prompt": "张孝祥《念奴娇·过洞庭》中用豪放想象抒发坦荡胸襟，写自己恨不得吸干西江、用北斗舀酒、请天地万物当宾客的句子是：",
+    "answer": "尽吸西江，细斟北斗，万象为宾客。",
+    "keyPoints": [
+      "尽吸西江",
+      "细斟北斗 (斟zhēn，斟酒)",
+      "万象为宾客"
+    ],
+    "explanation": "注意“斟”字左偏旁为“甚”，不要写成“勘”。"
+  },
+  {
+    "id": "gk_daxue_01",
+    "articleId": "art_xb1_02",
+    "articleTitle": "大学之道",
+    "author": "礼记",
+    "source": "教材核心必背",
+    "frequency": "常考",
+    "prompt": "《大学之道》中说明要想在天下彰显美德，必须从治理国家开始的起首一句是：",
+    "answer": "古之欲明明德于天下者，先治其国",
+    "keyPoints": [
+      "明明德 (第一个“明”为动词，彰显)",
+      "先治其国"
+    ],
+    "explanation": "注意“明明德”连用两个“明”，切勿漏字。"
+  },
+  {
+    "id": "gk_daxue_02",
+    "articleId": "art_xb1_02",
+    "articleTitle": "大学之道",
+    "author": "礼记",
+    "source": "高考高频考点",
+    "frequency": "高频",
+    "prompt": "《大学之道》中反向递推，指出从格物致知直到修身、齐家、治国，最终实现天下太平的后半段句子是：",
+    "answer": "物格而后知至，知至而后意诚，意诚而后心正，心正而后身修，身修而后家齐，家齐而后国治，国治而后天下平。",
+    "keyPoints": [
+      "而后 (不要写成“然后”)",
+      "物格/知至 (顺序勿与前半段颠倒)"
+    ],
+    "explanation": "“而后”在全句中重复七次，背诵时重点卡准衔接顺序。"
+  },
+  {
+    "id": "gk_daxue_03",
+    "articleId": "art_xb1_02",
+    "articleTitle": "大学之道",
+    "author": "礼记",
+    "source": "高考高频考点",
+    "frequency": "超高频",
+    "prompt": "《大学之道》中用一句总结指出无论是天子还是普通百姓，一律都要把修养自身品德当作根本的句子是：",
+    "answer": "自天子以至于庶人，壹是皆以修身为本。",
+    "keyPoints": [
+      "庶人",
+      "壹是 (一律、一概，勿写作“一是”)"
+    ],
+    "explanation": "“壹是”是极易写错的词，不能用简体数字“一”。"
+  },
+  {
+    "id": "gk_wuyi_01",
+    "articleId": "art_xb1_recite_01",
+    "articleTitle": "无衣",
+    "author": "诗经",
+    "source": "高考高频考点",
+    "frequency": "超高频",
+    "prompt": "《无衣》第一章开篇以反问起兴，写出战士们在寒苦中同穿一件战袍、共同面对敌人的句子是：",
+    "answer": "岂曰无衣？与子同袍。王于兴师，修我戈矛。与子同仇！",
+    "keyPoints": [
+      "同袍 (长袍)",
+      "王于兴师 (于：语气词)",
+      "戈矛"
+    ],
+    "explanation": "注意三章对应关系：袍—戈矛—同仇。"
+  },
+  {
+    "id": "gk_wuyi_02",
+    "articleId": "art_xb1_recite_01",
+    "articleTitle": "无衣",
+    "author": "诗经",
+    "source": "教材核心必背",
+    "frequency": "常考",
+    "prompt": "《无衣》第二章写战士们同穿内衣、修整矛戟，相约一起行动、并肩起行的句子是：",
+    "answer": "岂曰无衣？与子同泽。王于兴师，修我矛戟。与子偕作！",
+    "keyPoints": [
+      "同泽 (贴身内衣)",
+      "矛戟 (jǐ，右为“戈”)",
+      "偕作 (偕：双人旁，不要写作“谐”)"
+    ],
+    "explanation": "第二章对应关系：泽—矛戟—偕作。"
+  },
+  {
+    "id": "gk_wuyi_03",
+    "articleId": "art_xb1_recite_01",
+    "articleTitle": "无衣",
+    "author": "诗经",
+    "source": "高考高频考点",
+    "frequency": "高频",
+    "prompt": "《无衣》第三章写战士们同穿下裳、修整铠甲兵器，决心共同奔赴前线的句子是：",
+    "answer": "岂曰无衣？与子同裳。王于兴师，修我甲兵。与子偕行！",
+    "keyPoints": [
+      "同裳 (下衣)",
+      "修我甲兵",
+      "与子偕行"
+    ],
+    "explanation": "第三章对应关系：裳—甲兵—偕行。"
+  },
+  {
+    "id": "gk_jiangchengzi_01",
+    "articleId": "art_xb1_recite_04",
+    "articleTitle": "江城子·乙卯正月二十日夜记梦",
+    "author": "苏轼",
+    "source": "高考高频考点",
+    "frequency": "超高频",
+    "prompt": "苏轼《江城子·乙卯正月二十日夜记梦》开篇直抒对亡妻的十年思念，写出即便刻意不去想也难以忘怀的句子是：",
+    "answer": "十年生死两茫茫，不思量，自难忘。",
+    "keyPoints": [
+      "两茫茫",
+      "不思量 (量liáng)"
+    ],
+    "explanation": "起句沉痛朴素，“不思量，自难忘”是最常挖空的短句。"
+  },
+  {
+    "id": "gk_jiangchengzi_02",
+    "articleId": "art_xb1_recite_04",
+    "articleTitle": "江城子·乙卯正月二十日夜记梦",
+    "author": "苏轼",
+    "source": "高考高频考点",
+    "frequency": "高频",
+    "prompt": "苏轼《江城子·乙卯正月二十日夜记梦》中想象即便夫妻重逢妻子恐怕也认不出自己，并描写自己饱经沧桑外貌的句子是：",
+    "answer": "纵使相逢应不识，尘满面，鬓如霜。",
+    "keyPoints": [
+      "纵使相逢应不识",
+      "鬓如霜 (鬓bìn)"
+    ],
+    "explanation": "“尘满面，鬓如霜”以简笔白描写出十年仕途风霜。"
+  },
+  {
+    "id": "gk_jiangchengzi_03",
+    "articleId": "art_xb1_recite_04",
+    "articleTitle": "江城子·乙卯正月二十日夜记梦",
+    "author": "苏轼",
+    "source": "高考高频考点",
+    "frequency": "超高频",
+    "prompt": "苏轼《江城子·乙卯正月二十日夜记梦》中写梦中与妻子重逢时，千言万语哽咽在喉、默默相对落泪的句子是：",
+    "answer": "相顾无言，惟有泪千行。",
+    "keyPoints": [
+      "相顾无言",
+      "惟有泪千行 (底本作“惟”，竖心旁)"
+    ],
+    "explanation": "“惟有”不要误写作“唯有”，注意与库内底本字形保持一致。"
+  },
+  {
+    "id": "gk_wanghaichao_01",
+    "articleId": "art_xb3_06",
+    "articleTitle": "望海潮·东南形胜",
+    "author": "柳永",
+    "source": "高考高频考点",
+    "frequency": "高频",
+    "prompt": "柳永《望海潮·东南形胜》中描写钱塘江潮水汹涌澎湃、像霜雪般翻卷，宽阔江面望不到边的句子是：",
+    "answer": "云树绕堤沙，怒涛卷霜雪，天堑无涯。",
+    "keyPoints": [
+      "绕堤沙 (堤dī)",
+      "怒涛卷霜雪",
+      "天堑无涯 (堑qiàn，土字底)"
+    ],
+    "explanation": "重点记忆“天堑”的“堑”字下为“土”，不要错写成“渐”。"
+  },
+  {
+    "id": "gk_wanghaichao_02",
+    "articleId": "art_xb3_06",
+    "articleTitle": "望海潮·东南形胜",
+    "author": "柳永",
+    "source": "高考高频考点",
+    "frequency": "超高频",
+    "prompt": "柳永《望海潮·东南形胜》中高度概括西湖山水清秀、四季景致迷人，最常被引用来赞美杭州的句子是：",
+    "answer": "重湖叠巘清嘉，有三秋桂子，十里荷花。",
+    "keyPoints": [
+      "叠巘 (yǎn，山字旁)",
+      "清嘉 (不要写成“清佳”)",
+      "三秋桂子，十里荷花"
+    ],
+    "explanation": "“重湖叠巘清嘉”中“巘”和“嘉”字都是高频易错字。"
+  },
+  {
+    "id": "gk_wanghaichao_03",
+    "articleId": "art_xb3_06",
+    "articleTitle": "望海潮·东南形胜",
+    "author": "柳永",
+    "source": "教材核心必背",
+    "frequency": "常考",
+    "prompt": "柳永《望海潮·东南形胜》中通过白天吹羌管、夜晚唱菱歌的细节，写出杭州百姓悠闲快乐生活的句子是：",
+    "answer": "羌管弄晴，菱歌泛夜，嬉嬉钓叟莲娃。",
+    "keyPoints": [
+      "羌管弄晴 (羌qiāng)",
+      "菱歌泛夜",
+      "嬉嬉钓叟莲娃 (叟sǒu)"
+    ],
+    "explanation": "用对句写昼夜不停的市井欢愉，“羌”“菱”“叟”注意字形。"
+  },
+  {
+    "id": "gk_yangzhouman_01",
+    "articleId": "art_xb3_07",
+    "articleTitle": "扬州慢·淮左名都",
+    "author": "姜夔",
+    "source": "高考高频考点",
+    "frequency": "超高频",
+    "prompt": "姜夔《扬州慢·淮左名都》中用往昔杜牧笔下的繁华“春风十里”反衬眼前战后荒凉景象的句子是：",
+    "answer": "过春风十里，尽荠麦青青。",
+    "keyPoints": [
+      "尽荠麦青青 (荠jì，草字头，勿写为“齐”)"
+    ],
+    "explanation": "化用杜牧“春风十里扬州路”形成今昔对照，“荠”字易漏草字头。"
+  },
+  {
+    "id": "gk_yangzhouman_02",
+    "articleId": "art_xb3_07",
+    "articleTitle": "扬州慢·淮左名都",
+    "author": "姜夔",
+    "source": "教材核心必背",
+    "frequency": "高频",
+    "prompt": "姜夔《扬州慢·淮左名都》中写金兵退去后，连荒废的池塘和高大的古树似乎都还讨厌人们提起战争的句子是：",
+    "answer": "自胡马窥江去后，废池乔木，犹厌言兵。",
+    "keyPoints": [
+      "胡马窥江 (窥kuī)",
+      "废池乔木",
+      "犹厌言兵"
+    ],
+    "explanation": "拟人写法把战后创伤写到无生命景物身上，“窥”字易写错。"
+  },
+  {
+    "id": "gk_yangzhouman_03",
+    "articleId": "art_xb3_07",
+    "articleTitle": "扬州慢·淮左名都",
+    "author": "姜夔",
+    "source": "高考高频考点",
+    "frequency": "超高频",
+    "prompt": "姜夔《扬州慢·淮左名都》下片中写二十四桥虽依然还在，但桥下水波晃动、月光清冷寂静，凸显物是人非之感的句子是：",
+    "answer": "二十四桥仍在，波心荡、冷月无声。",
+    "keyPoints": [
+      "波心荡、冷月无声 (注意顿号)"
+    ],
+    "explanation": "“波心荡”动中显静，“冷月无声”寒寂清冷，常作为写景名句考查。"
+  },
+  {
+    "id": "gk_chenqingbiao_01",
+    "articleId": "art_xb3_08",
+    "articleTitle": "陈情表",
+    "author": "李密",
+    "source": "高考高频考点",
+    "frequency": "超高频",
+    "prompt": "李密在《陈情表》中陈述自己家门衰落、亲人稀少，在外没有近亲照应、在内没有看门小童，只能孤身与影子相伴的句子是：",
+    "answer": "外无期功强近之亲，内无应门五尺之僮，茕茕孑立，形影相吊。",
+    "keyPoints": [
+      "期功强近 (期jī，服丧一年的亲属)",
+      "僮 (tóng，单人旁)",
+      "茕茕孑立 (茕qióng，孑jié)",
+      "形影相吊 (吊：慰问)"
+    ],
+    "explanation": "“僮”“茕茕孑立”为本篇默写头号易错点，需逐字过关。"
+  },
+  {
+    "id": "gk_chenqingbiao_02",
+    "articleId": "art_xb3_08",
+    "articleTitle": "陈情表",
+    "author": "李密",
+    "source": "教材核心必背",
+    "frequency": "常考",
+    "prompt": "李密在《陈情表》中用“九岁还不能走路、孤苦伶仃直到长大成人”概括童年艰辛经历的句子是：",
+    "answer": "臣少多疾病，九岁不行，零丁孤苦，至于成立。",
+    "keyPoints": [
+      "不行 (古今异义：不能行走)",
+      "零丁孤苦 (底本作“零丁”，非“伶仃”)",
+      "成立 (古今异义：成人自立)"
+    ],
+    "explanation": "两个古今异义词“不行”“成立”以及“零丁”的字形需特别留意。"
+  },
+  {
+    "id": "gk_chenqingbiao_03",
+    "articleId": "art_xb3_08",
+    "articleTitle": "陈情表",
+    "author": "李密",
+    "source": "高考高频考点",
+    "frequency": "高频",
+    "prompt": "李密在《陈情表》结尾对比自己和祖母的年纪，表明报效朝廷的时间长、侍奉祖母的时间短，并借典故恳求准许终养祖母的句子是：",
+    "answer": "是臣尽节于陛下之日长，报养刘之日短也。乌鸟私情，愿乞终养。",
+    "keyPoints": [
+      "报养刘之日短也",
+      "乌鸟私情 (乌鸦反哺之典)",
+      "愿乞终养"
+    ],
+    "explanation": "先算清时间账再引“乌鸟私情”，情理兼备，结尾有力。"
+  },
+  {
+    "id": "gk_xiangjixuan_01",
+    "articleId": "art_xb3_09",
+    "articleTitle": "项脊轩志",
+    "author": "归有光",
+    "source": "教材核心必背",
+    "frequency": "常考",
+    "prompt": "归有光在《项脊轩志》中写书斋修葺后，静坐读书时能听到天地间各种自然声响，而庭院安静、小鸟常来啄食不飞走的句子是：",
+    "answer": "借书满架，偃仰啸歌，冥然兀坐，万籁有声；而庭阶寂寂，小鸟时来啄食，人至不去。",
+    "keyPoints": [
+      "偃仰啸歌 (偃yǎn)",
+      "冥然兀坐 (冥míng，兀wù)",
+      "万籁有声 (籁lài)"
+    ],
+    "explanation": "动静相衬写出书斋清幽闲适，“偃”“冥”“籁”注意偏旁。"
+  },
+  {
+    "id": "gk_xiangjixuan_02",
+    "articleId": "art_xb3_09",
+    "articleTitle": "项脊轩志",
+    "author": "归有光",
+    "source": "高考高频考点",
+    "frequency": "超高频",
+    "prompt": "归有光在《项脊轩志》中描写十五月圆之夜，月光照亮半堵院墙、桂花树影随风摇曳、姿态清幽可爱的经典写景句是：",
+    "answer": "三五之夜，明月半墙，桂影斑驳，风移影动，珊珊可爱。",
+    "keyPoints": [
+      "三五之夜 (农历十五)",
+      "桂影斑驳",
+      "珊珊可爱 (不要写成“姗姗”)"
+    ],
+    "explanation": "“珊珊”是王字旁，形容摇曳美好的样子，切勿写成女字旁。"
+  },
+  {
+    "id": "gk_xiangjixuan_03",
+    "articleId": "art_xb3_09",
+    "articleTitle": "项脊轩志",
+    "author": "归有光",
+    "source": "模拟高频",
+    "frequency": "高频",
+    "prompt": "归有光在《项脊轩志》开篇写项脊轩年久失修，雨天泥土漏下、想挪动书案却环顾四周无处安放的句子是：",
+    "answer": "百年老屋，尘泥渗漉，雨泽下注；每移案，顾视无可置者。",
+    "keyPoints": [
+      "尘泥渗漉 (漉lù，三点水)",
+      "雨泽下注",
+      "顾视无可置者"
+    ],
+    "explanation": "“渗漉”二字都带三点水，描写老屋渗漏的具体情景。"
+  },
+  {
+    "id": "gk_nixinglunan_01",
+    "articleId": "art_xb3_recite_01",
+    "articleTitle": "拟行路难·其四",
+    "author": "鲍照",
+    "source": "教材核心必背",
+    "frequency": "高频",
+    "prompt": "鲍照《拟行路难·其四》开篇以水倒在平地上会顺着地势四处流散起兴，引出人生各有命运、何必整日叹息发愁的句子是：",
+    "answer": "泻水置平地，各自东西南北流。人生亦有命，安能行叹复坐愁？",
+    "keyPoints": [
+      "泻水置平地 (泻xiè)",
+      "安能行叹复坐愁"
+    ],
+    "explanation": "以水流散比喻门阀制度下人的不同际遇，起兴自然。"
+  },
+  {
+    "id": "gk_nixinglunan_02",
+    "articleId": "art_xb3_recite_01",
+    "articleTitle": "拟行路难·其四",
+    "author": "鲍照",
+    "source": "模拟高频",
+    "frequency": "常考",
+    "prompt": "鲍照《拟行路难·其四》中写诗人本想借饮酒排遣苦闷，但举起酒杯后歌咏《行路难》的声音却哽咽中断的句子是：",
+    "answer": "酌酒以自宽，举杯断绝歌路难。",
+    "keyPoints": [
+      "酌酒以自宽",
+      "举杯断绝歌路难 (断绝：歌声中断)"
+    ],
+    "explanation": "注意“断绝”写歌声哽住中断，表现出难以言表的压抑。"
+  },
+  {
+    "id": "gk_nixinglunan_03",
+    "articleId": "art_xb3_recite_01",
+    "articleTitle": "拟行路难·其四",
+    "author": "鲍照",
+    "source": "高考高频考点",
+    "frequency": "超高频",
+    "prompt": "鲍照《拟行路难·其四》结尾用反问喊出人心不是木石怎能没有感触，却只能咽下哭声徘徊不敢言说的句子是：",
+    "answer": "心非木石岂无感？吞声踯躅不敢言。",
+    "keyPoints": [
+      "心非木石岂无感",
+      "吞声踯躅 (踯躅zhízhú，均为足字旁)"
+    ],
+    "explanation": "“踯躅”是全诗最易写错的词，意为徘徊不前。"
+  },
+  {
+    "id": "gk_kezhi_01",
+    "articleId": "art_xb3_recite_02",
+    "articleTitle": "客至",
+    "author": "杜甫",
+    "source": "高考高频考点",
+    "frequency": "超高频",
+    "prompt": "杜甫《客至》中写出平日鲜少有客人来访，今天第一次为朋友清扫花间小路、敞开柴门的句子是：",
+    "answer": "花径不曾缘客扫，蓬门今始为君开。",
+    "keyPoints": [
+      "缘客扫 (缘：因为，勿写为“因”)",
+      "蓬门今始为君开"
+    ],
+    "explanation": "迎客名联，“缘”字作“因为”讲，默写时切勿误写。"
+  },
+  {
+    "id": "gk_kezhi_02",
+    "articleId": "art_xb3_recite_02",
+    "articleTitle": "客至",
+    "author": "杜甫",
+    "source": "高考高频考点",
+    "frequency": "高频",
+    "prompt": "杜甫《客至》中用诚恳平实的口吻交代离集市远、家境贫寒，没有丰盛菜肴和美酒、只能拿出旧酒招待客人的句子是：",
+    "answer": "盘飧市远无兼味，樽酒家贫只旧醅。",
+    "keyPoints": [
+      "盘飧 (sūn，下为“食”)",
+      "樽酒 (底本作“樽”)",
+      "旧醅 (pēi，酉字旁，未过滤的酒)"
+    ],
+    "explanation": "“飧”“樽”“醅”三字都很容易写错，需对照偏旁记忆。"
+  },
+  {
+    "id": "gk_kezhi_03",
+    "articleId": "art_xb3_recite_02",
+    "articleTitle": "客至",
+    "author": "杜甫",
+    "source": "教材核心必背",
+    "frequency": "常考",
+    "prompt": "杜甫《客至》尾联写出待客兴起、热情征询客人意见，打算隔着篱笆把邻居老翁也叫来一起干杯的句子是：",
+    "answer": "肯与邻翁相对饮，隔篱呼取尽余杯。",
+    "keyPoints": [
+      "隔篱呼取尽余杯 (篱lí)"
+    ],
+    "explanation": "写尽农家邻里亲切、主客尽兴的热闹氛围。"
+  },
+  {
+    "id": "gk_dengkuaige_01",
+    "articleId": "art_xb3_recite_03",
+    "articleTitle": "登快阁",
+    "author": "黄庭坚",
+    "source": "高考高频考点",
+    "frequency": "超高频",
+    "prompt": "黄庭坚《登快阁》颔联写秋末落叶满山显得天空格外辽阔，江水清澈如带倒映明月格外分明的句子是：",
+    "answer": "落木千山天远大，澄江一道月分明。",
+    "keyPoints": [
+      "落木千山天远大",
+      "澄江一道月分明 (澄chéng)"
+    ],
+    "explanation": "本诗最常考查的写景名联，画面辽阔清朗。"
+  },
+  {
+    "id": "gk_dengkuaige_02",
+    "articleId": "art_xb3_recite_03",
+    "articleTitle": "登快阁",
+    "author": "黄庭坚",
+    "source": "模拟高频",
+    "frequency": "常考",
+    "prompt": "黄庭坚《登快阁》颈联化用伯牙绝弦与阮籍青眼的典故，写出知音难觅、姑且借酒自遣的句子是：",
+    "answer": "朱弦已为佳人绝，青眼聊因美酒横。",
+    "keyPoints": [
+      "朱弦 (xián)",
+      "青眼聊因美酒横"
+    ],
+    "explanation": "“绝弦”和“青眼”两典并举，写出诗人孤寂中的洒脱。"
+  },
+  {
+    "id": "gk_dengkuaige_03",
+    "articleId": "art_xb3_recite_03",
+    "articleTitle": "登快阁",
+    "author": "黄庭坚",
+    "source": "高考高频考点",
+    "frequency": "高频",
+    "prompt": "黄庭坚《登快阁》尾联写渴望乘船万里归隐、吹着长笛，愿与白鸥订立盟约、远离俗务的句子是：",
+    "answer": "万里归船弄长笛，此心吾与白鸥盟。",
+    "keyPoints": [
+      "万里归船弄长笛",
+      "此心吾与白鸥盟 (盟：立誓结交)"
+    ],
+    "explanation": "“与白鸥盟”是古诗中表达归隐忘机之志的常见典故。"
+  },
+  {
+    "id": "gk_linanchunyu_01",
+    "articleId": "art_xb3_recite_04",
+    "articleTitle": "临安春雨初霁",
+    "author": "陆游",
+    "source": "教材核心必背",
+    "frequency": "常考",
+    "prompt": "陆游《临安春雨初霁》首联直抒对官场世态炎凉的感慨，自问是谁让自己骑马客居京城的句子是：",
+    "answer": "世味年来薄似纱，谁令骑马客京华。",
+    "keyPoints": [
+      "薄似纱",
+      "客京华 (客：客居)"
+    ],
+    "explanation": "开篇直接点出客居临安的郁闷心情。"
+  },
+  {
+    "id": "gk_linanchunyu_02",
+    "articleId": "art_xb3_recite_04",
+    "articleTitle": "临安春雨初霁",
+    "author": "陆游",
+    "source": "2023·新课标Ⅱ卷 / 2025·新课标Ⅱ卷",
+    "frequency": "超高频",
+    "prompt": "陆游《临安春雨初霁》颔联写客居小楼整夜聆听春雨，想象次日清晨深巷里将传来售卖杏花叫卖声的句子是：",
+    "answer": "小楼一夜听春雨，深巷明朝卖杏花。",
+    "keyPoints": [
+      "小楼一夜听春雨",
+      "深巷明朝卖杏花 (明朝：明日清晨)"
+    ],
+    "explanation": "近年新课标Ⅱ卷高频真题，留意“明朝”不是朝代，而是次日清晨。"
+  },
+  {
+    "id": "gk_linanchunyu_03",
+    "articleId": "art_xb3_recite_04",
+    "articleTitle": "临安春雨初霁",
+    "author": "陆游",
+    "source": "高考高频考点",
+    "frequency": "高频",
+    "prompt": "陆游《临安春雨初霁》颈联通过铺纸闲写草书、倚窗细玩分茶两件雅事，反衬自己报国无门、百无聊赖的句子是：",
+    "answer": "矮纸斜行闲作草，晴窗细乳戏分茶。",
+    "keyPoints": [
+      "矮纸斜行闲作草 (矮纸：短纸)",
+      "晴窗细乳戏分茶 (细乳：茶沫)"
+    ],
+    "explanation": "一个“闲”字和一个“戏”字，暗藏壮志难酬的无奈。"
+  },
+  {
+    "id": "gk_sumuzhe_01",
+    "articleId": "art_xx_15",
+    "articleTitle": "苏幕遮·燎沉香",
+    "author": "周邦彦",
+    "source": "2025·新课标Ⅰ卷",
+    "frequency": "超高频",
+    "prompt": "周邦彦《苏幕遮·燎沉香》中描写清晨阳光晒干荷叶上昨晚的雨水，水面上圆润挺拔的荷叶在微风中一株株挺立起来的句子是：",
+    "answer": "叶上初阳干宿雨，水面清圆，一一风荷举。",
+    "keyPoints": [
+      "干宿雨 (干gān，动词，晒干)",
+      "水面清圆",
+      "一一风荷举 (举：向上托起、挺立)"
+    ],
+    "explanation": "2025年新课标Ⅰ卷真题，“举”字写出荷叶在风中轻盈挺立的动态。"
+  },
+  {
+    "id": "gk_sumuzhe_02",
+    "articleId": "art_xx_15",
+    "articleTitle": "苏幕遮·燎沉香",
+    "author": "周邦彦",
+    "source": "教材核心必背",
+    "frequency": "常考",
+    "prompt": "周邦彦《苏幕遮·燎沉香》上片中通过鸟雀清早停在屋檐下欢快叫唤、仿佛呼唤晴天的细节，写出雨后初晴生机的句子是：",
+    "answer": "鸟雀呼晴，侵晓窥檐语。",
+    "keyPoints": [
+      "侵晓 (拂晓、临近天明)",
+      "窥檐语 (檐yán)"
+    ],
+    "explanation": "“侵晓”指天快亮时，“窥檐语”把鸟雀写得灵动活泼。"
+  },
+  {
+    "id": "gk_sumuzhe_03",
+    "articleId": "art_xx_15",
+    "articleTitle": "苏幕遮·燎沉香",
+    "author": "周邦彦",
+    "source": "高考高频考点",
+    "frequency": "高频",
+    "prompt": "周邦彦《苏幕遮·燎沉香》下片结尾把思乡之情化入梦境，写自己划着小桨轻舟重回江南水乡荷塘的句子是：",
+    "answer": "小楫轻舟，梦入芙蓉浦。",
+    "keyPoints": [
+      "小楫轻舟 (楫jí，木字旁，船桨)",
+      "芙蓉浦 (浦pǔ)"
+    ],
+    "explanation": "注意“楫”字为木字旁，不要写成“辑”。"
+  },
+  {
+    "id": "gk_pusaman_01",
+    "articleId": "art_xx_18",
+    "articleTitle": "菩萨蛮·小山重叠金明灭",
+    "author": "温庭筠",
+    "source": "教材核心必背",
+    "frequency": "常考",
+    "prompt": "温庭筠《菩萨蛮·小山重叠金明灭》开篇通过屏风金光闪烁与女主人公起床时的蓬松鬓发、雪白脸颊，勾勒出慵懒晨景的句子是：",
+    "answer": "小山重叠金明灭，鬓云欲度香腮雪。",
+    "keyPoints": [
+      "小山重叠金明灭 (小山：指画山屏风)",
+      "鬓云欲度香腮雪 (鬓bìn)"
+    ],
+    "explanation": "重点记住“鬓”字笔画以及“小山”实指床头山屏。"
+  },
+  {
+    "id": "gk_pusaman_02",
+    "articleId": "art_xx_18",
+    "articleTitle": "菩萨蛮·小山重叠金明灭",
+    "author": "温庭筠",
+    "source": "模拟高频",
+    "frequency": "高频",
+    "prompt": "温庭筠《菩萨蛮·小山重叠金明灭》中通过对着前后两面镜子簪花照看、花朵与容颜相互映衬的动作，写出女子精心梳妆却暗含孤寂的句子是：",
+    "answer": "照花前后镜，花面交相映。",
+    "keyPoints": [
+      "照花前后镜",
+      "花面交相映"
+    ],
+    "explanation": "“交相映”三字精准写出花与人互相照耀的画面。"
+  },
+  {
+    "id": "gk_pusaman_03",
+    "articleId": "art_xx_18",
+    "articleTitle": "菩萨蛮·小山重叠金明灭",
+    "author": "温庭筠",
+    "source": "高考高频考点",
+    "frequency": "高频",
+    "prompt": "温庭筠《菩萨蛮·小山重叠金明灭》结尾用衣裳上成双成对的金色鹧鸪图案反衬女主人公独处孤单的句子是：",
+    "answer": "新帖绣罗襦，双双金鹧鸪。",
+    "keyPoints": [
+      "新帖 (底本作“帖”，通“贴”)",
+      "绣罗襦 (rú，衣字旁)",
+      "鹧鸪 (zhègū)"
+    ],
+    "explanation": "注意底本用字为“帖”而非“贴”，“鹧鸪”二字皆从鸟。"
+  },
+  {
+    "id": "gk_shengshengman_02",
+    "articleId": "art_bx1_11",
+    "articleTitle": "声声慢·寻寻觅觅",
+    "author": "李清照",
+    "source": "高考高频考点",
+    "frequency": "超高频",
+    "prompt": "李清照《声声慢·寻寻觅觅》中写出秋天气候忽暖忽冷难以调养，且想借几杯薄酒御寒却抵挡不住傍晚寒风的句子是：",
+    "answer": "乍暖还寒时候，最难将息。三杯两盏淡酒，怎敌他、晚来风急！",
+    "keyPoints": [
+      "乍暖还寒 (乍zhà)",
+      "将息 (调养休息)",
+      "怎敌他、晚来风急 (注意顿号)"
+    ],
+    "explanation": "“乍”“将息”“淡酒”都是默写常考词，注意“怎敌他”后的顿号。"
+  },
+  {
+    "id": "gk_shengshengman_03",
+    "articleId": "art_bx1_11",
+    "articleTitle": "声声慢·寻寻觅觅",
+    "author": "李清照",
+    "source": "高考高频考点",
+    "frequency": "超高频",
+    "prompt": "李清照《声声慢·寻寻觅觅》结尾借雨打梧桐的黄昏声响层层铺垫后，直抒眼前光景难以用一个“愁”字说尽的句子是：",
+    "answer": "梧桐更兼细雨，到黄昏、点点滴滴。这次第，怎一个愁字了得！",
+    "keyPoints": [
+      "到黄昏、点点滴滴 (注意顿号)",
+      "这次第 (光景、情形)",
+      "怎一个愁字了得"
+    ],
+    "explanation": "词末收束句，“这次第”切勿漏掉“这”字。"
+  },
+  {
+    "id": "gk_yumeiren_02",
+    "articleId": "art_bx1_recite_03",
+    "articleTitle": "虞美人·春花秋月何时了",
+    "author": "李煜",
+    "source": "高考高频考点",
+    "frequency": "高频",
+    "prompt": "李煜《虞美人·春花秋月何时了》中写昨夜小楼又吹起春风，在明亮的月色里不忍回想亡国往事的句子是：",
+    "answer": "小楼昨夜又东风，故国不堪回首月明中。",
+    "keyPoints": [
+      "小楼昨夜又东风",
+      "故国不堪回首月明中"
+    ],
+    "explanation": "“又”字写出岁月更迭、囚禁依旧的无奈。"
+  },
+  {
+    "id": "gk_yumeiren_03",
+    "articleId": "art_bx1_recite_03",
+    "articleTitle": "虞美人·春花秋月何时了",
+    "author": "李煜",
+    "source": "高考高频考点",
+    "frequency": "超高频",
+    "prompt": "李煜《虞美人·春花秋月何时了》下片开篇对比故宫精致建筑应依旧在，而当年人的容颜与境遇早已改变的句子是：",
+    "answer": "雕栏玉砌应犹在，只是朱颜改。",
+    "keyPoints": [
+      "雕栏玉砌 (砌qì，石字旁)",
+      "应犹在",
+      "只是朱颜改"
+    ],
+    "explanation": "注意“雕栏”的“栏”为木字旁，“玉砌”的“砌”为石字旁。"
+  },
+  {
+    "id": "gk_dengyueyang_02",
+    "articleId": "art_bx2_recite_01",
+    "articleTitle": "登岳阳楼",
+    "author": "杜甫",
+    "source": "高考高频考点",
+    "frequency": "超高频",
+    "prompt": "杜甫《登岳阳楼》颈联直接交代自己年老多病、漂泊孤舟，亲友杳无音信的凄凉处境的句子是：",
+    "answer": "亲朋无一字，老病有孤舟。",
+    "keyPoints": [
+      "亲朋无一字 (一字：一封书信)",
+      "老病有孤舟"
+    ],
+    "explanation": "与前联洞庭湖的辽阔形成强烈反差，写尽晚年飘零。"
+  },
+  {
+    "id": "gk_dengyueyang_03",
+    "articleId": "art_bx2_recite_01",
+    "articleTitle": "登岳阳楼",
+    "author": "杜甫",
+    "source": "高考高频考点",
+    "frequency": "超高频",
+    "prompt": "杜甫《登岳阳楼》尾联写想到关山以北战火未息，自己扶着栏杆禁不住老泪纵横的句子是：",
+    "answer": "戎马关山北，凭轩涕泗流。",
+    "keyPoints": [
+      "戎马 (róng，指战事)",
+      "凭轩 (倚靠栏杆)",
+      "涕泗流 (涕：眼泪，泗：鼻涕)"
+    ],
+    "explanation": "“戎马”代指战争，“涕泗”均带三点水，不要误写。"
+  },
+  {
+    "id": "gk_guizhixiang_02",
+    "articleId": "art_bx2_recite_02",
+    "articleTitle": "桂枝香·金陵怀古",
+    "author": "王安石",
+    "source": "教材核心必背",
+    "frequency": "常考",
+    "prompt": "王安石《桂枝香·金陵怀古》上片写归去的船帆笼罩在夕阳里，迎着西风酒旗斜斜竖立，色彩鲜明画面开阔的句子是：",
+    "answer": "归帆去棹残阳里，背西风，酒旗斜矗。",
+    "keyPoints": [
+      "去棹 (zhào，木字旁，船桨，代指船)",
+      "酒旗斜矗 (矗chù，三个“直”)"
+    ],
+    "explanation": "“棹”和“矗”是本句最容易错写的关键字。"
+  },
+  {
+    "id": "gk_guizhixiang_03",
+    "articleId": "art_bx2_recite_02",
+    "articleTitle": "桂枝香·金陵怀古",
+    "author": "王安石",
+    "source": "高考高频考点",
+    "frequency": "超高频",
+    "prompt": "王安石《桂枝香·金陵怀古》下片写六朝往事已如流水消逝，眼前只剩一片寒烟衰草凝固的深绿，并借商女犹唱亡国旧曲警示后人的句子是：",
+    "answer": "六朝旧事随流水，但寒烟衰草凝绿。至今商女，时时犹唱，后庭遗曲。",
+    "keyPoints": [
+      "但寒烟衰草凝绿 (但：只)",
+      "后庭遗曲 (指《玉树后庭花》)"
+    ],
+    "explanation": "化用杜牧《泊秦淮》诗意，借古讽今提醒当权者莫重蹈覆辙。"
+  },
+  {
+    "id": "gk_chunjiang_02",
+    "articleId": "art_xb1_recite_02",
+    "articleTitle": "春江花月夜",
+    "author": "张若虚",
+    "source": "高考高频考点",
+    "frequency": "超高频",
+    "prompt": "张若虚《春江花月夜》中描写江水与天空融成一色、毫无半点尘埃，高悬夜空的明月孤洁明亮的句子是：",
+    "answer": "江天一色无纤尘，皎皎空中孤月轮。",
+    "keyPoints": [
+      "无纤尘 (纤xiān)",
+      "皎皎空中孤月轮 (皎：白字旁)"
+    ],
+    "explanation": "“纤尘”“皎皎”都是常考易错字，勾勒出极度澄澈的月夜。"
+  },
+  {
+    "id": "gk_chunjiang_03",
+    "articleId": "art_xb1_recite_02",
+    "articleTitle": "春江花月夜",
+    "author": "张若虚",
+    "source": "高考高频考点",
+    "frequency": "高频",
+    "prompt": "张若虚《春江花月夜》中写月亮无声照进门帘却卷不去，落在捣衣石上拂拭又来的执着思念之情的句子是：",
+    "answer": "玉户帘中卷不去，捣衣砧上拂还来。",
+    "keyPoints": [
+      "玉户帘中卷不去",
+      "捣衣砧上拂还来 (砧zhēn，石字旁)"
+    ],
+    "explanation": "“捣衣砧”的“砧”是石字旁，写月光挥之不去、思念难排。"
+  },
+  {
+    "id": "gk_shuxiang_02",
+    "articleId": "art_xb3_05",
+    "articleTitle": "蜀相",
+    "author": "杜甫",
+    "source": "高考高频考点",
+    "frequency": "超高频",
+    "prompt": "杜甫《蜀相》颔联写祠堂台阶旁的碧草自顾自显露春色、树叶间的黄鹂白白发出悦耳鸣叫，借无人赏景反衬荒凉寂寥的句子是：",
+    "answer": "映阶碧草自春色，隔叶黄鹂空好音。",
+    "keyPoints": [
+      "映阶碧草自春色 (自：独自)",
+      "隔叶黄鹂空好音 (空：徒然、白白地)"
+    ],
+    "explanation": "“自”“空”二字是炼字核心，把春景写出了凄清感。"
+  },
+  {
+    "id": "gk_shuxiang_03",
+    "articleId": "art_xb3_05",
+    "articleTitle": "蜀相",
+    "author": "杜甫",
+    "source": "2023·新课标Ⅰ卷",
+    "frequency": "超高频",
+    "prompt": "杜甫《蜀相》颈联高度概括诸葛亮受三顾茅庐之恩谋划天下大计、辅佐两朝君主鞠躬尽瘁的一生的句子是：",
+    "answer": "三顾频烦天下计，两朝开济老臣心。",
+    "keyPoints": [
+      "频烦 (底本作“频烦”，不要写成“频繁”)",
+      "两朝开济 (开：开创，济：辅佐)"
+    ],
+    "explanation": "2023年新课标Ⅰ卷真题，“频烦”一词极易错写为“频繁”。"
+  },
+  {
+    "id": "gk_guiyuan_03",
+    "articleId": "art_bx1_05",
+    "articleTitle": "归园田居·其一",
+    "author": "陶渊明",
+    "source": "2024·新课标Ⅰ卷",
+    "frequency": "超高频",
+    "prompt": "陶渊明《归园田居·其一》中描写草屋前后榆柳成荫遮蔽屋檐、桃李整齐排列在堂前的田园近景句是：",
+    "answer": "榆柳荫后檐，桃李罗堂前。",
+    "keyPoints": [
+      "荫后檐 (荫yìn，草字头)",
+      "罗堂前 (罗：排列)"
+    ],
+    "explanation": "2024年新课标Ⅰ卷真题，注意“荫”的草字头与“檐”的木字旁。"
+  },
+  {
+    "id": "gk_shudaonan_04",
+    "articleId": "art_xb3_04",
+    "articleTitle": "蜀道难",
+    "author": "李白",
+    "source": "2024·新课标Ⅱ卷",
+    "frequency": "超高频",
+    "prompt": "李白《蜀道难》末尾劝告远行友人，指出成都虽说繁华欢乐，却还是不如早点回家乡的句子是：",
+    "answer": "锦城虽云乐，不如早还家。",
+    "keyPoints": [
+      "锦城 (成都的别称)",
+      "虽云乐",
+      "不如早还家"
+    ],
+    "explanation": "2024年新课标Ⅱ卷真题，“虽云乐”不要误写成“虽快乐”。"
+  },
+  {
+    "id": "gk_chibifu_05",
+    "articleId": "art_bx1_14",
+    "articleTitle": "赤壁赋",
+    "author": "苏轼",
+    "source": "2025·新课标Ⅱ卷",
+    "frequency": "超高频",
+    "prompt": "苏轼《赤壁赋》中描写客人吹奏洞箫的声音低沉呜咽，仿佛含着哀怨与眷恋的句子是：",
+    "answer": "其声呜呜然，如怨如慕",
+    "keyPoints": [
+      "呜呜然",
+      "如怨如慕 (慕：下为“小”加一点，非“心”)"
+    ],
+    "explanation": "2025年新课标Ⅱ卷真题，“慕”字下部极易多写一点或写成“心”。"
   }
 ];

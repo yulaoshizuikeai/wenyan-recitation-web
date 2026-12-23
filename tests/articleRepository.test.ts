@@ -75,8 +75,12 @@ describe("Article Repository (Phase 3.2 Standardized Entity Index)", () => {
     expect(jiangjinjiuVerses.every(v => v.articleTitle === "将进酒")).toBe(true);
 
     const chunjiangVerses = getGoldenVersesByArticle("art_xb1_recite_02");
-    expect(chunjiangVerses.length).toBe(1);
-    expect(chunjiangVerses[0].articleTitle).toBe("春江花月夜");
+    const expectedChunjiangCount = CORE_GOLDEN_VERSES.filter(
+      v => v.articleId === "art_xb1_recite_02" || v.articleTitle === "春江花月夜"
+    ).length;
+    expect(chunjiangVerses.length).toBe(expectedChunjiangCount);
+    expect(chunjiangVerses.length).toBeGreaterThanOrEqual(1);
+    expect(chunjiangVerses.every(v => v.articleTitle === "春江花月夜")).toBe(true);
 
     const jinseVerses = getGoldenVersesByArticle("art_xb2_recite_03");
     const expectedJinseCount = CORE_GOLDEN_VERSES.filter(
